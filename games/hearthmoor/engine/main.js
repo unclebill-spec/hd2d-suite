@@ -936,7 +936,9 @@ export async function boot(opts = {}) {
     effectRects: () => (effects ? effects.rects().map((r) => ({ ...r, buf: [bufW, bufH] })) : []),
     showEffects: (v = true) => { if (effects) for (const f of effects.list) f.mesh.visible = v; },
     // QA: hide spell effects + particles so actor crops can be compared 1:1 with the atlas
-    showOverlays: (v = true) => { API.showEffects(v); if (particles) particles.points.visible = v; },
+    // [QA 1201] the clean capture also hides the game fx layers (gamefx: placed ambient fx such as Cinderhold's vents + spell rows;
+    // hmfx: the shared fx48 layer), so actor crops are not scored with an ambient effect drawn over them. QA only; gameplay never calls this.
+    showOverlays: (v = true) => { API.showEffects(v); if (particles) particles.points.visible = v; for (const L of [gamefx, hmfx]) if (L) for (const f of L.list) f.mesh.visible = v; },
     hideActors: (h = true) => { for (const a of actors.list) { a.quad.visible = !h; a.caster.visible = !h; } if (!h) API.endLineup(); },
     // QA only (effects lineup shot): ambient fireflies / dust motes drifting over the frozen lineup were scored as a soft
     // effect (prismvault effects_sharp 0.909). Freeze + hide the ambient particle layer for the shot; gameplay never calls this.
