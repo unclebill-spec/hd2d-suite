@@ -252,7 +252,7 @@ test('asvalk sheet and the two Goldspire actors', () => {
     assert.deepEqual(a.pos, b.pos);
     assert.equal(a.facing, b.facing);
   }
-  assert.deepEqual(byId(src.actors, 'captain_ragna').pos, [1.6, -1.6]);
+  assert.deepEqual(byId(src.actors, 'captain_ragna').pos, [3.2, -1.6]);
   assert.deepEqual(byId(src.actors, 'captain_eydis').pos, [5.6, -1.6]);
   assert.deepEqual(byId(src.actors, 'sigrun').pos, [-4.2, -3.2]);
   assert.deepEqual(byId(built.actors, 'sigrun').pos, [-4.2, -3.2]);
@@ -292,5 +292,5 @@ test('asvalk sheet and the two Goldspire actors', () => {
   const rp = byId(src.actors, 'captain_ragna').pos;
   const ep = byId(src.actors, 'captain_eydis').pos;
   const apart = Math.hypot(rp[0] - ep[0], rp[1] - ep[1]);
-  assert.ok(apart > 3 && apart < 8);
+  assert.ok(apart > 2 && apart < 8);
 });

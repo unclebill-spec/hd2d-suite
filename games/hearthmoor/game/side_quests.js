@@ -369,11 +369,12 @@ export function ember_kids(S) {   // the three kids, as one talk actor, at the f
   return { pages: ['PIP: Hi!'] };
 }
 
-// Goldspire plaza, south of the start spawn [-3.4, 1.6]. Captain Ragna [1.6, -1.6] faces
-// Captain Eydis [5.6, -1.6], 4.0 m apart. Checked with the baked collision in
+// Goldspire plaza, south of the start spawn [-3.4, 1.6]. Captain Ragna [3.2, -1.6] faces
+// Captain Eydis [5.6, -1.6], 2.4 m apart. Ragna moved off [1.6, -1.6] (Cozy, Dec 1): there
+// a rune-pillar stood in front of her on screen and cut her check-scene crop (day uniform 0.969 < 0.97). Checked with the baked collision in
 // areas/asgard/scene.json: Collide.canStand (hero radius 0.28) is height 0 at both, and a
 // flood from the spawn (cell 0.25, the same step Collide.move uses) reaches both.
-// They stand 5.9 m and 9.6 m from the spawn, so the fresh-save player crop stays clear,
+// They stand 7.3 m and 9.6 m from the spawn, so the fresh-save player crop stays clear,
 // and clear of Sigrun [-4.2, -3.2], the envoy, the groom, the trader, and the lamps.
 // The meshes within 2 m are marble_floor tiles.
 // Story talk for Feathers and Pride. Sigrun's own as_sigrun lines stay on TALK.sigrun.
