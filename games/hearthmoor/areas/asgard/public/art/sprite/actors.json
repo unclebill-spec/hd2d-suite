@@ -25854,6 +25854,26 @@
     "walk",
     "follow"
    ]
+  },
+  "captain_ragna": {
+   "sheet": "asvalk",
+   "row": 0,
+   "kind": "human",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "desc": "Captain Ragna (1x, sq_feather_court): silver-white hair with a blue feather, icy-blue tunic, gold-pinned sky cloak, belted slate trousers, cloth boots, a cool-blue spear. No plate. Distinct from Forge-Thane Ragna Copperbraid."
+  },
+  "captain_eydis": {
+   "sheet": "asvalk",
+   "row": 4,
+   "kind": "human",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "desc": "Captain Eydis (1x, sq_feather_court): short storm-blue hair, a slim winged brow-band, slate tunic, cloth-pinned icy cloak, belted icedeep trousers, cloth boots, a cool-blue spear. No plate."
   }
  },
  "sheets": {
@@ -25896,6 +25916,10 @@
   "anguard": {
    "json": "anguard.json",
    "image": "anguard.png"
+  },
+  "asvalk": {
+   "json": "asvalk.json",
+   "image": "asvalk.png"
   }
  }
 }

@@ -1,10 +1,13 @@
 // Side quests: Letters in the Ice (sq_frost_letters), The Pale Road (sq_lantern_walk),
 // Lullaby for a Hill (sq_moss_giant), Mother's Spring (sq_capwhistle),
-// Lamps for the Steps (sq_lamplit), Snow for Cinderhold (sq_ember_kids), The Humming Golem (sq_copper_song).
+// Lamps for the Steps (sq_lamplit), Snow for Cinderhold (sq_ember_kids), The Humming Golem (sq_copper_song),
+// Feathers and Pride (sq_feather_court).
 // Paste-block helpers, quest steps, and talk pages are the Story text.
 // TALK.ferryman stays Corvin's raven quest in helheim.js. Sölvi is TALK.solvi.
 // TALK.ulfar stays Ulfar's Walk plus the Dark Stonehollow wrap; this file only wraps that.
 // TALK.tobble stays Mother's bubble-lamp; this file only wraps that. TALK.tobble_bench is untouched.
+// TALK.sigrun stays Sigrun's Wings (as_sigrun). This file only wraps that.
+// No start quest_mark on Sigrun: a fresh Goldspire check-scene crop stays clear.
 // TALK.lumi is Lamps for the Steps. Wispwood nest talk passes its own pages and does not read TALK.lumi.
 // TALK.dagna stays the forge lines plus the Forgefire wrap. This file only wraps that.
 // The follower hovers at the shoulder. This file never marks her for interact, and never hooks the follower.
@@ -59,6 +62,10 @@ Object.assign(QUESTS, {
     1: 'Lead Pip, Sizzle and Wick to the frost border.',
     2: 'Keep the wraiths off them. They are small, and very excited.',
     3: 'They saw snow. It hissed. They have not stopped laughing.' } },
+  sq_feather_court: { title: 'Feathers and Pride', giver: 'Sigrun Stormwing', side: true, steps: {
+    1: 'Carry Captain Ragna\'s apology to Captain Eydis.',
+    2: 'Carry Eydis\'s reply back to Ragna. It is short.',
+    3: (S) => (_won(S, 'asgard') ? 'They shake hands, stiffly. Goldspire bows to you, and no one in it smiles.' : 'They shake hands. Sigrun pretends she was never worried.') } },
 });
 
 // Quiet Shore ice, hero radius 0.28, reachable from the shore spawn [0, 5.2].
@@ -362,6 +369,44 @@ export function ember_kids(S) {   // the three kids, as one talk actor, at the f
   return { pages: ['PIP: Hi!'] };
 }
 
+// Goldspire plaza, south of the start spawn [-3.4, 1.6]. Captain Ragna [1.6, -1.6] faces
+// Captain Eydis [5.6, -1.6], 4.0 m apart. Checked with the baked collision in
+// areas/asgard/scene.json: Collide.canStand (hero radius 0.28) is height 0 at both, and a
+// flood from the spawn (cell 0.25, the same step Collide.move uses) reaches both.
+// They stand 5.9 m and 9.6 m from the spawn, so the fresh-save player crop stays clear,
+// and clear of Sigrun [-4.2, -3.2], the envoy, the groom, the trader, and the lamps.
+// The meshes within 2 m are marble_floor tiles.
+// Story talk for Feathers and Pride. Sigrun's own as_sigrun lines stay on TALK.sigrun.
+export function sigrun_feathers(S) {
+  const q = (S.quests || {}).sq_feather_court || 0;
+  if (!q) return { pages: ['Two of my captains have not spoken in a month. Over a storm. Who saw it first.',
+                           'I cannot order them to make up. You, though, are a stranger, and strangers carry letters. Start with Ragna.'],
+                   then: (G) => G.setQuest('sq_feather_court', 1) };
+  if (q === 3) return { pages: ['They are flying patrol together again. I never worried. Not even slightly.'] };
+  return { pages: ['Still at it? Captains, honestly.'] };
+}
+export function captain_ragna(S) {
+  const q = (S.quests || {}).sq_feather_court || 0;
+  if (q === 1) return { pages: ['You carry for Sigrun? Then carry this. (A long letter, folded three times, with a blue feather pressed in it.)',
+                                'Tell her I am sorry. And that the storm was beautiful, whoever saw it first.'] };
+  if (q === 2) return {
+    pages: ['Well? What did Eydis say?'],
+    choice: { id: 'sq_feather', options: [
+      { label: '"Tell her I saw it first."', pick: (G) => { _flags(G.S).sq_feather = 'honest'; G.setQuest('sq_feather_court', 3); G.give('tonic', 3); _gem(G, 'rift_shard');
+          return { pages: ['(Ragna stares. Then she laughs until she has to sit down.)', 'That is Eydis. That is exactly Eydis. Fine. I will fly over and tell her she is wrong, to her face. Take these, with my thanks.'] }; } },
+      { label: '"She misses you." (soften it)', pick: (G) => { _flags(G.S).sq_feather = 'soft'; G.setQuest('sq_feather_court', 3); G.give('tonic', 3); _gem(G, 'rift_shard');
+          return { pages: ['She said that? Eydis said that? ...She did not, did she.', 'Kind of you anyway. I will go and be the bigger valkyrie. Take these.'] }; } },
+    ] },
+  };
+  return { pages: ['Fair skies, stranger.'] };
+}
+export function captain_eydis(S) {
+  const q = (S.quests || {}).sq_feather_court || 0;
+  if (q === 1) return { pages: ['(She reads the whole letter, very slowly, without any expression.)', 'Tell her I saw it first.'],
+                        then: (G) => G.setQuest('sq_feather_court', 2) };
+  return { pages: ['I did see it first.'] };
+}
+
 // Mossbrook Springs (area vanaheim), hero radius 0.28. All three canStand and walk from the start spawn [-9.6, 0.6].
 // West standing stone [-6.4, -1.8], east standing stone [7.4, 0.2], mushroom ring [-2.6, -2.8].
 // Off the basin [4.6, -6.6] and outside the violet-spring interact [4.6, -5.0] r 2.
@@ -478,7 +523,17 @@ let ulfarPrev = null;
 let tobblePrev = null;
 let dagnaPrev = null;
 let dagnaWrapped = false;
+let sigrunPrev = null;
+let sigrunWatch = false;
 let installed = false;
+
+// Sigrun's idle only. as_sigrun's offer, the feather/raven/storm count, and the Reliquary
+// door line are not idle. The locked line ("The giants' friend.") is not idle either.
+// Conquer (and any non-befriend state that is not locked) idles on "Grounded. Don't ask."
+function sigrunIdle(entry) {
+  const p = entry && entry.pages && entry.pages[0];
+  return p === "Stay low. I'll go high." || p === '"Grounded. Don\'t ask."';
+}
 
 function sideMarker(id, S) {
   const q = (S.quests || {}).sq_frost_letters || 0;
@@ -519,6 +574,12 @@ function sideMarker(id, S) {
     // Talk still starts the quest from the mushroom idle and from the conquer hide line.
     if ((qc === 1 && verseCount(S) >= 3) || qc === 2) return 'quest_turnin';
   }
+  // No start quest_mark on sigrun. A fresh Goldspire check-scene is the player crop,
+  // same rule as Ulfar and Tobble. Talk still starts Feathers and Pride from her idle.
+  // Turn-in marks sit on the captains, not on her.
+  const qf = (S.quests || {}).sq_feather_court || 0;
+  if (id === 'captain_eydis' && qf === 1) return 'quest_turnin';
+  if (id === 'captain_ragna' && qf === 2) return 'quest_turnin';
   return undefined;
 }
 
@@ -585,6 +646,20 @@ export function installSideQuests(G) {
     if (tobbleIdle(prior) && !q) return tobble_spring(S);
     return prior;
   };
+
+  // Outermost wrap. asgard.js assigns TALK.sigrun when the module loads, and game.js imports
+  // that module before installSideQuests, so her Wings lines are already on TALK.sigrun.
+  // The setter below also catches a later assign, the same watch the realm objects use.
+  // Her own as_sigrun lines always win. Feathers and Pride is returned only when that line
+  // is her idle, at stages 0-3: "Stay low. I'll go high." (befriend, including after she
+  // joins at as_sigrun 3) or "Grounded. Don't ask." (conquer). Stage 3's quest text has the
+  // conquer variant; the spoken line is the Story sigrun_feathers line on both paths.
+  // The standing Goldspire actor id sigrun still opens dialogue after she is a companion:
+  // onTalk reads TALK[npc.id], so this wrap still reaches the quest. The follower sprite is
+  // id comp_sigrun with no talk flag, and does not route through TALK.sigrun.
+  watchSigrun();
+  TALK.captain_ragna = captain_ragna;
+  TALK.captain_eydis = captain_eydis;
 
   TALK.harbormaster = (S) => {
     const q = (S.quests || {}).sq_frost_letters || 0;
@@ -897,6 +972,35 @@ function watchQuest(G) {
     return;
   }
   Object.defineProperty(G, 'setQuest', {
+    configurable: true,
+    enumerable: true,
+    get() { return fn; },
+    set(v) { fn = wrap(v); },
+  });
+}
+
+function watchSigrun() {
+  if (sigrunWatch) return;
+  sigrunWatch = true;
+  const wrap = (fn) => {
+    if (typeof fn !== 'function' || fn._sqFeather) return fn;
+    sigrunPrev = fn;
+    const wrapped = (S) => {
+      const prior = sigrunPrev(S);
+      // Stages 0-3: only her idle. as_sigrun offer and progress pass through unchanged.
+      if (sigrunIdle(prior)) return sigrun_feathers(S);
+      return prior;
+    };
+    wrapped._sqFeather = true;
+    return wrapped;
+  };
+  let fn = wrap(TALK.sigrun);
+  const desc = Object.getOwnPropertyDescriptor(TALK, 'sigrun');
+  if (desc && desc.configurable === false) {
+    if (fn) TALK.sigrun = fn;
+    return;
+  }
+  Object.defineProperty(TALK, 'sigrun', {
     configurable: true,
     enumerable: true,
     get() { return fn; },

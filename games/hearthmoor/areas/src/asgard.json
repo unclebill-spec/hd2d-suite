@@ -218,6 +218,30 @@
    "say": [
     "Stay low. I'll go high."
    ]
+  },
+  {
+   "id": "captain_ragna",
+   "role": "captain_ragna",
+   "name": "Captain Ragna",
+   "pos": [
+    1.6,
+    -1.6
+   ],
+   "facing": "right",
+   "behavior": "idle",
+   "talkable": true
+  },
+  {
+   "id": "captain_eydis",
+   "role": "captain_eydis",
+   "name": "Captain Eydis",
+   "pos": [
+    5.6,
+    -1.6
+   ],
+   "facing": "left",
+   "behavior": "idle",
+   "talkable": true
   }
  ],
  "player": {
