@@ -720,7 +720,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                     if nm and (not who or who[-1] != nm):
                         who.append(nm)
                     pg.keyboard.press("e"); pg.wait_for_timeout(160)
-                T.step("Bram and the villagers speak in the dialogue panel (Bram, Grandpa Alder, Tib, Marla)", len(who) == 4 and "Bram" in who[0] and "Alder" in who[1] and who[2] == "Tib" and "Marla" in who[3], who=who)
+                T.step("Bram and the villagers speak in the dialogue panel (INTRO_LINES.talk: Bram, Grandpa Alder, Marla, Tib, Bram, Marla)", len(who) == 6 and "Bram" in who[0] and "Alder" in who[1] and "Marla" in who[2] and who[3] == "Tib" and "Bram" in who[4] and "Marla" in who[5], who=who)
                 T.wait("window.__hm.intro.state().tear", 30); pg.wait_for_timeout(1200)
                 i1 = ist()
                 tear = T.ev("window.__hd2d.effects.list.some((f) => f.name === 'rift_tear')")
@@ -782,7 +782,13 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 T.step("new game in Hearthmoor Plaza as the chosen hero", T.ev("window.__hm.area") == "plaza" and not T.ev("window.__hm.title") and S["quests"] == {"bread": 0, "tea": 0, "cat": 0}
                        and S["cls"] == "stormborn" and T.ev("window.__hm.ctx.player.role") == "stormborn" and T.ev("window.__hm.slots()") == ["chain_lightning", "sparkle_burst"],
                        cls=S["cls"], slots=T.ev("window.__hm.slots()"))
-                T.step("quest tags over Marla and Tib", T.ev("Object.keys(window.__hm.markers).sort().join()") == "baker,kid")
+                # Lantern Eve v2 (6386f69): after the opening, Lanterns Down is on (flags.ew_on): Alder has the ! and the three errand marks wait.
+                mk = T.ev("Object.keys(window.__hm.markers).sort()")
+                T.step("Lanterns Down: Alder's ! over his head, Marla and Tib wait", "elder" in mk and "baker" not in mk and "kid" not in mk, markers=mk)
+                # the errand path below is the old-save path (no ew_on: data.js keeps the old markers); Lanterns Down itself is tests/intro_lanterns_down.mjs
+                T.ev("(() => { const G = window.__hm; delete G.S.flags.ew_on; G.refreshMarkers && G.refreshMarkers(); G.save && G.save(); })()")
+                mk = T.ev("Object.keys(window.__hm.markers).sort().join()")
+                T.step("quest tags over Marla and Tib", mk == "baker,kid", markers=mk)
                 rep["shots"]["plaza"] = T.shot("plaza")
 
                 # ---------------------------------------------------------- errand 1 + 3 start in the plaza
