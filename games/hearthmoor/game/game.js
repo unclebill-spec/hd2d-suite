@@ -95,6 +95,7 @@ G.asg = new Asgard(G);   // [ASGARD]
 G.hel = new Helheim(G);   // [HELHEIM]
 G.jot = new Jotunheim(G);   // [JOTUNHEIM] stub
 G.alfheim = new Alfheim(G);   // [ALFHEIM] Lumenvale + the Prism Vault + the Frozen Gate at Bifrost. Wraps (alfheim.js): harbor.prompt / interact / onTap, glow.zones, hollows.onCast, crossing.look, combat.out
+if (Q.has('finale')) import('./finale_install.js').then((m) => m.installFinale(G)).catch((e) => console.error(e));
 G.garden = new Garden(G);
 G.lanterns = new Lanterns(G);   // 6.6 glow-fish orb lanterns
 G.forge = new Forge(G);   // 6.7 the Forge Quarter (Tova tempers, Orri rerolls)

@@ -1,0 +1,93 @@
+// Registers Saver + Breaker quests, talk and markers. Importing this file does nothing until installFinale(G).
+import { QUESTS, TALK, MARKER_HOOKS } from './data.js';
+import {
+  FINALE_QUESTS, FINALE_TALK, climbPlan, climbWaves, epilogueSlides, finishEnding, fallTheAlly, finaleAllies, finaleFoes, saverStep,
+} from './finale.js';
+import {
+  BREAKER_QUESTS, BREAKER_TALK, breakerEpilogue, defenceWaves, breakerAllies, lumiGlow, lumiDim, learnLesson, turnAlly,
+  scriptStep, advance, resolveEncounter, isBreaker,
+} from './riftbreaker.js';
+
+let installed = false;
+
+function routeHalvard(S) {
+  const f = (S && S.flags) || {};
+  if (isBreaker(S) && !f.breaker_end && !f.rb_keys_given && !f.rb_keys_self) return BREAKER_TALK.halvard_keys(S);
+  const onBreaker = f.rift_breaker && !f.switched_to_saver;
+  if (f.fs_open && !f.veyra_defeated && !f.veyra_redeemed && !onBreaker) return FINALE_TALK.halvard_betray(S);
+  return null;
+}
+
+function finaleMarker(id, S) {
+  const f = (S && S.flags) || {};
+  const q = (S && S.quests) || {};
+  if (id === 'gatewright' && f.fs_open && !f.veyra_defeated && !f.veyra_redeemed && !(f.rift_breaker && !f.switched_to_saver) && !q.finale_siege) return 'quest_mark';
+  if (id === 'gatewright' && isBreaker(S) && !f.rb_keys_given && !f.rb_keys_self && !f.breaker_end) return 'quest_mark';
+  if (id === 'veyra_mistmere' && !f.rift_breaker && !f.breaker_end) return 'quest_mark';
+  return undefined;
+}
+
+const TALKS = { ...FINALE_TALK, ...BREAKER_TALK };
+
+export function choose(G, id, label) {
+  if (!G || typeof G !== 'object') G = { S: {} };
+  if (!G.S || typeof G.S !== 'object') G.S = {};
+  const fn = TALKS[id] || (typeof TALK[id] === 'function' ? TALK[id] : null);
+  if (typeof fn !== 'function') return null;
+  const node = fn(G.S);
+  if (!node || !node.choice) return node;
+  const opt = node.choice.options.find((o) => o.label === label);
+  if (!opt || opt.locked || typeof opt.pick !== 'function') return node;
+  const next = opt.pick(G);
+  return next == null ? node : next;
+}
+
+function bind(G) {
+  const S = () => (G && G.S) || {};
+  const g = () => G || { S: {} };
+  return {
+    plan: (s) => climbPlan(s || S()),
+    waves: (s) => climbWaves(s || S()),
+    defenceWaves: (s) => defenceWaves(s || S()),
+    epilogue: (s) => epilogueSlides(s || S()),
+    breakerEpilogue: (s) => breakerEpilogue(s || S()),
+    step: (s) => scriptStep(s || S()),
+    saverStep: (s) => saverStep(s || S()),
+    allies: (s) => finaleAllies(s || S()),
+    foes: (s) => finaleFoes(s || S()),
+    breakerAllies: (s) => breakerAllies(s || S()),
+    glow: (s) => lumiGlow(s || S()),
+    dim: (s) => lumiDim(s || S()),
+    talk: (id, s) => {
+      const fn = TALKS[id] || (typeof TALK[id] === 'function' ? TALK[id] : null);
+      return typeof fn === 'function' ? fn(s || S()) : null;
+    },
+    choose: (id, label, host) => choose(host || g(), id, label),
+    advance: (host) => advance(host || g()),
+    fall: (host) => fallTheAlly(host || g()),
+    turn: (host) => turnAlly(host || g()),
+    learn: (id, host) => learnLesson(host || g(), id),
+    finish: (host) => finishEnding(host || g()),
+    resolve: (id, host) => resolveEncounter(host || g(), id),
+  };
+}
+
+export function installFinale(G) {
+  if (!installed) {
+    installed = true;
+    Object.assign(QUESTS, FINALE_QUESTS, BREAKER_QUESTS);
+    Object.assign(TALK, FINALE_TALK, BREAKER_TALK);
+    const prev = TALK.gatewright;
+    TALK.gatewright = (S) => {
+      const routed = routeHalvard(S || {});
+      if (routed) return routed;
+      if (typeof prev !== 'function') return { pages: ['The ledger is open. What do you need?'] };
+      if (!S || !S.quests) return prev({ quests: {}, flags: (S && S.flags) || {}, met: (S && S.met) || {} });
+      return prev(S);
+    };
+    MARKER_HOOKS.push(finaleMarker);
+  }
+  const api = bind(G);
+  if (G && typeof G === 'object') G.finale = api;
+  return api;
+}
