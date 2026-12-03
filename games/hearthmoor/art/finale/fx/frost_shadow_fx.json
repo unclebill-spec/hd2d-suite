@@ -1,0 +1,125 @@
+{
+ "tool": "Hearthmoor Art make_frost_shadow.py (procedural, CPU)",
+ "status": "CANDIDATE (needs Game Director + Will OK before use)",
+ "game": "hm",
+ "palette": "cozy-village + NEON + ORB_NEON (games/hearthmoor/tests/check_palette.py effects rule)",
+ "cell": 48,
+ "image": "frost_shadow_fx.png",
+ "size": [
+  384,
+  96
+ ],
+ "filter": "nearest",
+ "ramps": {
+  "blue": [
+   "#2a1e1c",
+   "#1c62d8",
+   "#2ab4ff",
+   "#a6ecff",
+   "#fff8e6"
+  ],
+  "violet": [
+   "#2a1e1c",
+   "#6a34b8",
+   "#a45cf0",
+   "#d4a8ff",
+   "#fff8e6"
+  ],
+  "fire": [
+   "#622c24",
+   "#e0302a",
+   "#ff5a4a",
+   "#f2c24a",
+   "#fff8e6"
+  ],
+  "green": [
+   "#2a1e1c",
+   "#24a03a",
+   "#5aec3c",
+   "#c4ff8a",
+   "#fff8e6"
+  ],
+  "gold": [
+   "#622c24",
+   "#b07a44",
+   "#f2c24a",
+   "#e6d2ac",
+   "#fff8e6"
+  ],
+  "pink": [
+   "#2a1e1c",
+   "#b82a8c",
+   "#ff4fc8",
+   "#ffb4ea",
+   "#fff8e6"
+  ]
+ },
+ "effects": {
+  "frost_shadow_pool": {
+   "row": 0,
+   "region": [
+    0,
+    0,
+    384,
+    48
+   ],
+   "frames": 8,
+   "hframes": 8,
+   "fps": 10,
+   "loop": true,
+   "kind": "decal+billboard",
+   "pivot": [
+    24,
+    30
+   ],
+   "glow": true,
+   "light": {
+    "color": "#a6ecff",
+    "energy": 1.0,
+    "range": 1.6
+   },
+   "strip": "strips/frost_shadow_pool.png",
+   "ramp": [
+    "#2a1e1c",
+    "#1c62d8",
+    "#2ab4ff",
+    "#a6ecff",
+    "#fff8e6"
+   ],
+   "notes": "squashed ground pool, three spiral arms, bright eye with dark-blue ring, thin rim, rising sparkle motes"
+  },
+  "frost_shadow_veil": {
+   "row": 1,
+   "region": [
+    0,
+    48,
+    384,
+    48
+   ],
+   "frames": 8,
+   "hframes": 8,
+   "fps": 10,
+   "loop": true,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    24
+   ],
+   "glow": true,
+   "light": {
+    "color": "#d4a8ff",
+    "energy": 1.5,
+    "range": 1.6
+   },
+   "strip": "strips/frost_shadow_veil.png",
+   "ramp": [
+    "#2a1e1c",
+    "#6a34b8",
+    "#a45cf0",
+    "#d4a8ff",
+    "#fff8e6"
+   ],
+   "notes": "round rift vortex, three-fold swirl, bright core, dithered ragged edge, pulsing rim, inward shadow flecks"
+  }
+ }
+}
