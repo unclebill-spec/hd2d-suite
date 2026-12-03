@@ -3,6 +3,16 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-02 ~9:40 PM ET, branch hearthmoor-bundle-1203, HD-2D Cozy Builder)
+- Live main = **a2383b7** (finale logic behind ?finale, published Dec 2 9:07 PM ET). Bundle-1203 branches off it (worktree /workspace/hm-bundle-1203); /workspace/hd2d-suite untouched. Not published. GD gives the PASS; I never push main.
+- NEW (Will approved the finale art: "Yes, use them", GD chat Dec 2; masters/hearthmoor/APPROVED.md): the approved finale art is wired behind `?finale` only. Flag off = no new request, no behaviour change (a hidden extra ~1 MB in the background precache only).
+  - art/finale/ = byte-identical copy of hearthmoor-staging/art/finale (3 boss sheets + json, frost_shadow_fx, epilogue_rift.png). Do not edit; masters.
+  - game/finale_art.js (new; only finale_install.js imports it): sheet loader, phase->role map (Warden rift_warden/_p2/_p3; Aud aud, aud, aud_p3; Veyra Betrayed veyra_betrayed/_p2/_p3), frost_shadow pool (decal) + veil (billboard) FX layer, Saver epilogue plate (veyra_redeemed / veyra_defeated only, caption under it). `G.finale.art` API: roleFor, forStep, epilogue, loadSheets, spawnBoss, setPhase, loadFx, spawnFx, showEpilogue.
+  - engine: `Actors.addSheet` (constructor loop moved into it) and `ctx.addFxLayer` (extra Effects layer, empty unless called). Both inert unless the finale code calls them.
+- Still not wired: nothing starts the encounters in play (no G.startBoss / spawn on the Bifrost landing, Aud defence or Crown fight), the niflheim.js "(Join Veyra...)" option stays locked, and nothing opens the epilogue slide at the ending. Art is loadable/spawnable via G.finale.art; the logic that calls it is the next piece. Moss Ward FX (Vanaheim C) stays OUT until Will says yes.
+- **Aud open question:** GD asked Will about cooling Aud's back/cape plate; no answer yet. Aud is wired exactly as delivered, no recolour. If Will says yes, Hearthmoor Art re-delivers boss_aud (png + json) and it is a straight file swap in art/finale/sprites/ plus write_pwa().
+- Next bundle SHA to GD by 5 PM ET Dec 3 (9 PM bundle). Handoff: /workspace/handoffs/2026-12-03-hearthmoor-bundle-1203.md. Logs: /workspace/hm-logs-1203/.
+
 ## RESUME HERE (2026-12-02, branch hearthmoor-bundle-1202, HD-2D Cozy Builder)
 - Live main = **bf9edd8** (Feather Court valkyries + overlay check fix + sw.js), published by GD Dec 2 12:14 AM ET (Pages run 46815707890), GD PASS with notes. Rollback tag hearthmoor-rollback-20261202-738a4ac. Worktree /workspace/hm-bundle-1202 (off origin/main). /workspace/hd2d-suite untouched.
 - GD next (handoffs/2026-12-01-gd-cozy-hearthmoor-next.md + 2026-12-02-gd-cozy-smoke-harness.md), this bundle:
