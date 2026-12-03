@@ -287,6 +287,12 @@ export async function boot(opts = {}) {
   // game art (portal vortex, ground rings, pickups): persistent looping billboards/decals, no extra lights
   const gamefx = gMeta ? new Effects(world, sharp, gImg, gMeta, 0) : null;
   const hmfx = hMeta && hImg ? new Effects(world, sharp, hImg, hMeta, 0) : null;   // [HMFX48]
+  const extraFx = [];   // per boot; empty unless addFxLayer is called
+  const addFxLayer = (img, meta) => {
+    const layer = new Effects(world, sharp, img, meta, 0);
+    extraFx.push(layer);
+    return layer;
+  };
   const fxPlaced = {};
   if (gamefx) for (const f of scene.fx || []) fxPlaced[f.id || f.name] = gamefx.spawn(f.name, f.pos[0], f.pos[1], f.pos[2], { duration: Infinity });
   // spells the game draws itself (hooks.onCast returns false and combat spawns the fx from the game-fx atlas): they have no spells-atlas entry
@@ -809,6 +815,7 @@ export async function boot(opts = {}) {
     if (effects) effects.update(dt);
     if (gamefx) gamefx.update(dt);
     if (hmfx) hmfx.update(dt);
+    for (const layer of extraFx) layer.update(dt);
     if (hooks.onFrame) hooks.onFrame(dt, ctx);
   }
   const SIM_STEP = 0.05;
@@ -861,6 +868,7 @@ export async function boot(opts = {}) {
     if (effects) effects.sync(camera, bufW, bufH, k, g.sprite_tint.clone().convertLinearToSRGB());
     if (gamefx) gamefx.sync(camera, bufW, bufH, k, g.sprite_tint.clone().convertLinearToSRGB());
     if (hmfx) hmfx.sync(camera, bufW, bufH, k, g.sprite_tint.clone().convertLinearToSRGB());
+    for (const layer of extraFx) layer.sync(camera, bufW, bufH, k, g.sprite_tint.clone().convertLinearToSRGB());
     // focus band follows the player's screen row (the walk band)
     const pf = tmpV.set(player.x, player.y + 0.8, player.z).project(camera);
     post.mat.uniforms.uFocusY.value = THREE.MathUtils.clamp(pf.y * 0.5 + 0.5, 0.3, 0.7);
@@ -884,6 +892,7 @@ export async function boot(opts = {}) {
     castSpell, setSpellCycle: (c) => { spellCycle = (c || []).filter((n) => sMeta && (sMeta.cast_sets[n] || sMeta.effects[n] || extraSpell(n))); spellIdx = Math.min(spellIdx, Math.max(0, spellCycle.length - 1)); if ($('btnSpell')) $('btnSpell').hidden = !spellCycle.length; showSpell(); },
     spellCycle: () => spellCycle.slice(),
     addNpc: (spec) => { const a = actors.add(spec); npcs.push(a); return a; },
+    addFxLayer,
     removeNpc: (a) => { const i = npcs.indexOf(a); if (i >= 0) npcs.splice(i, 1); actors.remove(a); },
     npc: (id) => npcs.find((a) => a.id === id) || null,
     burst: (name, x, y, z, n) => particles && particles.burst(name, x, y, z, n),
@@ -938,7 +947,7 @@ export async function boot(opts = {}) {
     // QA: hide spell effects + particles so actor crops can be compared 1:1 with the atlas
     // [QA 1201] the clean capture also hides the game fx layers (gamefx: placed ambient fx such as Cinderhold's vents + spell rows;
     // hmfx: the shared fx48 layer), so actor crops are not scored with an ambient effect drawn over them. QA only; gameplay never calls this.
-    showOverlays: (v = true) => { API.showEffects(v); if (particles) particles.points.visible = v; for (const L of [gamefx, hmfx]) if (L) for (const f of L.list) f.mesh.visible = v; },
+    showOverlays: (v = true) => { API.showEffects(v); if (particles) particles.points.visible = v; for (const L of [gamefx, hmfx, ...extraFx]) if (L) for (const f of L.list) f.mesh.visible = v; },
     hideActors: (h = true) => { for (const a of actors.list) { a.quad.visible = !h; a.caster.visible = !h; } if (!h) API.endLineup(); },
     // QA only (effects lineup shot): ambient fireflies / dust motes drifting over the frozen lineup were scored as a soft
     // effect (prismvault effects_sharp 0.909). Freeze + hide the ambient particle layer for the shot; gameplay never calls this.

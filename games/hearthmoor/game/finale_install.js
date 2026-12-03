@@ -7,6 +7,9 @@ import {
   BREAKER_QUESTS, BREAKER_TALK, breakerEpilogue, defenceWaves, breakerAllies, lumiGlow, lumiDim, learnLesson, turnAlly,
   scriptStep, advance, resolveEncounter, isBreaker,
 } from './riftbreaker.js';
+import {
+  roleFor, artForStep, epilogueArtSlide, loadSheets, spawnBoss, setBossPhase, loadFx, spawnFx, showEpilogueSlide,
+} from './finale_art.js';
 
 let installed = false;
 
@@ -69,6 +72,17 @@ function bind(G) {
     learn: (id, host) => learnLesson(host || g(), id),
     finish: (host) => finishEnding(host || g()),
     resolve: (id, host) => resolveEncounter(host || g(), id),
+    art: {
+      roleFor,
+      forStep: (s) => artForStep(s || scriptStep(S())),
+      epilogue: (s) => epilogueArtSlide(s || S()),
+      loadSheets: () => loadSheets(g().ctx),
+      spawnBoss: (enc, phase, pos, o) => spawnBoss(g().ctx, enc, phase, pos, o),
+      setPhase: (a, enc, phase) => setBossPhase(g().ctx, a, enc, phase),
+      loadFx: () => loadFx(g().ctx),
+      spawnFx: (n, x, y, z, o) => spawnFx(g().ctx, n, x, y, z, o),
+      showEpilogue: (s, o) => showEpilogueSlide(s || S(), o),
+    },
   };
 }
 

@@ -96,13 +96,23 @@ export class Actors {
     this.heightM = 1.8;
     this.main = { name: 'main', tex, aw: this.aw, ah: this.ah, fw: this.fw, fh: this.fh, pivot: meta.pivot, meta, anims: meta.anims };
     this.sheets = { main: this.main };
-    for (const [n, sh] of Object.entries(sheets || {})) {
-      const m = sh.meta;
-      this.sheets[n] = { name: n, tex: mk(sh.image), aw: sh.image.width, ah: sh.image.height, fw: m.frame[0], fh: m.frame[1],
-        pivot: m.pivot, meta: m, path: sh.path, anims: { ...meta.anims, ...(m.anims || {}) } };   // a sheet may add anims (pets: follow)
-    }
+    for (const [n, sh] of Object.entries(sheets || {})) this.addSheet(n, sh);
     this.k = 3;
     this._v = new THREE.Vector3(); this._w = new THREE.Vector3();
+  }
+
+  // Register one extra sheet ({meta, image, path}). Same texture settings and anims merge as boot.
+  // A sheet may add anims (pets: follow). Returns the sheet so a boss atlas can be added after boot.
+  addSheet(name, sh) {
+    const m = sh.meta;
+    const tex = new THREE.Texture(sh.image);
+    tex.flipY = false; tex.generateMipmaps = false;
+    tex.minFilter = THREE.NearestFilter; tex.magFilter = THREE.NearestFilter;
+    tex.colorSpace = THREE.NoColorSpace; tex.needsUpdate = true;
+    const sheet = { name, tex, aw: sh.image.width, ah: sh.image.height, fw: m.frame[0], fh: m.frame[1],
+      pivot: m.pivot, meta: m, path: sh.path, anims: { ...this.meta.anims, ...(m.anims || {}) } };
+    this.sheets[name] = sheet;
+    return sheet;
   }
 
   // which sheet + role record an atlas role lives in
