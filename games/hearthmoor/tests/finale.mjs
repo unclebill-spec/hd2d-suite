@@ -245,6 +245,7 @@ test('game.js loads the finale only through the ?finale flag', () => {
   const lines = src.split('\n').filter((l) => /finale|riftbreaker/.test(l));
   assert.deepEqual(lines, [
     "if (Q.has('finale')) import('./finale_install.js').then((m) => m.installFinale(G)).catch((e) => console.error(e));",
+    "  if (G.finale && G.finale.tick) G.finale.tick(dt, ctx);",
   ]);
   assert.doesNotMatch(src, /from\s+['"]\.\/finale/);
   assert.doesNotMatch(src, /from\s+['"]\.\/riftbreaker/);

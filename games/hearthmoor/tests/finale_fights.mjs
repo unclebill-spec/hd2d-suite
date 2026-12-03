@@ -1,0 +1,590 @@
+// Finale fights behind ?finale: defs, arena trigger, phases, kill resolution, Saver epilogue.
+// niflheim.js (pulled in by finale.js) imports alfheim, which imports the browser package `three`.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { registerHooks } from 'node:module';
+
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === 'three' || specifier.startsWith('three/')) {
+      return {
+        url: 'data:text/javascript,' + encodeURIComponent('export default {};\nexport class Vector3 { set() { return this; } }\n'),
+        shortCircuit: true,
+        format: 'module',
+      };
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+globalThis.window ??= globalThis;
+globalThis.document ??= { getElementById: () => null, head: { appendChild() {} }, body: { appendChild() {}, classList: { add() {}, remove() {} } }, createElement: () => ({ style: {}, appendChild() {}, classList: { add() {} }, getContext: () => ({}) }) };
+globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+globalThis.location ??= { search: '' };
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const { TALK, QUESTS, MARKER_HOOKS } = await import('../game/data.js');
+const { ENEMIES } = await import('../game/heroes.js');
+await import('../game/niflheim.js');
+
+function snap() {
+  return { quests: Object.keys(QUESTS).sort(), talk: Object.keys(TALK).sort(), hooks: MARKER_HOOKS.length };
+}
+const before = snap();
+const fightsMod = await import('../game/finale_fights.js');
+const after = snap();
+const { FINALE_ENEMIES, epilogueSlides } = await import('../game/finale.js');
+const { BREAKER_ENEMIES, scriptStep } = await import('../game/riftbreaker.js');
+const { installFinale } = await import('../game/finale_install.js');
+const { FIGHT_DEFS, PLATE_FIRST, installFights, showEpilogueSequence } = fightsMod;
+
+assert.deepEqual(after, before, 'importing finale_fights.js touches shared tables');
+assert.equal(ENEMIES.rift_warden, undefined);
+assert.equal(ENEMIES.aud, undefined);
+assert.equal(ENEMIES.veyra_betrayed, undefined);
+
+const prevFetch = globalThis.fetch;
+const prevImage = globalThis.Image;
+globalThis.fetch = async () => ({ ok: true, json: async () => ({ frame: [1, 1], anims: {}, roles: {} }) });
+globalThis.Image = class {
+  set src(v) { this._src = v; if (this.onload) this.onload(); }
+  get src() { return this._src; }
+};
+
+function fakeDoc(w, h) {
+  const listeners = {};
+  function make(tag) {
+    return {
+      tag, style: {}, children: [], parentNode: null, _on: {},
+      appendChild(child) { child.parentNode = this; this.children.push(child); return child; },
+      removeChild(child) {
+        const i = this.children.indexOf(child);
+        if (i >= 0) this.children.splice(i, 1);
+        child.parentNode = null;
+      },
+      addEventListener(type, fn) { this._on[type] = fn; },
+      set src(v) { this._src = v; }, get src() { return this._src; },
+      set width(v) { this._w = v; }, get width() { return this._w; },
+      set height(v) { this._h = v; }, get height() { return this._h; },
+      set alt(v) { this._alt = v; },
+      set textContent(v) { this._text = v; }, get textContent() { return this._text; },
+    };
+  }
+  const body = make('body');
+  return {
+    body,
+    documentElement: { clientWidth: w, clientHeight: h },
+    defaultView: { innerWidth: w, innerHeight: h },
+    createElement: (tag) => make(tag),
+    addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+    removeEventListener(type, fn) {
+      const list = listeners[type] || [];
+      const i = list.indexOf(fn);
+      if (i >= 0) list.splice(i, 1);
+    },
+    listeners,
+  };
+}
+
+function settle() {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+async function flush() {
+  for (let i = 0; i < 6; i++) await settle();
+}
+
+const wardenSave = () => ({ flags: { fallen_ally: 'halla', climb_at: 99 }, quests: {} });
+const audSave = () => ({ flags: { rift_breaker: 1, rb_keys_given: 1, rb_eve_done: 1, rb_waves_done: 1 }, quests: {} });
+const betrayedSave = () => ({ flags: { rift_breaker: 1, breaker_end: 'betray', rb_pending: 'veyra_betrayed' }, quests: {} });
+const freshSave = () => ({ flags: {}, quests: {} });
+
+function world(S) {
+  if (!S.flags) S.flags = {};
+  if (!S.quests) S.quests = {};
+  const actors = {
+    meta: { roles: {} },
+    addSheet() {},
+    sheetOf(role) {
+      const sheet = actors.meta.roles[role] && actors.meta.roles[role].sheet;
+      if (!sheet) return null;
+      const row = role.endsWith('p3') ? 8 : role.endsWith('p2') ? 4 : 0;
+      return { S: sheet, role: { row, anims: ['idle', 'walk', 'attack', 'die'] } };
+    },
+  };
+  const spawns = [];
+  const strikes = [];
+  const G = {
+    S, spawns, strikes, toasts: [], saves: 0, area: 'frozen_rift',
+    nifl: { area: 'frozen_rift', strike(...args) { strikes.push(args); } },
+  };
+  G.toast = (m, t) => { G.toasts.push({ m, t }); };
+  G.setQuest = (id, stage) => { S.quests[id] = stage; };
+  G.save = () => { G.saves += 1; };
+  G.combat = {
+    spawnEnemy(sp, poof) {
+      const D = ENEMIES[sp.def || sp.role];
+      const sheet = actors.meta.roles[sp.role] && actors.meta.roles[sp.role].sheet;
+      const e = {
+        a: { id: sp.id, role: sp.role, S: sheet, x: sp.pos[0], z: sp.pos[1], y: 0, roleRow: 0, anims: ['idle', 'walk'] },
+        D, sp, id: sp.id, hp: D.hp, state: 'idle',
+      };
+      spawns.push({ sp, poof, e });
+      return e;
+    },
+  };
+  const ctx = { actors, player: { x: 0, z: 0, y: 0 } };
+  const fights = installFights(G);
+  return { G, ctx, fights, spawns, strikes };
+}
+
+function phaseAt(def, hp) {
+  const fr = hp / def.hp;
+  return 1 + def.phases.filter((t) => fr < t).length;
+}
+
+test('FIGHT_DEFS match the story enemies', () => {
+  const rows = [
+    ['rift_warden', FINALE_ENEMIES.rift_warden, { dmg: 26, speed: 0.9, reach: 5.0, xp: 1000, glow: '#a6ecff', hp: 2200 }],
+    ['aud', BREAKER_ENEMIES.aud, { dmg: 24, speed: 0.9, reach: 5.2, xp: 1100, glow: '#5ab4f0', hp: 2640 }],
+    ['veyra_betrayed', BREAKER_ENEMIES.veyra_betrayed, { dmg: 30, speed: 1.0, reach: 5.4, xp: 1400, glow: '#3fb8ff', hp: 3080 }],
+  ];
+  for (const [id, story, stats] of rows) {
+    const def = FIGHT_DEFS[id];
+    assert.equal(def.name, story.name);
+    assert.equal(def.scale, story.scale);
+    assert.equal(def.plate, true);
+    assert.equal(def.element, story.element);
+    assert.equal(def.framed, true);
+    assert.equal(def.boss, true);
+    assert.equal(def.heavy, true);
+    assert.equal(def.push, 0.05);
+    assert.equal(def.r, 1.8);
+    assert.equal(def.aggro, 14);
+    assert.equal(def.respawn, 1e9);
+    assert.equal(def.windup, 0.9);
+    assert.equal(def.cd, 2.4);
+    assert.equal(def.hp, stats.hp);
+    assert.equal(def.hp, Math.round(story.hpMul * 220));
+    assert.equal(def.dmg, stats.dmg);
+    assert.equal(def.speed, stats.speed);
+    assert.equal(def.reach, stats.reach);
+    assert.equal(def.xp, stats.xp);
+    assert.equal(def.glow, stats.glow);
+    assert.deepEqual(def.phases, story.breaks);
+    assert.equal(def.phases.length + 1, story.phases);
+    assert.equal(phaseAt(def, def.hp), 1);
+    assert.equal(phaseAt(def, def.hp * def.phases[0]), 1);
+    assert.equal(phaseAt(def, def.hp * def.phases[0] - 1), 2);
+    assert.equal(phaseAt(def, def.hp * def.phases[1]), 2);
+    assert.equal(phaseAt(def, def.hp * def.phases[1] - 1), 3);
+  }
+});
+
+test('installFights registers each def into ENEMIES once', () => {
+  const first = installFights({ S: freshSave() });
+  assert.equal(ENEMIES.rift_warden, FIGHT_DEFS.rift_warden);
+  assert.equal(ENEMIES.aud, FIGHT_DEFS.aud);
+  assert.equal(ENEMIES.veyra_betrayed, FIGHT_DEFS.veyra_betrayed);
+  assert.equal(ENEMIES.rift_warden.xp, 1000);
+  const marker = { hp: 1 };
+  ENEMIES.rift_warden = marker;
+  try {
+    const second = installFights({ S: freshSave() });
+    assert.equal(ENEMIES.rift_warden, marker);
+    assert.notEqual(first, second);
+    assert.equal(typeof second.start, 'function');
+    assert.equal(typeof second.active, 'function');
+    assert.equal(typeof second.holdArena, 'function');
+    assert.equal(typeof second.tick, 'function');
+    assert.equal(typeof second.done, 'function');
+  } finally {
+    ENEMIES.rift_warden = FIGHT_DEFS.rift_warden;
+  }
+});
+
+test('installFinale exposes fights, holdArena and tick', async () => {
+  const w = world(wardenSave());
+  const api = installFinale(w.G);
+  assert.equal(w.G.finale, api);
+  assert.equal(api.fights.holdArena(), true);
+  assert.equal(api.holdArena(), true);
+  api.tick(0.016, w.ctx);
+  await flush();
+  assert.equal(w.spawns.length, 1);
+  assert.equal(w.spawns[0].sp.id, 'fin_rift_warden');
+  w.G.finale.tick(0.016, w.ctx);
+  await flush();
+  assert.equal(w.spawns.length, 1);
+});
+
+async function begin(w) {
+  w.fights.tick(0.016, w.ctx);
+  await flush();
+  return w.spawns[0] && w.spawns[0].e;
+}
+
+test('the rift line starts the encounter for the current step, and only that step', async () => {
+  const cases = [
+    [wardenSave, 'rift_warden', 'warden', 'None pass the Rift.'],
+    [audSave, 'aud', 'aud', 'I checked your sword at the Armed Crossing. I should have kept it.'],
+    [betrayedSave, 'veyra_betrayed', 'fight', 'I taught you that. Did you think I wouldn\'t remember?'],
+  ];
+  for (const [make, enc, beat, line] of cases) {
+    const S = make();
+    const step = scriptStep(S);
+    assert.equal(step.beat, beat);
+    assert.equal(step.encounter, enc);
+    const w = world(S);
+    assert.equal(w.fights.active(), false);
+    const e = await begin(w);
+    assert.ok(e);
+    assert.equal(w.spawns.length, 1);
+    assert.equal(w.spawns[0].poof, true);
+    assert.deepEqual(w.spawns[0].sp, {
+      id: 'fin_' + enc, role: enc, def: enc, pos: [0, -0.8], once: true, noRespawn: true,
+    });
+    assert.equal(e.state, 'chase');
+    assert.equal(typeof e.onKill, 'function');
+    assert.deepEqual(w.G.toasts[0], { m: line, t: 3 });
+    assert.equal(w.fights.active(), true);
+    assert.equal(w.fights.holdArena(), true);
+    w.fights.tick(0.016, w.ctx);
+    await flush();
+    assert.equal(w.spawns.length, 1);
+  }
+
+  const fresh = world(freshSave());
+  await begin(fresh);
+  assert.equal(fresh.spawns.length, 0);
+  assert.equal(fresh.fights.holdArena(), false);
+
+  const far = world(wardenSave());
+  far.ctx.player.z = 8.6;
+  await begin(far);
+  assert.equal(far.spawns.length, 0);
+  far.ctx.player.z = 8.599;
+  await begin(far);
+  assert.equal(far.spawns.length, 1);
+
+  const elsewhere = world(wardenSave());
+  elsewhere.G.area = 'niflheim';
+  elsewhere.G.nifl.area = 'niflheim';
+  await begin(elsewhere);
+  assert.equal(elsewhere.spawns.length, 0);
+
+  const viaNifl = world(audSave());
+  viaNifl.G.area = '';
+  viaNifl.G.nifl.area = 'frozen_rift';
+  await begin(viaNifl);
+  assert.equal(viaNifl.spawns.length, 1);
+  assert.equal(viaNifl.spawns[0].sp.def, 'aud');
+
+  for (const flag of ['dlg', 'busy', 'title', 'pause']) {
+    const blocked = world(betrayedSave());
+    blocked.G[flag] = flag === 'dlg' ? { id: 'x' } : true;
+    await begin(blocked);
+    assert.equal(blocked.spawns.length, 0, flag);
+  }
+});
+
+test('holdArena tracks the fight, the cooldown, the breaker path, and a plain save', async () => {
+  const plain = world(freshSave());
+  plain.ctx.player.z = 0;
+  plain.fights.tick(1, plain.ctx);
+  assert.equal(plain.fights.holdArena(), false);
+
+  const warden = world(wardenSave());
+  warden.G.area = 'plaza';
+  warden.G.nifl.area = 'plaza';
+  assert.equal(warden.fights.holdArena(), true);
+  assert.equal(warden.fights.active(), false);
+
+  const early = world({ flags: { rift_breaker: 1 }, quests: {} });
+  assert.equal(scriptStep(early.G.S).beat, 'school');
+  assert.equal(early.fights.holdArena(), true);
+  await begin(early);
+  assert.equal(early.spawns.length, 0);
+
+  const fought = world(wardenSave());
+  const e = await begin(fought);
+  assert.equal(fought.fights.holdArena(), true);
+  e.onKill(e);
+  e.onKill(e);
+  assert.equal(fought.fights.active(), false);
+  assert.equal(fought.fights.done('rift_warden'), true);
+  assert.equal(fought.fights.holdArena(), true);
+  fought.fights.tick(3, fought.ctx);
+  assert.equal(fought.fights.holdArena(), true);
+  fought.fights.tick(3, fought.ctx);
+  assert.equal(fought.fights.holdArena(), false);
+  assert.equal(fought.spawns.length, 1);
+
+  const breaker = world(audSave());
+  const aud = await begin(breaker);
+  aud.onKill(aud);
+  breaker.fights.tick(6, breaker.ctx);
+  assert.equal(breaker.fights.holdArena(), true);
+});
+
+const STRIKE = {
+  rift_warden: [
+    { every: 5, kind: 'ring', dmg: 22, delay: 1.0, r: 1.6, line: 'None pass the Rift.', arena: null, role: 'rift_warden' },
+    { every: 4, kind: 'beam', dmg: 26, delay: 1.5, r: 1.4, line: 'None... pass...', arena: 'The landing breaks into 3 floating ice islands.', role: 'rift_warden_p2' },
+    { every: 0, kind: null, line: 'I was... a bridge. For everyone.', arena: 'The Rift colour comes back to the landing, one band at a time.', role: 'rift_warden_p3' },
+  ],
+  aud: [
+    { every: 5, kind: 'ring', dmg: 22, delay: 1.0, r: 1.6, line: 'I checked your sword at the Armed Crossing. I should have kept it.', arena: null, role: 'aud' },
+    { every: 4, kind: 'ring', dmg: 22, delay: 1.0, r: 1.6, line: 'Hearthmoor! To me!', arena: 'Lanterns from Hearthmoor are set around the rim; they melt your ice walls.', role: 'aud' },
+    { every: 4, kind: 'beam', dmg: 26, delay: 1.5, r: 1.4, line: 'I\'m not angry. I\'m tired. Come on, then.', arena: 'The turned ally fights beside her, if alive.', role: 'aud_p3' },
+  ],
+  veyra_betrayed: [
+    { every: 5, kind: 'ring', dmg: 22, delay: 1.0, r: 1.6, line: 'I taught you that. Did you think I wouldn\'t remember?', arena: null, role: 'veyra_betrayed' },
+    { every: 4, kind: 'beam', dmg: 26, delay: 1.5, r: 1.4, line: 'Everyone uses me up. You too. Of course you too.', arena: 'The portals freeze one by one; thaw them by standing on runes for 3 s.', role: 'veyra_betrayed_p2' },
+    { every: 0, kind: null, line: 'Eira. I\'m sorry. I tried.', arena: 'The aurora goes from red to white; snow falls straight down.', role: 'veyra_betrayed_p3' },
+  ],
+};
+
+test('phase changes swap the sheet and toast the line and the arena', async () => {
+  const saves = { rift_warden: wardenSave, aud: audSave, veyra_betrayed: betrayedSave };
+  for (const enc of Object.keys(STRIKE)) {
+    const w = world(saves[enc]());
+    const e = await begin(w);
+    const plan = STRIKE[enc];
+    const breaks = FIGHT_DEFS[enc].phases;
+    assert.equal(e.a.role, plan[0].role);
+    assert.deepEqual(e.a.anims, ['idle', 'walk']);
+    w.fights.tick(plan[0].every, w.ctx);
+    assert.deepEqual(w.strikes.at(-1), [plan[0].kind, 0, 0, plan[0].dmg, plan[0].delay, plan[0].r]);
+
+    for (let ph = 2; ph <= 3; ph++) {
+      const beforeStrikes = w.strikes.length;
+      const beforeToasts = w.G.toasts.length;
+      e.hp = e.D.hp * breaks[ph - 2];
+      w.fights.tick(0.05, w.ctx);
+      assert.equal(e.a.role, plan[ph - 2].role, enc + ' stays through ' + breaks[ph - 2]);
+      assert.equal(w.strikes.length, beforeStrikes);
+      e.hp = e.D.hp * breaks[ph - 2] - 1;
+      w.fights.tick(0.05, w.ctx);
+      assert.equal(e.a.role, plan[ph - 1].role, enc + ' phase ' + ph);
+      assert.ok(e.a.anims.includes('attack'));
+      const added = w.G.toasts.slice(beforeToasts).map((t) => t.m);
+      const want = [plan[ph - 1].line];
+      if (plan[ph - 1].arena) want.push(plan[ph - 1].arena);
+      assert.deepEqual(added, want, enc + ' phase ' + ph);
+      assert.equal(w.strikes.length, beforeStrikes);
+      if (plan[ph - 1].kind) {
+        w.fights.tick(plan[ph - 1].every, w.ctx);
+        assert.deepEqual(w.strikes.at(-1), [plan[ph - 1].kind, 0, 0, plan[ph - 1].dmg, plan[ph - 1].delay, plan[ph - 1].r]);
+      } else {
+        w.fights.tick(20, w.ctx);
+        assert.equal(w.strikes.length, beforeStrikes);
+      }
+    }
+  }
+
+  const quiet = world(wardenSave());
+  quiet.G.nifl = {};
+  const boss = await begin(quiet);
+  assert.doesNotThrow(() => quiet.fights.tick(5, quiet.ctx));
+  boss.a.x = 0;
+  quiet.ctx.player.z = 40;
+  quiet.G.nifl = { strike(...args) { quiet.strikes.push(args); } };
+  quiet.fights.tick(5, quiet.ctx);
+  assert.equal(quiet.strikes.length, 0);
+  quiet.ctx.player.z = 0;
+  quiet.fights.tick(0.05, quiet.ctx);
+  assert.equal(quiet.strikes.length, 1);
+});
+
+test('a kill resolves the encounter and toasts the dies line', async () => {
+  const warden = world(wardenSave());
+  const e = await begin(warden);
+  e.onKill(e);
+  assert.equal(warden.G.S.flags.warden_remembered, 1);
+  assert.equal(warden.G.S.quests.finale_climb, 3);
+  assert.equal(warden.G.S.quests.finale, 1);
+  assert.deepEqual(warden.G.toasts.map((t) => t.m), ['None pass the Rift.', 'Keep it open.', 'The Warden remembers.']);
+  assert.equal(scriptStep(warden.G.S).beat, 'veyra');
+
+  const aud = world(audSave());
+  const a = await begin(aud);
+  a.onKill(a);
+  assert.equal(aud.G.S.flags.rb_aud_down, 1);
+  assert.equal(aud.G.S.quests.rb_defence, 3);
+  assert.equal(aud.G.toasts.at(-1).m, 'Look after them. Somebody has to.');
+  assert.equal(aud.G.toasts.some((t) => t.m === 'The Warden remembers.'), false);
+  assert.equal(scriptStep(aud.G.S).beat, 'crown');
+
+  const betrayed = world(betrayedSave());
+  const v = await begin(betrayed);
+  v.onKill(v);
+  assert.equal(betrayed.G.S.flags.rb_betray_done, 1);
+  assert.equal(betrayed.G.S.flags.rb_pending, 0);
+  assert.equal(betrayed.G.toasts.at(-1).m, 'Hold it, then. It\'s heavier than it looks.');
+  assert.equal(scriptStep(betrayed.G.S).beat, 'epilogue');
+  assert.equal(scriptStep(betrayed.G.S).end, 'betray');
+});
+
+function closeTop(doc) {
+  const el = doc.body.children[0];
+  assert.ok(el);
+  el._on.click();
+}
+
+test('showEpilogueSequence puts the plate first, then each slide, then finishEnding', () => {
+  assert.equal(PLATE_FIRST, true);
+  const doc = fakeDoc(800, 600);
+  const S = { flags: { veyra_redeemed: 1, alliance: { alfheim: 'befriend' } }, quests: {} };
+  const slides = epilogueSlides(S);
+  const order = [];
+  const G = { S, toast(m) { order.push(m); } };
+  showEpilogueSequence(G, S, { doc, onDone() { order.push('done'); } });
+  const plate = doc.body.children[0];
+  assert.equal(plate.children[0].tag, 'img');
+  assert.equal(plate.style.background, '#000');
+  assert.ok(Number(plate.style.zIndex) >= 50);
+  plate._on.click();
+  assert.equal(doc.body.children[0].children[0].tag, 'p');
+  assert.equal(doc.body.children[0].children[0].textContent, slides[0]);
+  assert.equal(doc.body.children[0].style.background, '#000');
+  assert.equal(doc.body.children[0].style.display, 'flex');
+  assert.equal(doc.body.children[0].children[0].style.color, '#f4ead0');
+  assert.equal(doc.body.children[0].children[0].style.textAlign, 'center');
+  doc.listeners.keydown[0]({ key: 'Enter' });
+  assert.equal(doc.body.children[0].children[0].textContent, slides[1]);
+  doc.body.children[0]._on.touchend();
+  assert.equal(doc.body.children[0].children[0].textContent, slides[2]);
+  doc.listeners.keydown[0]({ key: 'Escape' });
+  for (let i = 3; i < slides.length; i++) {
+    assert.equal(doc.body.children[0].children[0].textContent, slides[i]);
+    closeTop(doc);
+  }
+  assert.equal(doc.body.children.length, 0);
+  assert.equal(S.unlock.riftborn, 1);
+  assert.deepEqual(order, ['Riftborn unlocked', 'done']);
+});
+
+test('the Saver epilogue plays once for redeemed and defeated, and never for Breaker or mid-game', () => {
+  function play(flags) {
+    const doc = fakeDoc(900, 700);
+    globalThis.document = doc;
+    const S = { flags: { ...flags }, quests: {} };
+    const G = { S, area: 'plaza', toasts: [], saves: 0 };
+    G.toast = (m, t) => { G.toasts.push({ m, t }); };
+    G.save = () => { G.saves += 1; };
+    const fights = installFights(G);
+    const ctx = { player: { x: 0, z: 0 } };
+    fights.tick(2, ctx);
+    assert.equal(S.flags.finale_epilogue_seen, undefined);
+    assert.equal(doc.body.children.length, 0);
+    fights.tick(1, ctx);
+    assert.equal(S.flags.finale_epilogue_seen, 1);
+    assert.equal(G.saves, 1);
+    assert.equal(doc.body.children[0].children[0].tag, 'img');
+    fights.tick(5, ctx);
+    assert.equal(doc.body.children.length, 1);
+    assert.equal(G.saves, 1);
+    const slides = epilogueSlides(S);
+    closeTop(doc);
+    for (let i = 0; i < slides.length; i++) {
+      assert.equal(doc.body.children[0].children[0].textContent, slides[i]);
+      closeTop(doc);
+    }
+    assert.equal(S.unlock.riftborn, 1);
+    fights.tick(4, ctx);
+    assert.equal(doc.body.children.length, 0);
+    return { S, G, fights, ctx, doc };
+  }
+
+  play({ veyra_redeemed: 1 });
+  play({ veyra_defeated: 1 });
+
+  const seen = { flags: { veyra_redeemed: 1, finale_epilogue_seen: 1 }, quests: {} };
+  const again = installFights({ S: seen, area: 'frozen_rift', toast() {}, save() { throw new Error('saved twice'); } });
+  const doc = fakeDoc(800, 600);
+  globalThis.document = doc;
+  again.tick(10, { player: { x: 0, z: 0 } });
+  assert.equal(doc.body.children.length, 0);
+  assert.equal(seen.unlock, undefined);
+
+  for (const flags of [
+    { rift_breaker: 1, breaker_end: 'crown' },
+    { rift_breaker: 1, breaker_end: 'betray', rb_betray_done: 1 },
+    {},
+    { fallen_ally: 'halla', climb_at: 1 },
+  ]) {
+    const quiet = fakeDoc(800, 600);
+    globalThis.document = quiet;
+    const S = { flags: { ...flags }, quests: {} };
+    const G = { S, toast() {}, save() { G.saved = 1; } };
+    installFights(G).tick(10, { player: { x: 0, z: 0 } });
+    assert.equal(S.flags.finale_epilogue_seen, undefined);
+    assert.equal(S.unlock, undefined);
+    assert.equal(G.saved, undefined);
+    assert.equal(quiet.body.children.length, 0);
+  }
+
+  const waited = { flags: { veyra_defeated: 1 }, quests: {} };
+  const host = { S: waited, dlg: { id: 'shop' }, toast() {}, saves: 0, save() { host.saves += 1; } };
+  const hold = installFights(host);
+  const overlay = fakeDoc(800, 600);
+  globalThis.document = overlay;
+  hold.tick(2, { player: { z: 0 } });
+  hold.tick(5, { player: { z: 0 } });
+  assert.equal(waited.flags.finale_epilogue_seen, undefined);
+  host.dlg = null;
+  host.busy = true;
+  hold.tick(3, { player: { z: 0 } });
+  assert.equal(waited.flags.finale_epilogue_seen, undefined);
+  host.busy = false;
+  hold.tick(2, { player: { z: 0 } });
+  assert.equal(waited.flags.finale_epilogue_seen, undefined);
+  hold.tick(1, { player: { z: 0 } });
+  assert.equal(waited.flags.finale_epilogue_seen, 1);
+  assert.equal(host.saves, 1);
+  assert.equal(overlay.body.children.length, 1);
+});
+
+function walkJs(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walkJs(p, out);
+    else if (name.endsWith('.js')) out.push(p);
+  }
+  return out;
+}
+
+test('flag-off guards: G.finale is only reached through the guards, and finale modules stay lazy', () => {
+  const allowImport = new Set(['finale_install.js', 'finale_fights.js']);
+  const bad = [];
+  for (const dir of ['game', 'engine']) {
+    for (const p of walkJs(join(root, dir))) {
+      if (allowImport.has(basename(p))) continue;
+      const text = readFileSync(p, 'utf8');
+      if (/from\s+['"]\.\/finale_fights\.js['"]/.test(text) || /from\s+['"]\.\/finale_art\.js['"]/.test(text)) bad.push(basename(p));
+    }
+  }
+  assert.deepEqual(bad, []);
+
+  const game = readFileSync(join(root, 'game/game.js'), 'utf8');
+  assert.deepEqual(game.split('\n').filter((l) => l.includes('G.finale')).map((l) => l.trim()), [
+    'if (G.finale && G.finale.tick) G.finale.tick(dt, ctx);',
+  ]);
+  assert.match(game, /if \(Q\.has\('finale'\)\) import\('\.\/finale_install\.js'\)/);
+  assert.doesNotMatch(game, /from\s+['"]\.\/finale/);
+
+  const nifl = readFileSync(join(root, 'game/niflheim.js'), 'utf8');
+  const hits = nifl.split('\n').filter((l) => l.includes('G.finale'));
+  assert.equal(hits.length, 1);
+  assert.match(hits[0], /!\(G\.finale && G\.finale\.holdArena && G\.finale\.holdArena\(\)\)/);
+  assert.doesNotMatch(nifl, /finale_fights|finale_art/);
+});
+
+test.after(() => {
+  globalThis.fetch = prevFetch;
+  if (prevImage === undefined) delete globalThis.Image;
+  else globalThis.Image = prevImage;
+});

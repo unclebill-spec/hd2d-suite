@@ -853,7 +853,7 @@ Object.assign(Niflheim.prototype, {
         else if (!sp.f9b) { sp.f9b = 1; this.bossStart('kael'); }
       }
     }
-    if (this.area === 'frozen_rift' && !busy && !sp.rift && p.z < 8.6 && !f.nf_resolved && !this.boss && !this.cb.veyra) { sp.rift = 1; this.bossStart('veyra'); }
+    if (this.area === 'frozen_rift' && !busy && !sp.rift && p.z < 8.6 && !f.nf_resolved && !this.boss && !this.cb.veyra && !(G.finale && G.finale.holdArena && G.finale.holdArena())) { sp.rift = 1; this.bossStart('veyra'); }
   },
   // ---- F3 the slide (see NPZ)
   pzOn() { return this.area === 'frozenspire' && !!this.pz && !((this.G.S.found || {}).fs_slide); },

@@ -10,6 +10,7 @@ import {
 import {
   roleFor, artForStep, epilogueArtSlide, loadSheets, spawnBoss, setBossPhase, loadFx, spawnFx, showEpilogueSlide,
 } from './finale_art.js';
+import { installFights } from './finale_fights.js';
 
 let installed = false;
 
@@ -102,6 +103,10 @@ export function installFinale(G) {
     MARKER_HOOKS.push(finaleMarker);
   }
   const api = bind(G);
+  const fights = installFights(G);
+  api.fights = fights;
+  api.holdArena = () => fights.holdArena();
+  api.tick = (dt, ctx) => fights.tick(dt, ctx);
   if (G && typeof G === 'object') G.finale = api;
   return api;
 }

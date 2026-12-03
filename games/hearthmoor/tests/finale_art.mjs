@@ -438,9 +438,10 @@ test('the finale flag still gates every new module', () => {
   const lines = game.split('\n').filter((l) => /finale|riftbreaker/.test(l));
   assert.deepEqual(lines, [
     "if (Q.has('finale')) import('./finale_install.js').then((m) => m.installFinale(G)).catch((e) => console.error(e));",
+    "  if (G.finale && G.finale.tick) G.finale.tick(dt, ctx);",
   ]);
   assert.equal(game.includes('finale_art'), false);
-  const allow = new Set([join(root, 'game/finale_art.js'), join(root, 'game/finale_install.js')]);
+  const allow = new Set([join(root, 'game/finale_art.js'), join(root, 'game/finale_install.js'), join(root, 'game/finale_fights.js')]);
   const mentions = [];
   for (const dir of ['game', 'engine']) {
     for (const p of walkJs(join(root, dir))) {
