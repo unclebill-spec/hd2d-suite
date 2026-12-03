@@ -293,8 +293,8 @@ test('showEpilogueSlide fits an integer scale and closes on click, tap and Esc',
   const docE = fakeDoc(1920, 1080);
   let esc = 0;
   const full = showEpilogueSlide({ flags: { veyra_defeated: 1 } }, { doc: docE, onClose() { esc += 1; } });
-  assert.equal(full.el.children[0]._w, 1920);
-  assert.equal(full.el.children[0]._h, 1080);
+  assert.equal(full.el.children[0]._w, 1600);
+  assert.equal(full.el.children[0]._h, 900);
   docE.listeners.keydown[0]({ key: 'Escape' });
   assert.equal(esc, 1);
   assert.equal(docE.listeners.keydown.length, 0);

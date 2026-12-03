@@ -191,13 +191,14 @@ function viewportOf(doc) {
   return { w, h };
 }
 
-// Largest integer scale from 1 to slide.scale whose 16:9 frame still fits the viewport.
+// Largest integer scale from 1 to slide.scale whose 16:9 frame still fits the viewport, with room left under it for the caption.
+const CAPTION_ROOM = 64;
 function fitScale(doc, slide) {
   const { w, h } = viewportOf(doc);
   const max = slide.scale || 1;
   let best = 1;
   for (let s = 1; s <= max; s++) {
-    if (slide.w * s <= w && slide.h * s <= h) best = s;
+    if (slide.w * s <= w && slide.h * s + CAPTION_ROOM <= h) best = s;
   }
   return best;
 }
