@@ -319,6 +319,8 @@ export function installFights(G) {
 
   function tick(dt, ctx) {
     if (ctx) latestCtx = ctx;
+    // the fight actor is gone (area change, respawn): forget it so the arena is not held for good
+    if (fight && game.combat && Array.isArray(game.combat.enemies) && !game.combat.enemies.includes(fight.e)) fight = null;
     if (cool > 0) cool = Math.max(0, cool - dt);
     drive(dt, ctx || latestCtx);
     maybeStart();

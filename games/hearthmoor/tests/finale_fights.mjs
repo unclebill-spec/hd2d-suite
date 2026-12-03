@@ -588,3 +588,21 @@ test.after(() => {
   if (prevImage === undefined) delete globalThis.Image;
   else globalThis.Image = prevImage;
 });
+
+test('a fight whose actor left the combat list is forgotten, so the arena is not held for good', async () => {
+  const w = world(wardenSave());
+  const spawn = w.G.combat.spawnEnemy;
+  w.G.combat.enemies = [];
+  w.G.combat.spawnEnemy = (sp, poof) => { const x = spawn(sp, poof); w.G.combat.enemies.push(x); return x; };
+  const e = await begin(w);
+  w.fights.tick(0.016, w.ctx);
+  assert.equal(w.fights.holdArena(), true);
+  w.G.combat.enemies.length = 0;
+  w.fights.tick(0.016, w.ctx);
+  assert.equal(w.fights.active(), false);
+  assert.equal(w.fights.holdArena(), true, 'the pending Warden step still holds the arena');
+  await flush();
+  w.fights.tick(0.016, w.ctx);
+  await flush();
+  assert.equal(w.spawns.length, 2, 'the encounter starts again when the player walks back in');
+});
