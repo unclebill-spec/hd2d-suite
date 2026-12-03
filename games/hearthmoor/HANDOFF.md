@@ -3,6 +3,18 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-03 ~12:00 AM ET, branch hearthmoor-finale-triggers (then bundle-1203), HD-2D Cozy Builder)
+- Live main = a2383b7. GD accepted cf16637 for the Dec 3 5:15 PM test and asked to keep building on bundle-1203 until the 5 PM cutoff. Aud stays as delivered (no plate swap). Not published. I never push main.
+- NEW, all behind `?finale` (off by default; flag off requests and runs nothing new): **game/finale_fights.js** starts the Warden, Aud and Veyra Betrayed fights in play in frozen_rift through `G.finale.art` and opens the Saver epilogue.
+  - Start: the scripted step (`scriptStep(S)` from riftbreaker.js: saver warden, breaker aud, breaker fight) names the encounter; walking to z < 8.6 in frozen_rift with no dialogue/pause/title/busy starts it (6 s cooldown). Boss via `art.spawnBoss` (Combat.spawnEnemy + ENEMIES defs registered once; HP = story hpMul x 220: Warden 2200, Aud 2640, Veyra Betrayed 3080).
+  - Phases: HP thresholds from the story `breaks`; each swaps the art role (`art.setBossPhase`), shows the story line, and changes the telegraphed strike pattern (`G.nifl.strike` ring / beam).
+  - Defeat: `resolveEncounter(G, id)` (flags + quest), then the next step. While a Warden/Aud/Betrayed step is pending (and on the Breaker path) the old standard Veyra trigger in niflheim.js is held off (`G.finale.holdArena()`); the Saver path still gets standard Veyra after the Warden.
+  - Epilogue: when a Saver ending resolves (veyra_redeemed / veyra_defeated), plate first (PLATE_FIRST in finale_fights.js; flip if GD wants it last), then black text pages (click/tap/Enter/Esc), then `finishEnding` (unlocks riftborn). Shown once (`finale_epilogue_seen`). Breaker epilogue has no art and is not shown.
+  - game.js: one line after `G.combat.update` -> `if (G.finale && G.finale.tick) G.finale.tick(dt, ctx);`. niflheim.js: one `&& !(G.finale && G.finale.holdArena && G.finale.holdArena())` on the frozen_rift Veyra trigger. Both falsy with the flag off.
+- NOT built: arena changes and special moves (floating islands, shards, militia, portal freezing); in-play spawns for the predecessor steps (Halvard siege, climb landings, Aud defence waves, crown talk NPC). A real save needs those flags, so QA sets them through `G.S` flags (see tests/finale_fights.mjs and /workspace/hm-logs-1203/trigger_shots.py). The 5x Warden is cropped at the top of the narrow frozen_rift view (as delivered; for GD to eyeball).
+- Aud open question stays: if Will later says yes, Art re-delivers boss_aud (png + json): file swap in art/finale/sprites/ plus write_pwa().
+- Checks: see /workspace/handoffs/2026-12-03-hearthmoor-bundle-1203.md. Logs: /workspace/hm-logs-1203/ (trig2/ screenshots, boots3/, cs2/, smokeA/).
+
 ## RESUME HERE (2026-12-02 ~9:40 PM ET, branch hearthmoor-bundle-1203, HD-2D Cozy Builder)
 - Live main = **a2383b7** (finale logic behind ?finale, published Dec 2 9:07 PM ET). Bundle-1203 branches off it (worktree /workspace/hm-bundle-1203); /workspace/hd2d-suite untouched. Not published. GD gives the PASS; I never push main.
 - NEW (Will approved the finale art: "Yes, use them", GD chat Dec 2; masters/hearthmoor/APPROVED.md): the approved finale art is wired behind `?finale` only. Flag off = no new request, no behaviour change (a hidden extra ~1 MB in the background precache only).
