@@ -14,6 +14,16 @@ const COOLDOWN = 6;
 const EPILOGUE_WAIT = 3;
 const STRIKE_RANGE = 16;
 
+// 16:9 desktop crop: the 5x Warden's head is cut off at the top of frozen_rift. Tune from screenshots.
+export const WARDEN_FRAME = { lift: 6, pull: 2.6, z: 1.5 };
+
+const SHARD_R = 4.5;
+const SHARD_EVERY = 4;
+const SEAM_EVERY = 6;
+const BAND_EVERY = 2;
+const MURMUR_EVERY = 8;
+const BAND_COLORS = ['#ff2a2a', '#ff8c1a', '#ffe14a', '#3dcc4a', '#3a6dff', '#b44dff'];
+
 // Plate before the text pages. Flip this to put the text first.
 export const PLATE_FIRST = true;
 
@@ -66,6 +76,7 @@ function fightDef(id) {
     cd: 2.4,
     phases: (story.breaks || []).slice(),
     xp: stats.xp,
+    ...(id === 'rift_warden' ? { frameLift: WARDEN_FRAME.lift, framePull: WARDEN_FRAME.pull } : {}),
   };
 }
 
@@ -210,6 +221,165 @@ export function installFights(G) {
     return false;
   }
 
+  function killGlowList(list) {
+    if (!list) return;
+    for (const item of list) {
+      const g = item && item.g;
+      if (g) g.kill = true;
+    }
+    list.length = 0;
+  }
+
+  function clearWardenFx(f) {
+    if (!f || !f.fx || f.fx.cleared) return;
+    if (f.fx.flash && f.fx.flash.g) f.fx.flash.g.base = f.fx.flash.dim;
+    f.fx.flash = null;
+    killGlowList(f.fx.shards);
+    killGlowList(f.fx.bands);
+    f.fx.cleared = true;
+  }
+
+  function strikeAt(kind, x, z, dmg, delay, r) {
+    const nifl = game.nifl;
+    if (nifl && typeof nifl.strike === 'function') nifl.strike(kind, x, z, dmg, delay, r);
+  }
+
+  function ownDef(enc) {
+    const src = FIGHT_DEFS[enc];
+    return { ...src, phases: (src.phases || []).slice() };
+  }
+
+  function spawnShards(f, ctx) {
+    const fx = f.fx;
+    if (!fx || fx.shardSpawned || fx.cleared) return;
+    fx.shardSpawned = true;
+    const a = f.e && f.e.a;
+    if (!a) return;
+    const y = (a.y || 0) + 2.5;
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI / 2 + i * (Math.PI * 2 / 5);
+      const x = a.x + Math.cos(ang) * SHARD_R;
+      const z = a.z + Math.sin(ang) * SHARD_R;
+      let g = null;
+      if (ctx && typeof ctx.addGlow === 'function') {
+        g = ctx.addGlow(x, y, z, { color: '#ff2a2a', intensity: 2.4, range: 3.4 });
+        if (g && g.base == null) g.base = 2.4;
+        if (g) g._dim = g.base;
+      }
+      fx.shards.push({ g, x, z });
+    }
+    fx.shardT = SHARD_EVERY;
+    fx.seamT = SEAM_EVERY;
+  }
+
+  function fireShard(ctx) {
+    const fx = fight.fx;
+    const shards = fx.shards;
+    if (!shards.length) return;
+    const shard = shards[fx.shardI % shards.length];
+    fx.shardI++;
+    const g = shard.g;
+    if (g) {
+      if (fx.flash && fx.flash.g && fx.flash.g !== g) fx.flash.g.base = fx.flash.dim;
+      const dim = g._dim != null ? g._dim : g.base;
+      g._dim = dim;
+      g.base = dim * 3;
+      fx.flash = { g, t: 0.5, dim };
+    }
+    const p = ctx && ctx.player;
+    if (!p) return;
+    for (let i = 1; i <= 3; i++) {
+      const t = i / 4;
+      strikeAt('beam', shard.x + (p.x - shard.x) * t, shard.z + (p.z - shard.z) * t, 18, 1.5, 1.2);
+    }
+  }
+
+  function fireSeam() {
+    const fx = fight.fx;
+    const x = fx.seamSide === 0 ? -2 : 2;
+    fx.seamSide = fx.seamSide === 0 ? 1 : 0;
+    for (let i = 0; i < 4; i++) {
+      const z = -4 + (7 * i) / 3;
+      strikeAt('ring', x, z, 16, 1.2, 1.0);
+    }
+  }
+
+  function spawnBand(i, ctx) {
+    const fx = fight.fx;
+    const a = fight.e && fight.e.a;
+    if (!a) return;
+    const ang = -Math.PI / 2 + (i - 2.5) * 0.24;
+    const x = a.x + Math.cos(ang) * 4;
+    const z = a.z + Math.sin(ang) * 4;
+    const ground = ctx && typeof ctx.heightAt === 'function' ? ctx.heightAt(x, z) : (a.y || 0);
+    const y = (ground || 0) + 0.6;
+    let g = null;
+    if (ctx && typeof ctx.addGlow === 'function') {
+      g = ctx.addGlow(x, y, z, { color: BAND_COLORS[i], intensity: 3.2, range: 4.5 });
+    }
+    fx.bands.push({ g, x, z, color: BAND_COLORS[i] });
+  }
+
+  function enterWardenPhase(f, ph, ctx) {
+    const fx = f.fx;
+    if (!fx || fx.cleared) return;
+    if (ph === 2) spawnShards(f, ctx);
+    if (ph >= 3 && !fx.remember) {
+      fx.remember = true;
+      if (fx.flash && fx.flash.g) fx.flash.g.base = fx.flash.dim;
+      fx.flash = null;
+      killGlowList(fx.shards);
+      fx.murmurT = MURMUR_EVERY;
+      fx.bandT = BAND_EVERY;
+      const e = f.e;
+      if (e && e.D && !fx.slowed) {
+        fx.slowed = true;
+        e.D.speed *= 0.5;
+        e.D.dmg *= 0.5;
+        if (e.a) e.a.speed = e.D.speed;
+      }
+    }
+  }
+
+  function tickWarden(dt, ctx) {
+    const fx = fight && fight.fx;
+    if (!fx || fx.cleared || fight.enc !== 'rift_warden') return;
+    if (fight.ph >= 3) {
+      if (!fx.remember) return;
+      const line = STORY.rift_warden.lines && STORY.rift_warden.lines[2];
+      fx.murmurT -= dt;
+      while (fx.murmurT <= 0) {
+        if (line) toast(line, 3);
+        fx.murmurT += MURMUR_EVERY;
+      }
+      fx.bandT -= dt;
+      while (fx.bandN < BAND_COLORS.length && fx.bandT <= 0) {
+        spawnBand(fx.bandN, ctx);
+        fx.bandN++;
+        fx.bandT += BAND_EVERY;
+      }
+      return;
+    }
+    if (fight.ph !== 2 || !fx.shardSpawned) return;
+    if (fx.flash) {
+      fx.flash.t -= dt;
+      if (fx.flash.t <= 0) {
+        if (fx.flash.g) fx.flash.g.base = fx.flash.dim;
+        fx.flash = null;
+      }
+    }
+    fx.shardT -= dt;
+    while (fx.shardT <= 0) {
+      fireShard(ctx);
+      fx.shardT += SHARD_EVERY;
+    }
+    fx.seamT -= dt;
+    while (fx.seamT <= 0) {
+      fireSeam();
+      fx.seamT += SEAM_EVERY;
+    }
+  }
+
   function kill(enc) {
     if (finished.has(enc)) return;
     finished.add(enc);
@@ -217,7 +387,10 @@ export function installFights(G) {
     if (story && story.dies) toast(story.dies, 3);
     resolveEncounter(game, enc);
     if (enc === 'rift_warden') toast('The Warden remembers.', 3);
-    if (fight && fight.enc === enc) fight = null;
+    if (fight && fight.enc === enc) {
+      clearWardenFx(fight);
+      fight = null;
+    }
     cool = COOLDOWN;
   }
 
@@ -233,21 +406,32 @@ export function installFights(G) {
       if (finished.has(enc) || fight) return;
       const combat = game.combat;
       if (!combat || typeof combat.spawnEnemy !== 'function') return;
+      const D = ownDef(enc);
+      const pos = enc === 'rift_warden' ? [ARENA[0], WARDEN_FRAME.z] : ARENA.slice();
       const e = combat.spawnEnemy({
         id: 'fin_' + enc,
         role: roleFor(enc, 0),
         def: enc,
-        pos: ARENA.slice(),
+        D,
+        pos,
         once: true,
         noRespawn: true,
       }, true);
       if (!e) return;
+      e.D = D;
       e.state = 'chase';
       e.onKill = () => kill(enc);
       const story = STORY[enc];
       if (story && story.lines && story.lines[0]) toast(story.lines[0], 3);
       const pattern = (PATTERNS[enc] || [])[0];
-      fight = { enc, e, ph: 1, bt: pattern ? pattern.every : 1e9 };
+      fight = {
+        enc, e, ph: 1, bt: pattern ? pattern.every : 1e9,
+        fx: enc === 'rift_warden' ? {
+          shards: [], bands: [], shardT: SHARD_EVERY, shardI: 0, seamT: SEAM_EVERY, seamSide: 0,
+          flash: null, bandT: BAND_EVERY, bandN: 0, slowed: false, murmurT: MURMUR_EVERY,
+          shardSpawned: false, remember: false, cleared: false,
+        } : null,
+      };
     } catch (err) {
       console.error(err);
     } finally {
@@ -271,8 +455,10 @@ export function installFights(G) {
       if (arena && arena !== 'none') toast(arena, 3);
       const next = (PATTERNS[enc] || [])[ph - 1];
       fight.bt = next ? next.every : 1e9;
+      if (enc === 'rift_warden') enterWardenPhase(fight, ph, ctx);
       return;
     }
+    if (enc === 'rift_warden') tickWarden(dt, ctx);
     const pattern = (PATTERNS[enc] || [])[fight.ph - 1];
     if (!pattern) return;
     fight.bt -= dt;
@@ -317,10 +503,18 @@ export function installFights(G) {
     showEpilogueSequence(game, S, {});
   }
 
+  let areaSeen = null;
   function tick(dt, ctx) {
     if (ctx) latestCtx = ctx;
+    const area = game.area || (game.nifl && game.nifl.area) || '';
+    if (areaSeen !== null && area !== areaSeen && fight) clearWardenFx(fight);
+    areaSeen = area;
+    if (fight && !alive(fight.e)) clearWardenFx(fight);
     // the fight actor is gone (area change, respawn): forget it so the arena is not held for good
-    if (fight && game.combat && Array.isArray(game.combat.enemies) && !game.combat.enemies.includes(fight.e)) fight = null;
+    if (fight && game.combat && Array.isArray(game.combat.enemies) && !game.combat.enemies.includes(fight.e)) {
+      clearWardenFx(fight);
+      fight = null;
+    }
     if (cool > 0) cool = Math.max(0, cool - dt);
     drive(dt, ctx || latestCtx);
     maybeStart();

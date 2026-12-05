@@ -39,7 +39,7 @@ const after = snap();
 const { FINALE_ENEMIES, epilogueSlides } = await import('../game/finale.js');
 const { BREAKER_ENEMIES, scriptStep } = await import('../game/riftbreaker.js');
 const { installFinale } = await import('../game/finale_install.js');
-const { FIGHT_DEFS, PLATE_FIRST, installFights, showEpilogueSequence } = fightsMod;
+const { FIGHT_DEFS, PLATE_FIRST, WARDEN_FRAME, installFights, showEpilogueSequence } = fightsMod;
 
 assert.deepEqual(after, before, 'importing finale_fights.js touches shared tables');
 assert.equal(ENEMIES.rift_warden, undefined);
@@ -243,9 +243,25 @@ test('the rift line starts the encounter for the current step, and only that ste
     assert.ok(e);
     assert.equal(w.spawns.length, 1);
     assert.equal(w.spawns[0].poof, true);
-    assert.deepEqual(w.spawns[0].sp, {
-      id: 'fin_' + enc, role: enc, def: enc, pos: [0, -0.8], once: true, noRespawn: true,
-    });
+    const sp = w.spawns[0].sp;
+    assert.equal(sp.id, 'fin_' + enc);
+    assert.equal(sp.role, enc);
+    assert.equal(sp.def, enc);
+    assert.equal(sp.once, true);
+    assert.equal(sp.noRespawn, true);
+    assert.notEqual(sp.D, ENEMIES[enc]);
+    assert.equal(e.D, sp.D);
+    assert.notEqual(sp.D.phases, ENEMIES[enc].phases);
+    assert.deepEqual(sp.D.phases, ENEMIES[enc].phases);
+    if (enc === 'rift_warden') {
+      assert.deepEqual(sp.pos, [0, WARDEN_FRAME.z]);
+      assert.equal(sp.D.frameLift, WARDEN_FRAME.lift);
+      assert.equal(sp.D.framePull, WARDEN_FRAME.pull);
+      assert.deepEqual(WARDEN_FRAME, { lift: 6, pull: 2.6, z: 1.5 });
+    } else {
+      assert.deepEqual(sp.pos, [0, -0.8]);
+      assert.equal(sp.D.frameLift, undefined);
+    }
     assert.equal(e.state, 'chase');
     assert.equal(typeof e.onKill, 'function');
     assert.deepEqual(w.G.toasts[0], { m: line, t: 3 });

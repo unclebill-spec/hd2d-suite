@@ -1,0 +1,377 @@
+// Saver finale steps in play: the Bifrost siege, the ring into the Rift, and the climb landings.
+// Nothing runs at import. finale_install.js is the only importer, and game.js loads that only under ?finale.
+import { ENEMIES } from './heroes.js';
+import { CLIMB_DETAIL, FALL_LINES, advanceSaver, fallenId } from './finale.js';
+import { scriptStep } from './riftbreaker.js';
+
+const SIEGE_ROLES = ['icegolem', 'wraith', 'skeleton', 'skelmage'];
+const RING_AT = [0, -0.6];
+const RING_BEATS = new Set(['climb', 'warden', 'veyra', 'defence', 'aud', 'crown', 'fight']);
+const COLD = '#7fd4ff';
+
+export function installSteps(G) {
+  const game = G && typeof G === 'object' ? G : {};
+  let siege = null;
+  let landing = null;
+  let climbGap = 0;
+  let barks = [];
+  let glows = [];
+  let slow = { on: false, p: null, base: 0 };
+  let ctxRef = null;
+  let areaRef = null;
+  let hinted = false;
+  let ringT = 0;
+  let departing = false;
+  let seq = 1;
+
+  function area() {
+    if (game.area) return game.area;
+    if (game.nifl && game.nifl.area) return game.nifl.area;
+    return '';
+  }
+  function toast(msg, t) {
+    if (msg && typeof game.toast === 'function') game.toast(msg, t);
+  }
+  function save() {
+    if (typeof game.save === 'function') game.save();
+  }
+  function blocked() {
+    return !!(game.title || game.dlg || game.busy || game.pause || game.downed);
+  }
+  function rawOf(p) {
+    if (!p) return null;
+    if (p._spRaw != null) return p._spRaw;
+    return typeof p.speed === 'number' ? p.speed : null;
+  }
+  function applySlow(p) {
+    if (slow.on || !p) return;
+    const base = rawOf(p);
+    if (base == null) return;
+    slow.on = true;
+    slow.p = p;
+    slow.base = base;
+    p.speed = base * 0.7;
+  }
+  function restoreSpeed() {
+    if (!slow.on || !slow.p) { slow.on = false; slow.p = null; return; }
+    slow.p.speed = slow.base;
+    slow.on = false;
+    slow.p = null;
+  }
+  function killGlows() {
+    for (const g of glows) if (g) g.kill = true;
+    glows = [];
+    if (landing) for (const o of landing.orbs || []) if (o.g) o.g.kill = true;
+  }
+  function reset() {
+    restoreSpeed();
+    killGlows();
+    siege = null;
+    landing = null;
+    climbGap = 0;
+    barks = [];
+    hinted = false;
+    ringT = 0;
+    departing = false;
+  }
+  function roleOk(ctx, role) {
+    if (!role || !ENEMIES[role]) return false;
+    const actors = ctx && ctx.actors;
+    if (!actors) return false;
+    if (typeof actors.sheetOf === 'function') return !!actors.sheetOf(role);
+    const roles = actors.meta && actors.meta.roles;
+    return !!(roles && roles[role]);
+  }
+  function down(e) {
+    if (!e) return true;
+    if (e.state === 'dead' || e.state === 'gone') return true;
+    const list = game.combat && game.combat.enemies;
+    if (Array.isArray(list) && !list.includes(e)) return true;
+    return false;
+  }
+  function strike(kind, x, z, dmg, delay, r) {
+    const nifl = game.nifl;
+    if (nifl && typeof nifl.strike === 'function') nifl.strike(kind, x, z, dmg, delay, r);
+  }
+  function spawnFoe(ctx, role, x, z, D) {
+    const combat = game.combat;
+    if (!combat || typeof combat.spawnEnemy !== 'function') return null;
+    if (!roleOk(ctx, role)) return null;
+    const sp = { id: 'fs_' + seq++, role, pos: [x, z], noRespawn: true, once: true };
+    if (D) sp.D = D;
+    else sp.def = role;
+    const e = combat.spawnEnemy(sp, true);
+    if (!e) return null;
+    if (D) e.D = D;
+    const list = combat.enemies;
+    if (Array.isArray(list) && !list.includes(e)) list.push(e);
+    return e;
+  }
+  function siegePool(ctx) {
+    const prefer = SIEGE_ROLES.filter((r) => roleOk(ctx, r));
+    if (prefer.length) return prefer;
+    return Object.keys(ENEMIES).filter((r) => roleOk(ctx, r) && !ENEMIES[r].boss);
+  }
+  function spawnWave(ctx) {
+    const pool = siegePool(ctx);
+    const foes = [];
+    if (!pool.length) return foes;
+    for (let i = 0; i < 4; i++) {
+      const e = spawnFoe(ctx, pool[i % pool.length], -3 + i * 2, -7.5 + (i % 2) * 1.2);
+      if (e) foes.push(e);
+    }
+    return foes;
+  }
+  function tickBarks(dt) {
+    if (!barks.length) return;
+    for (const b of barks) b.t -= dt;
+    const due = barks.filter((b) => b.t <= 0);
+    barks = barks.filter((b) => b.t > 0);
+    for (const b of due) toast(b.m, b.dur);
+  }
+  function thornWall(ctx) {
+    const p = ctx && ctx.player;
+    if (!p) return;
+    const gx = 0;
+    const gz = -7;
+    for (let i = 1; i <= 3; i++) {
+      const t = i / 4;
+      strike('ring', p.x + (gx - p.x) * t, p.z + (gz - p.z) * t, 18, 1.0, 1.2);
+    }
+  }
+  function beginSiege(step, ctx) {
+    const S = game.S || {};
+    const q = (S.quests && S.quests.finale_siege) || 0;
+    if (q < 2) {
+      advanceSaver(game);
+      save();
+    }
+    const n = step.fewerWaves ? 2 : 3;
+    siege = { n, wave: 0, foes: [], gap: 0, thornT: 6, captain: !!step.captain };
+    toast('Hold the bridge!');
+    if (step.secondGateShut) toast('The second gate stays shut. Fewer of them get through.');
+    let t = 1.5;
+    for (const h of step.help || []) {
+      if (h && h.bark) { barks.push({ t, m: h.bark, dur: 3 }); t += 1.5; }
+    }
+    if (step.captain && step.captain.bark) barks.push({ t, m: step.captain.bark, dur: 3.2 });
+    toast('Wave 1 of ' + n + '.');
+    siege.foes = spawnWave(ctx);
+  }
+  function finishSiege() {
+    const S = game.S || {};
+    toast(FALL_LINES[fallenId(S)], 3.5);
+    advanceSaver(game);
+    save();
+    toast('The Rift is open above. Step onto the ring to climb.');
+    siege = null;
+  }
+  function tickSiege(dt, ctx) {
+    if (!siege) {
+      const step = scriptStep(game.S || {});
+      if (step && step.path === 'saver' && step.beat === 'siege') beginSiege(step, ctx);
+    }
+    tickBarks(dt);
+    if (!siege) return;
+    if (!siege.foes.length && siege.gap <= 0) siege.foes = spawnWave(ctx);
+    if (siege.gap > 0) {
+      siege.gap -= dt;
+      if (siege.gap > 0) return;
+      siege.gap = 0;
+      siege.wave += 1;
+      toast('Wave ' + (siege.wave + 1) + ' of ' + siege.n + '.');
+      siege.foes = spawnWave(ctx);
+      siege.thornT = 6;
+      return;
+    }
+    if (siege.captain && siege.foes.some((e) => !down(e))) {
+      siege.thornT -= dt;
+      while (siege.thornT <= 0) {
+        thornWall(ctx);
+        siege.thornT += 6;
+      }
+    }
+    if (!siege.foes.length || siege.foes.some((e) => !down(e))) return;
+    if (siege.wave + 1 >= siege.n) finishSiege();
+    else siege.gap = 2;
+  }
+  function tickTravel(dt, ctx) {
+    const step = scriptStep(game.S || {});
+    if (!step || !RING_BEATS.has(step.beat)) { ringT = 0; return; }
+    const p = ctx.player;
+    const d = Math.hypot(p.x - RING_AT[0], p.z - RING_AT[1]);
+    if (d <= 4 && !hinted) {
+      hinted = true;
+      toast('Step onto the ring to climb.');
+    }
+    if (d <= 1) {
+      ringT += dt;
+      if (ringT >= 0.6 && !departing) {
+        departing = true;
+        if (typeof game.loadArea === 'function') game.loadArea('frozen_rift');
+      }
+    } else ringT = 0;
+  }
+  function copyScaled(role) {
+    const src = ENEMIES[role];
+    if (!src) return null;
+    return { ...src, scale: (src.scale || 1) * 1.5, hp: Math.round(src.hp * 1.5) };
+  }
+  function spawnLanding(key, ctx) {
+    const foes = [];
+    const put = (role, x, z, D) => {
+      const e = spawnFoe(ctx, role, x, z, D);
+      if (e) foes.push(e);
+    };
+    if (key === 'frost_golems') {
+      put('ice_golem', -1.5, 9.2, copyScaled('ice_golem'));
+      put('ice_golem', 1.5, 10.0, copyScaled('ice_golem'));
+    } else if (key === 'wraith_choir') {
+      for (let i = 0; i < 6; i++) put('frost_wraith', -2.4 + (i % 3) * 2.4, i < 3 ? 8.7 : 10.3);
+    } else if (key === 'elemental_crossfire') {
+      const fire = roleOk(ctx, 'emberimp');
+      const ice = roleOk(ctx, 'frost_spirit');
+      const left = fire ? 'emberimp' : (ice ? 'frost_spirit' : null);
+      const right = ice ? 'frost_spirit' : (fire ? 'emberimp' : null);
+      if (left) { put(left, -3, 8.8); put(left, -3, 10.2); }
+      if (right) { put(right, 3, 8.8); put(right, 3, 10.2); }
+    } else if (key === 'conquered_pride') {
+      const roles = ['ice_warden', 'skeleton'].filter((r) => roleOk(ctx, r));
+      for (let i = 0; i < 3 && roles.length; i++) {
+        const role = roles[i % roles.length];
+        const src = ENEMIES[role];
+        put(role, -2 + i * 2, 9.4, src ? { ...src, name: 'Turned defender' } : null);
+      }
+    }
+    return foes;
+  }
+  function makeOrbs(ctx) {
+    return [[-3, 9.5], [3, 9.5]].map(([x, z]) => {
+      const y = (ctx && typeof ctx.heightAt === 'function' ? ctx.heightAt(x, z) : 0) + 0.8;
+      let g = null;
+      if (ctx && typeof ctx.addGlow === 'function') {
+        g = ctx.addGlow(x, y, z, { color: COLD, intensity: 1.15, range: 3.2 });
+        if (g && g.base == null) g.base = 1.15;
+        if (g) glows.push(g);
+      }
+      return { x, z, g, lit: false, dwell: 0 };
+    });
+  }
+  function beginLanding(step, ctx) {
+    const key = step.landing;
+    const detail = CLIMB_DETAIL[key] || {};
+    if (detail.name) toast(detail.name);
+    if (detail.tell) toast(detail.tell);
+    if (key === 'conquered_pride' && detail.bark) toast(detail.bark);
+    const foes = spawnLanding(key, ctx);
+    landing = {
+      key, foes, orbs: [], silenced: false, side: 0,
+      t: key === 'frost_golems' ? 5 : key === 'elemental_crossfire' ? 4 : 0,
+    };
+    if (key === 'wraith_choir') {
+      landing.orbs = makeOrbs(ctx);
+      if (foes.length) applySlow(ctx.player);
+    }
+  }
+  function clearLanding() {
+    if (landing) for (const o of landing.orbs || []) if (o.g) o.g.kill = true;
+    restoreSpeed();
+    const step = advanceSaver(game);
+    save();
+    toast('Landing cleared.');
+    landing = null;
+    if (!step || step.beat === 'warden') return;
+    climbGap = 3;
+  }
+  function tickLanding(dt, ctx) {
+    const p = ctx.player;
+    if (!landing.foes.length) landing.foes = spawnLanding(landing.key, ctx);
+    if (landing.key === 'wraith_choir' && landing.foes.length && !landing.silenced) applySlow(p);
+    if (landing.key === 'frost_golems' && landing.foes.some((e) => !down(e))) {
+      landing.t -= dt;
+      while (landing.t <= 0) {
+        strike('ring', p.x, p.z, 20, 1.0, 1.8);
+        landing.t += 5;
+      }
+    } else if (landing.key === 'wraith_choir') {
+      for (const o of landing.orbs) {
+        if (o.lit) continue;
+        if (Math.hypot(p.x - o.x, p.z - o.z) <= 1.2) {
+          o.dwell += dt;
+          if (o.dwell >= 1.5) {
+            o.lit = true;
+            if (o.g) o.g.base = 6.5;
+            toast('An orb lights.');
+          }
+        } else o.dwell = 0;
+      }
+      if (!landing.silenced && landing.orbs.length >= 2 && landing.orbs.every((o) => o.lit)) {
+        landing.silenced = true;
+        restoreSpeed();
+        toast('The choir is silenced.');
+      }
+    } else if (landing.key === 'elemental_crossfire' && landing.foes.some((e) => !down(e))) {
+      landing.t -= dt;
+      while (landing.t <= 0) {
+        const left = landing.side % 2 === 0;
+        landing.side += 1;
+        const xs = left ? [-3, -1.8, -0.6] : [0.6, 1.8, 3];
+        for (const x of xs) strike('beam', x, p.z, 18, 1.2, 1.1);
+        landing.t += 4;
+      }
+    }
+  }
+  function tickClimb(dt, ctx) {
+    if (climbGap > 0) {
+      climbGap -= dt;
+      if (climbGap > 0) return;
+      climbGap = 0;
+    }
+    if (!landing) {
+      const step = scriptStep(game.S || {});
+      if (!step || step.path !== 'saver' || step.beat !== 'climb') return;
+      if (!(ctx.player.z < 13)) return;
+      beginLanding(step, ctx);
+    }
+    if (!landing) return;
+    tickLanding(dt, ctx);
+    if (landing && landing.foes.length && landing.foes.every(down)) clearLanding();
+  }
+  function holdArena() {
+    if (siege || landing) return true;
+    const step = scriptStep(game.S || {});
+    if (!step || step.path !== 'saver') return false;
+    if (step.beat === 'siege' || step.beat === 'climb') return true;
+    const flags = (game.S && game.S.flags) || {};
+    if (step.beat === 'halvard' && flags.fs_open) return true;
+    return false;
+  }
+  function state() {
+    return {
+      siege: siege ? { wave: siege.wave + 1, waves: siege.n, foes: siege.foes.length, gap: siege.gap } : null,
+      landing: landing ? {
+        key: landing.key,
+        foes: landing.foes.length,
+        silenced: !!landing.silenced,
+        orbs: (landing.orbs || []).map((o) => ({ x: o.x, z: o.z, lit: o.lit })),
+      } : null,
+      gap: climbGap,
+      slow: slow.on,
+    };
+  }
+  function tick(dt, ctx) {
+    const a = area();
+    const changed = (!!ctxRef && !!ctx && ctx !== ctxRef) || (areaRef !== null && a !== areaRef);
+    if (changed) reset();
+    if (ctx) ctxRef = ctx;
+    areaRef = a;
+    if (!ctx || !ctx.player || blocked()) return;
+    const stepDt = typeof dt === 'number' ? dt : 0;
+    if (a === 'bifrost') {
+      tickSiege(stepDt, ctx);
+      tickTravel(stepDt, ctx);
+    } else if (a === 'frozen_rift') tickClimb(stepDt, ctx);
+  }
+
+  return { tick, holdArena, state };
+}
