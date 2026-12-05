@@ -622,3 +622,14 @@ test('a fight whose actor left the combat list is forgotten, so the arena is not
   await flush();
   assert.equal(w.spawns.length, 2, 'the encounter starts again when the player walks back in');
 });
+
+test('the Warden is framed to fit the frozen_rift view without touching the art', () => {
+  assert.deepEqual(WARDEN_FRAME, { lift: 6, pull: 2.6, z: 1.5 });
+  assert.equal(FIGHT_DEFS.rift_warden.frameLift, 6);
+  assert.equal(FIGHT_DEFS.rift_warden.framePull, 2.6);
+  assert.equal(FIGHT_DEFS.rift_warden.scale, 5, 'scale stays as delivered');
+  for (const id of ['aud', 'veyra_betrayed']) {
+    assert.equal(FIGHT_DEFS[id].frameLift, undefined);
+    assert.equal(FIGHT_DEFS[id].framePull, undefined);
+  }
+});
