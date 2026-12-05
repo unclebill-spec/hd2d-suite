@@ -1,8 +1,40 @@
 // Saver finale steps in play: the Bifrost siege, the ring into the Rift, and the climb landings.
 // Nothing runs at import. finale_install.js is the only importer, and game.js loads that only under ?finale.
+import { TALK } from './data.js';
 import { ENEMIES } from './heroes.js';
 import { CLIMB_DETAIL, FALL_LINES, advanceSaver, fallenId } from './finale.js';
-import { scriptStep } from './riftbreaker.js';
+import {
+  FROST_SHADOW, MILITIA_BARK, TURN_LINES, advance, learnLesson, lessonsKnown, nextLesson, scriptStep,
+} from './riftbreaker.js';
+
+const STORY_NPC = {
+  veyra_mistmere: { role: 'veyra', name: 'Veyra Ashmantle', area: 'nf_home', pos: [1.8, -3.4] },
+  veyra_school: { role: 'veyra', name: 'Veyra Ashmantle', area: 'nf_home', pos: [1.8, -3.4] },
+  lumi_eve: { role: 'lumi', name: 'Lumi', area: 'bifrost', pos: [1.6, 0.6] },
+  veyra_crown: { role: 'veyra', name: 'Veyra Ashmantle', area: 'frozen_rift', pos: [0, -0.8] },
+};
+const STAIR = [[-3.2, 9.2], [-1.1, 10.1], [1.1, 9.4], [3.2, 10.7], [0, 11]];
+
+let schoolReady = false;
+function registerSchoolTalk() {
+  if (schoolReady) return;
+  schoolReady = true;
+  TALK.veyra_school = (S) => {
+    const k = nextLesson(S);
+    const lesson = k && FROST_SHADOW[k];
+    if (!lesson) return { pages: ['The cold is listening.'] };
+    return {
+      pages: [lesson.teach],
+      then: (host) => {
+        learnLesson(host, k);
+        const n = lessonsKnown(host && host.S);
+        const msg = lesson.name + ' learned (' + n + '/3).';
+        if (host && typeof host.toast === 'function') host.toast(msg);
+        if (host && typeof host.save === 'function') host.save();
+      },
+    };
+  };
+}
 
 const SIEGE_ROLES = ['icegolem', 'wraith', 'skeleton', 'skelmage'];
 const RING_AT = [0, -0.6];
@@ -10,9 +42,13 @@ const RING_BEATS = new Set(['climb', 'warden', 'veyra', 'defence', 'aud', 'crown
 const COLD = '#7fd4ff';
 
 export function installSteps(G) {
+  registerSchoolTalk();
   const game = G && typeof G === 'object' ? G : {};
   let siege = null;
   let landing = null;
+  let defence = null;
+  let story = null;
+  let militiaBarked = false;
   let climbGap = 0;
   let barks = [];
   let glows = [];
@@ -66,21 +102,148 @@ export function installSteps(G) {
   function reset() {
     restoreSpeed();
     killGlows();
+    if (defence) for (const e of defence.foes) if (e && e.state !== 'dead') e.state = 'gone';
+    dropStory();
     siege = null;
     landing = null;
+    defence = null;
     climbGap = 0;
     barks = [];
     hinted = false;
     ringT = 0;
     departing = false;
   }
-  function roleOk(ctx, role) {
-    if (!role || !ENEMIES[role]) return false;
+  function atlasHas(ctx, role) {
+    if (!role) return false;
     const actors = ctx && ctx.actors;
     if (!actors) return false;
     if (typeof actors.sheetOf === 'function') return !!actors.sheetOf(role);
     const roles = actors.meta && actors.meta.roles;
     return !!(roles && roles[role]);
+  }
+  function roleOk(ctx, role) {
+    return !!(role && ENEMIES[role] && atlasHas(ctx, role));
+  }
+  function findNpc(ctx, id) {
+    if (!ctx || !id) return null;
+    if (typeof ctx.npc === 'function') {
+      const hit = ctx.npc(id);
+      if (hit) return hit;
+    }
+    if (Array.isArray(ctx.npcs)) return ctx.npcs.find((n) => n && n.id === id) || null;
+    return null;
+  }
+  function dropStory() {
+    const held = story;
+    story = null;
+    if (!held || !held.actor) return;
+    const actor = held.actor;
+    const ctx = ctxRef;
+    if (actor.removed) return;
+    if (ctx && Array.isArray(ctx.npcs) && !ctx.npcs.includes(actor)) return;
+    if (!ctx || typeof ctx.removeNpc !== 'function') { actor.removed = true; return; }
+    try { ctx.removeNpc(actor); } catch (err) { /* already gone */ }
+    actor.removed = true;
+  }
+  function storyWant() {
+    const S = game.S || {};
+    const f = S.flags || {};
+    const q = S.quests || {};
+    const here = area();
+    if (here === 'nf_home' && f.fs_open && !f.rift_breaker && !f.breaker_end && !f.switched_to_saver && !q.finale_siege) return 'veyra_mistmere';
+    const step = scriptStep(S);
+    if (!step || step.path !== 'breaker' || f.switched_to_saver) return null;
+    if (step.beat === 'school' && here === 'nf_home') return 'veyra_school';
+    if (step.beat === 'eve' && here === 'bifrost') return 'lumi_eve';
+    if (step.beat === 'crown' && here === 'frozen_rift') return 'veyra_crown';
+    return null;
+  }
+  function syncStory(ctx) {
+    const id = storyWant();
+    if (story && story.id !== id) dropStory();
+    if (!id) { dropStory(); return; }
+    const existing = findNpc(ctx, id);
+    if (existing && !existing.removed) { story = { id, actor: existing }; return; }
+    if (story && story.id === id) dropStory();
+    const spec = STORY_NPC[id];
+    if (!spec || !atlasHas(ctx, spec.role) || !ctx || typeof ctx.addNpc !== 'function') return;
+    let actor = null;
+    try {
+      actor = ctx.addNpc({ id, role: spec.role, name: spec.name, pos: spec.pos.slice(), behavior: 'idle' });
+    } catch (err) { return; }
+    if (!actor) actor = findNpc(ctx, id);
+    if (actor) story = { id, actor };
+  }
+  function pickRole(ctx, prefs) {
+    for (const role of prefs) if (roleOk(ctx, role)) return role;
+    return null;
+  }
+  function waveRoster(ctx, waveN) {
+    const flags = (game.S && game.S.flags) || {};
+    const fireOk = (flags.alliance || {}).muspelheim === 'befriend';
+    const slots = [];
+    const guild = pickRole(ctx, ['ice_warden', 'skeleton']);
+    const archer = pickRole(ctx, ['skelmage']);
+    const spore = pickRole(ctx, ['mushgolem', 'sapling']);
+    const militia = pickRole(ctx, ['skeleton']);
+    const fire = fireOk ? pickRole(ctx, ['emberimp']) : null;
+    const push = (role, name) => { if (role) slots.push({ role, name }); };
+    push(guild, 'Guild fighter');
+    push(archer, 'Valkyrie-trained archer');
+    push(spore, 'Spore thrower');
+    if (waveN >= 2) push(militia, 'Hearthmoor militia');
+    const fillers = [];
+    if (guild) fillers.push({ role: guild, name: 'Guild fighter' });
+    if (archer) fillers.push({ role: archer, name: 'Valkyrie-trained archer' });
+    let fi = 0;
+    while (slots.length < 4 && fillers.length && fi < 8) {
+      slots.push(fillers[fi % fillers.length]);
+      fi++;
+    }
+    if (fire) slots.push({ role: fire, name: 'Fire elemental' });
+    return slots.slice(0, 5);
+  }
+  function spawnDefenceWave(ctx, waveN) {
+    const foes = [];
+    let barked = false;
+    waveRoster(ctx, waveN).forEach((slot, i) => {
+      const src = ENEMIES[slot.role];
+      const at = STAIR[i] || STAIR[STAIR.length - 1];
+      const e = spawnFoe(ctx, slot.role, at[0], at[1], src ? { ...src, name: slot.name } : null);
+      if (!e) return;
+      foes.push(e);
+      if (slot.name === 'Hearthmoor militia') barked = true;
+    });
+    return { foes, barked };
+  }
+  function beginDefence(ctx) {
+    const step = scriptStep(game.S || {});
+    const n = step && step.waves ? step.waves : 2;
+    const wave = (((game.S && game.S.flags) || {}).rb_wave || 0) + 1;
+    defence = { n, wave, foes: [] };
+    toast('Wave ' + wave + ' of ' + n + '.');
+    const spawned = spawnDefenceWave(ctx, wave);
+    defence.foes = spawned.foes;
+    if (spawned.barked && !militiaBarked) {
+      militiaBarked = true;
+      toast(MILITIA_BARK);
+    }
+  }
+  function tickDefence(dt, ctx) {
+    if (!defence) {
+      const step = scriptStep(game.S || {});
+      if (!step || step.path !== 'breaker' || step.beat !== 'defence') return;
+      if (!(ctx.player.z < 13)) return;
+      beginDefence(ctx);
+      return;
+    }
+    if (!defence.foes.length || defence.foes.some((e) => !down(e))) return;
+    const before = game.S && game.S.flags && game.S.flags.rb_turned;
+    advance(game);
+    save();
+    const turned = game.S && game.S.flags && game.S.flags.rb_turned;
+    if (turned && turned !== before && TURN_LINES[turned]) toast(TURN_LINES[turned]);
+    defence = null;
   }
   function down(e) {
     if (!e) return true;
@@ -338,9 +501,11 @@ export function installSteps(G) {
     if (landing && landing.foes.length && landing.foes.every(down)) clearLanding();
   }
   function holdArena() {
-    if (siege || landing) return true;
+    if (siege || landing || defence) return true;
     const step = scriptStep(game.S || {});
-    if (!step || step.path !== 'saver') return false;
+    if (!step) return false;
+    if (step.path === 'breaker') return true;
+    if (step.path !== 'saver') return false;
     if (step.beat === 'siege' || step.beat === 'climb') return true;
     const flags = (game.S && game.S.flags) || {};
     if (step.beat === 'halvard' && flags.fs_open) return true;
@@ -355,6 +520,8 @@ export function installSteps(G) {
         silenced: !!landing.silenced,
         orbs: (landing.orbs || []).map((o) => ({ x: o.x, z: o.z, lit: o.lit })),
       } : null,
+      defence: defence ? { wave: defence.wave, waves: defence.n, foes: defence.foes.length } : null,
+      story: story ? story.id : null,
       gap: climbGap,
       slow: slow.on,
     };
@@ -366,11 +533,15 @@ export function installSteps(G) {
     if (ctx) ctxRef = ctx;
     areaRef = a;
     if (!ctx || !ctx.player || blocked()) return;
+    syncStory(ctx);
     const stepDt = typeof dt === 'number' ? dt : 0;
     if (a === 'bifrost') {
       tickSiege(stepDt, ctx);
       tickTravel(stepDt, ctx);
-    } else if (a === 'frozen_rift') tickClimb(stepDt, ctx);
+    } else if (a === 'frozen_rift') {
+      tickClimb(stepDt, ctx);
+      tickDefence(stepDt, ctx);
+    }
   }
 
   return { tick, holdArena, state };

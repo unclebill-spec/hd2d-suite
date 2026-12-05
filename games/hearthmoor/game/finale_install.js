@@ -28,7 +28,11 @@ function finaleMarker(id, S) {
   const q = (S && S.quests) || {};
   if (id === 'gatewright' && f.fs_open && !f.veyra_defeated && !f.veyra_redeemed && !(f.rift_breaker && !f.switched_to_saver) && !q.finale_siege) return 'quest_mark';
   if (id === 'gatewright' && isBreaker(S) && !f.rb_keys_given && !f.rb_keys_self && !f.breaker_end) return 'quest_mark';
-  if (id === 'veyra_mistmere' && !f.rift_breaker && !f.breaker_end) return 'quest_mark';
+  if (id === 'veyra_mistmere' && f.fs_open && !f.rift_breaker && !f.breaker_end && !f.switched_to_saver && !q.finale_siege) return 'quest_mark';
+  const step = scriptStep(S || {});
+  if (step.path === 'breaker' && id === 'veyra_school' && step.beat === 'school') return 'quest_mark';
+  if (step.path === 'breaker' && id === 'lumi_eve' && step.beat === 'eve') return 'quest_mark';
+  if (step.path === 'breaker' && id === 'veyra_crown' && step.beat === 'crown') return 'quest_mark';
   return undefined;
 }
 
