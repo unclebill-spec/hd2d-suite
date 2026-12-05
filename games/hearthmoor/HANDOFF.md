@@ -3,6 +3,16 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-05 ~4:05 AM ET, branch hearthmoor-bundle-1205, HD-2D Cozy Builder)
+- Live main = 521c314 (GD published it himself after the Dec 3 gate PASS). I never push main or publish. Gravewake stays paused. Moss Ward stays out until Will says yes. Aud stays as delivered (GD asked Will about cooling her back/cape plate; no yes recorded here).
+- Branch **hearthmoor-bundle-1205** is a fast-forward from the previous standing SHA **0400a73** (SW finale precache split, first-use `cache: no-cache`, Warden framing). New work, all behind `?finale` (off by default):
+  - **game/finale_steps.js** (b281da4 Saver, c81d586 Breaker): in-play sieges, climb landings, Aud-defence waves, crown/talk NPCs, special moves (Warden shards/seams/slow/rainbow bands; Aud shield lane / militia horn / shield kick; Veyra Betrayed rime step, clones, portals, Eira's ghost-light). Breaker text epilogue is shown.
+  - **12e542e**: story NPCs (Veyra at Eira's grave and school, Lumi eve, Veyra crown) are talkable; Veyra moved clear of the nf_grave look-point and Hrefna.
+  - Merge e895591 into this branch; **ad5697e** sw.js via `build.write_pwa()` — finale cache **hearthmoor-finale-a70b0b272f**, core **hearthmoor-core-a1827a2897** and lazy **hearthmoor-lazy-62ca9c1feb** unchanged. This HANDOFF commit is docs only (HANDOFF.md is not in sw.js), so runtime/SW bytes match ad5697e.
+- Flag off: no G.finale, no finale module or art/finale requests (SW A: 0 finale requests in 6752; boots title/plaza/asgard/frozen_rift desktop+phone: 0). The finale cache is filled only by a `?finale` page or an upgrade that already has one.
+- Checks, screenshots and playthrough notes: /workspace/handoffs/2026-12-05-hearthmoor-bundle-1205.md. Logs: /workspace/hm-logs-1205/ (final/ is the ad5697e browser5 run; steps/ and steps-phone/ are the in-play playthroughs).
+- Next: SHA to GD by 5 PM ET for the Dec 5 9 PM slot. Publish only after his PASS, with publish-game.sh, never by pushing main. 0400a73 is the previous standing SHA.
+
 ## RESUME HERE (2026-12-03 ~12:00 AM ET, branch hearthmoor-finale-triggers (then bundle-1203), HD-2D Cozy Builder)
 - Live main = a2383b7. GD accepted cf16637 for the Dec 3 5:15 PM test and asked to keep building on bundle-1203 until the 5 PM cutoff. Aud stays as delivered (no plate swap). Not published. I never push main.
 - NEW, all behind `?finale` (off by default; flag off requests and runs nothing new): **game/finale_fights.js** starts the Warden, Aud and Veyra Betrayed fights in play in frozen_rift through `G.finale.art` and opens the Saver epilogue.
