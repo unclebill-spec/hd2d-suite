@@ -844,7 +844,7 @@ test('breaker NPCs appear only for their area and step, then leave', () => {
   assert.equal(mist.role, 'veyra');
   assert.equal(mist.name, 'Veyra Ashmantle');
   assert.equal(mist.behavior, 'idle');
-  assert.deepEqual(mist.pos, [1.8, -3.4]);
+  assert.deepEqual(mist.pos, [4.2, -2.4]);
   w.steps.tick(1, w.ctx);
   assert.equal(w.ctx.npcs.length, 1);
 
@@ -876,7 +876,7 @@ test('breaker NPCs appear only for their area and step, then leave', () => {
   school.steps.tick(0.05, school.ctx);
   assert.deepEqual(ids(school.ctx), ['veyra_school']);
   assert.equal(school.ctx.npcs[0].role, 'veyra');
-  assert.deepEqual(school.ctx.npcs[0].pos, [1.8, -3.4]);
+  assert.deepEqual(school.ctx.npcs[0].pos, [4.2, -2.4]);
   const taught = [];
   for (const key of ['rime_step', 'hush_lance', 'frost_veil']) {
     const node = TALK.veyra_school(school.G.S);

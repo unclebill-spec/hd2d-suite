@@ -8,8 +8,8 @@ import {
 } from './riftbreaker.js';
 
 const STORY_NPC = {
-  veyra_mistmere: { role: 'veyra', name: 'Veyra Ashmantle', area: 'nf_home', pos: [1.8, -3.4] },
-  veyra_school: { role: 'veyra', name: 'Veyra Ashmantle', area: 'nf_home', pos: [1.8, -3.4] },
+  veyra_mistmere: { role: 'veyra', name: 'Veyra Ashmantle', area: 'nf_home', pos: [4.2, -2.4] },
+  veyra_school: { role: 'veyra', name: 'Veyra Ashmantle', area: 'nf_home', pos: [4.2, -2.4] },
   lumi_eve: { role: 'lumi', name: 'Lumi', area: 'bifrost', pos: [1.6, 0.6] },
   veyra_crown: { role: 'veyra', name: 'Veyra Ashmantle', area: 'frozen_rift', pos: [0, -0.8] },
 };
@@ -169,7 +169,7 @@ export function installSteps(G) {
     if (!spec || !atlasHas(ctx, spec.role) || !ctx || typeof ctx.addNpc !== 'function') return;
     let actor = null;
     try {
-      actor = ctx.addNpc({ id, role: spec.role, name: spec.name, pos: spec.pos.slice(), behavior: 'idle' });
+      actor = ctx.addNpc({ id, role: spec.role, name: spec.name, pos: spec.pos.slice(), behavior: 'idle', talkable: true });
     } catch (err) { return; }
     if (!actor) actor = findNpc(ctx, id);
     if (actor) story = { id, actor };
