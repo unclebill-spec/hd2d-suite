@@ -14,6 +14,11 @@ const COOLDOWN = 6;
 const EPILOGUE_WAIT = 3;
 const STRIKE_RANGE = 16;
 
+// The 5x Warden's head left the top of the narrow frozen_rift view on a 16:9 screen. The art is untouched:
+// it stands 2.3 m further south than the arena centre and the camera pulls back / lifts while it is engaged (combat.js framing).
+export const WARDEN_FRAME = { lift: 6, pull: 2.6, z: 1.5 };
+const SPAWN_AT = { rift_warden: [0, WARDEN_FRAME.z] };
+
 // Plate before the text pages. Flip this to put the text first.
 export const PLATE_FIRST = true;
 
@@ -66,6 +71,7 @@ function fightDef(id) {
     cd: 2.4,
     phases: (story.breaks || []).slice(),
     xp: stats.xp,
+    ...(id === 'rift_warden' ? { frameLift: WARDEN_FRAME.lift, framePull: WARDEN_FRAME.pull } : {}),
   };
 }
 
@@ -237,7 +243,7 @@ export function installFights(G) {
         id: 'fin_' + enc,
         role: roleFor(enc, 0),
         def: enc,
-        pos: ARENA.slice(),
+        pos: (SPAWN_AT[enc] || ARENA).slice(),
         once: true,
         noRespawn: true,
       }, true);

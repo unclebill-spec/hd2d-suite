@@ -39,7 +39,7 @@ const after = snap();
 const { FINALE_ENEMIES, epilogueSlides } = await import('../game/finale.js');
 const { BREAKER_ENEMIES, scriptStep } = await import('../game/riftbreaker.js');
 const { installFinale } = await import('../game/finale_install.js');
-const { FIGHT_DEFS, PLATE_FIRST, installFights, showEpilogueSequence } = fightsMod;
+const { FIGHT_DEFS, PLATE_FIRST, WARDEN_FRAME, installFights, showEpilogueSequence } = fightsMod;
 
 assert.deepEqual(after, before, 'importing finale_fights.js touches shared tables');
 assert.equal(ENEMIES.rift_warden, undefined);
@@ -244,7 +244,7 @@ test('the rift line starts the encounter for the current step, and only that ste
     assert.equal(w.spawns.length, 1);
     assert.equal(w.spawns[0].poof, true);
     assert.deepEqual(w.spawns[0].sp, {
-      id: 'fin_' + enc, role: enc, def: enc, pos: [0, -0.8], once: true, noRespawn: true,
+      id: 'fin_' + enc, role: enc, def: enc, pos: enc === 'rift_warden' ? [0, 1.5] : [0, -0.8], once: true, noRespawn: true,
     });
     assert.equal(e.state, 'chase');
     assert.equal(typeof e.onKill, 'function');
@@ -605,4 +605,15 @@ test('a fight whose actor left the combat list is forgotten, so the arena is not
   w.fights.tick(0.016, w.ctx);
   await flush();
   assert.equal(w.spawns.length, 2, 'the encounter starts again when the player walks back in');
+});
+
+test('the Warden is framed to fit the frozen_rift view without touching the art', () => {
+  assert.deepEqual(WARDEN_FRAME, { lift: 6, pull: 2.6, z: 1.5 });
+  assert.equal(FIGHT_DEFS.rift_warden.frameLift, 6);
+  assert.equal(FIGHT_DEFS.rift_warden.framePull, 2.6);
+  assert.equal(FIGHT_DEFS.rift_warden.scale, 5, 'scale stays as delivered');
+  for (const id of ['aud', 'veyra_betrayed']) {
+    assert.equal(FIGHT_DEFS[id].frameLift, undefined);
+    assert.equal(FIGHT_DEFS[id].framePull, undefined);
+  }
 });
