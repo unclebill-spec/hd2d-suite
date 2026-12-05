@@ -126,3 +126,8 @@ test('finale_install asks the active worker for hm-finale and guards navigator',
   assert.match(install, /typeof navigator\s*!==\s*['"]undefined['"]/);
   assert.match(install, /navigator\.serviceWorker/);
 });
+
+test('a finale file fetched on first use bypasses the HTTP cache (no stale copy is stored for good)', () => {
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  assert.match(sw, /fetch\(FINALE_SET\.has\(f\) \? new Request\(q, \{ cache: 'no-cache' \}\) : q\)/);
+});

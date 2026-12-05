@@ -693,7 +693,7 @@ self.addEventListener('fetch', (e) => {
     if (!hit && await caches.has(FINALE)) hit = await caches.match(abs(f), { cacheName: FINALE });   // has() first: match/open must not create a finale cache for flag-off players
     if (hit) return hit;
     try {
-      const r = await fetch(q);
+      const r = await fetch(FINALE_SET.has(f) ? new Request(q, { cache: 'no-cache' }) : q);   // a finale file is cached on first use and never refetched by a fill, so it must come from the network, not a stale HTTP-cache copy
       if (r.ok && HASH.has(f) && r.type === 'basic') {   // cache on first use; a finale file goes to FINALE, never CORE or LAZY
         const c = await caches.open(FINALE_SET.has(f) ? FINALE : CORE_SET.has(f) ? CORE : LAZY); const rc = r.clone();
         e.waitUntil(c.put(abs(f), rc).catch(() => {}));   // the next fill pass records its hash
