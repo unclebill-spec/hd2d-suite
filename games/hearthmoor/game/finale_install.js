@@ -11,6 +11,7 @@ import {
   roleFor, artForStep, epilogueArtSlide, loadSheets, spawnBoss, setBossPhase, loadFx, spawnFx, showEpilogueSlide,
 } from './finale_art.js';
 import { installFights } from './finale_fights.js';
+import { installSteps } from './finale_steps.js';
 
 let installed = false;
 
@@ -27,7 +28,11 @@ function finaleMarker(id, S) {
   const q = (S && S.quests) || {};
   if (id === 'gatewright' && f.fs_open && !f.veyra_defeated && !f.veyra_redeemed && !(f.rift_breaker && !f.switched_to_saver) && !q.finale_siege) return 'quest_mark';
   if (id === 'gatewright' && isBreaker(S) && !f.rb_keys_given && !f.rb_keys_self && !f.breaker_end) return 'quest_mark';
-  if (id === 'veyra_mistmere' && !f.rift_breaker && !f.breaker_end) return 'quest_mark';
+  if (id === 'veyra_mistmere' && f.fs_open && !f.rift_breaker && !f.breaker_end && !f.switched_to_saver && !q.finale_siege) return 'quest_mark';
+  const step = scriptStep(S || {});
+  if (step.path === 'breaker' && id === 'veyra_school' && step.beat === 'school') return 'quest_mark';
+  if (step.path === 'breaker' && id === 'lumi_eve' && step.beat === 'eve') return 'quest_mark';
+  if (step.path === 'breaker' && id === 'veyra_crown' && step.beat === 'crown') return 'quest_mark';
   return undefined;
 }
 
@@ -107,9 +112,14 @@ export function installFinale(G) {
   }
   const api = bind(G);
   const fights = installFights(G);
+  const steps = installSteps(G);
   api.fights = fights;
-  api.holdArena = () => fights.holdArena();
-  api.tick = (dt, ctx) => fights.tick(dt, ctx);
+  api.steps = steps;
+  api.holdArena = () => fights.holdArena() || steps.holdArena();
+  api.tick = (dt, ctx) => {
+    fights.tick(dt, ctx);
+    steps.tick(dt, ctx);
+  };
   if (G && typeof G === 'object') G.finale = api;
   return api;
 }
