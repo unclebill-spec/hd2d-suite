@@ -106,8 +106,12 @@ export function installFinale(G) {
       return prev(S);
     };
     MARKER_HOOKS.push(finaleMarker);
-    try {   // first install only: ask the active worker to cache the finale set so ?finale works offline. No-op under node (no navigator) and with no controller.
-      if (typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'hm-finale' });
+    try {   // first install only: ask the active worker to cache the finale set so ?finale works offline. No-op under node (no navigator).
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+        const ask = (w) => { try { if (w) w.postMessage({ type: 'hm-finale' }); } catch (e) { /* worker gone: online play still works */ } };
+        if (navigator.serviceWorker.controller) ask(navigator.serviceWorker.controller);
+        else if (navigator.serviceWorker.ready) navigator.serviceWorker.ready.then((reg) => ask(reg && reg.active), () => {});   // a first visit has no controller yet: ask the worker once it is active
+      }
     } catch (e) { /* never throw: online play still works if the worker is missing */ }
   }
   const api = bind(G);
