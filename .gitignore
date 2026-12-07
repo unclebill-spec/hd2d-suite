@@ -30,3 +30,4 @@ games/hearthmoor/tests/fixtures/*
 !games/hearthmoor/tests/fixtures/smoke_cp2.json
 !games/hearthmoor/tests/fixtures/smoke_cp3.json
 games/hearthmoor/tests/out/
+.buildlogs/
