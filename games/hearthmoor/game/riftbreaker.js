@@ -69,7 +69,7 @@ export const KAEL_PHASES = [
 export const AUD_PHASES = [
   { id: 'shield', hp: [1, 0.65], moves: ['shield charge', 'overhead hammer'], tell: 'She plants her shield (blue glow) 1 s before the charge, leaving a blue lane on the floor.', arena: 'none' },
   { id: 'muster', hp: [0.65, 0.3], moves: ['calls militia (3 at a time)', 'rally horn buffs them'], tell: 'The horn glows red, and a red ring spreads from her.', arena: 'Lanterns from Hearthmoor are set around the rim; they melt your ice walls.' },
-  { id: 'last', hp: [0.3, 0], moves: ['drops the shield', 'swings two-handed', 'her plate cracks show cold fire'], tell: 'A violet arc for the swing; her shield glows where it lies (you can kick it back to stun her).', arena: 'The turned ally fights beside her, if alive.' },
+  { id: 'last', hp: [0.3, 0], moves: ['drops the shield', 'swings two-handed', 'her plate cracks show cold fire'], tell: 'A violet arc for the swing; her shield glows where it lies (you can kick it back to stun her).', arena: 'If the turned ally still stands, they fight beside her.' },
 ];
 export const VEYRA_BETRAYED_PHASES = [
   { id: 'lesson', hp: [1, 0.6], moves: ['Rime Step behind you', 'Hush Lance (silent)', 'Frost Veil clones'], tell: 'Rime Step leaves a blue footprint 0.8 s before she appears; Hush Lance has no sound, only a thin violet line.', arena: 'none' },
@@ -150,7 +150,7 @@ export const BREAKER_TALK = {
       pages: ['You found her. Most people walk past. It\'s only a stone.',
         'Eira held the Rift for eleven years. The realms used her up and sent flowers.',
         'Everyone asks me to stop. You are the first to ask why.',
-        'KAEL: My lady. We don\'t need a Midgard stray.',
+        'Kael: "My lady. We don\'t need a Midgard stray."',
         'Quiet, Kael. (To you.) I\'m going to break the Rift so nobody can be used up like her again. Help me, or stand aside.'],
       choice: { id: 'rb_join', options: [
         { label: 'Break it with you.', pick: (G) => {
@@ -164,7 +164,7 @@ export const BREAKER_TALK = {
             setQuest(G, 'rift_breaker', 1);
           }
           toast(G, 'Veyra joins you. The unallied realms turn against you.', 3);
-          return { pages: ['Then come. I\'ll teach you how the cold listens.', '(Kael turns away without a word.)', 'LUMI: ...Oh. Oh, we\'re doing this. Okay. I\'m still here. I\'m still here.'] };
+          return { pages: ['Then come. I\'ll teach you how the cold listens.', '(Kael turns away without a word.)', 'Lumi: "...Oh. Oh, we\'re doing this. Okay. I\'m still here. I\'m still here."'] };
         } },
         { label: 'No. I came to stop you.', cancel: true, pick: () => ({ pages: ['Then I\'ll see you at the top.'] }) },
       ] },
@@ -183,12 +183,12 @@ export const BREAKER_TALK = {
         { label: 'Take them.', pick: (G) => {
           const f = writeFlags(shell(G));
           if (!f.rb_keys_given && !f.rb_keys_self) { f.rb_keys_given = 1; dimLumi(G); setQuest(G, 'rift_breaker', 2); }
-          return { pages: ['(He turns the key. The gate opens onto frost.)', 'LUMI: Those were our friends on the bridge. Our friends.'] };
+          return { pages: ['(He turns the key. The gate opens onto frost.)', 'Lumi: "Those were our friends on the bridge. Our friends."'] };
         } },
         { label: 'I\'ll open it myself.', pick: (G) => {
           const f = writeFlags(shell(G));
           if (!f.rb_keys_given && !f.rb_keys_self) { f.rb_keys_self = 1; dimLumi(G); setQuest(G, 'rift_breaker', 2); }
-          return { pages: ['Heh. Ambitious.', '(You turn the key. The gate opens onto frost.)', 'LUMI: Those were our friends on the bridge. Our friends.'] };
+          return { pages: ['Heh. Ambitious.', '(You turn the key. The gate opens onto frost.)', 'Lumi: "Those were our friends on the bridge. Our friends."'] };
         } },
       ] },
     };
@@ -215,9 +215,9 @@ export const BREAKER_TALK = {
             if (realm) allianceWrite(S2)[realm] = 'conquer';
           }
           toast(G, 'You turned back. Lumi flares bright.', 3);
-          return { pages: ['(Lumi bursts into light, bright enough to cast shadows across Mistmere.)', 'There you are. THERE you are! I\'m so bright I could pop!',
+          return { pages: ['(Lumi bursts into light, bright enough to cast shadows across the Crossing.)', 'There you are. THERE you are! I\'m so bright I could pop!',
             ...(newest ? [`(${COMPANION_NAME[newest] || newest} is gone by morning. They left no note.)`] : []),
-            'VEYRA (waking): ...I should have guessed. Go, then. I\'ll see you at the top.'] };
+            'Veyra (waking): "...I should have guessed. Go, then. I\'ll see you at the top."'] };
         } },
         { label: 'Stay with Veyra.', pick: (G) => {
           const f2 = writeFlags(shell(G));
@@ -234,7 +234,7 @@ export const BREAKER_TALK = {
       pages: ['It\'s heavier than I thought. Everything is.',
         'Eira would hate this. I know. She\'d also have done it, if it was me they used up.',
         'Put it on my head. Or put me in the snow. I won\'t fight you for it. Not yet.',
-        'LUMI (whispering): Please. Please don\'t do either. ...You have to, don\'t you.'],
+        'Lumi (whispering): "Please. Please don\'t do either. ...You have to, don\'t you."'],
       choice: { id: 'rb_crown', options: [
         { label: 'Crown her.', pick: (G) => {
           const f = writeFlags(shell(G));
@@ -272,7 +272,7 @@ export const breakerEpilogue = (S) => {
   }
   for (const r of REALMS) {
     const comp = COMPANION_OF[r];
-    if (f.rb_turned === comp) out.push(`${COMPANION_NAME[comp]} went home to ${cap(r)} and was welcomed as a friend of the realms.`);
+    if (f.rb_turned === comp && comp !== 'lumi') out.push(`${COMPANION_NAME[comp]} went home to ${cap(r)} and was welcomed as a friend of the realms.`);
     else out.push((f.alliance || {})[r] === 'befriend' ? BREAKER_REALM_EPI.ally(r) : BREAKER_REALM_EPI.sabotaged(r));
   }
   out.push(HEL_EPILOGUE[f.hel === 'kind' ? 'kind' : f.hel === 'defiant' ? 'defiant' : 'none']);

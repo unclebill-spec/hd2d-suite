@@ -80,7 +80,7 @@ test('rb_join sets the breaker flag, Veyra, and the unallied realms', () => {
   assert.deepEqual(sabotaged(S), S.flags.rb_sabotage);
   assert.equal(isBreaker(S), true);
   assert.equal(S.flags.rb_lumi_dim, 1);
-  assert.equal(joined.pages[2], 'LUMI: ...Oh. Oh, we\'re doing this. Okay. I\'m still here. I\'m still here.');
+  assert.equal(joined.pages[2], 'Lumi: "...Oh. Oh, we\'re doing this. Okay. I\'m still here. I\'m still here."');
   assert.equal(redeemable({ ...redeemBase, flags: { ...redeemBase.flags, rift_breaker: 1 } }), false);
 
   const stay = { flags: { companions: { lumi: 1 }, alliance: {} }, quests: {} };

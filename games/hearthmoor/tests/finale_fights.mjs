@@ -354,7 +354,7 @@ const STRIKE = {
   aud: [
     { every: 5, kind: 'ring', dmg: 22, delay: 1.0, r: 1.6, line: 'I checked your sword at the Armed Crossing. I should have kept it.', arena: null, role: 'aud' },
     { every: 4, kind: 'ring', dmg: 22, delay: 1.0, r: 1.6, line: 'Hearthmoor! To me!', arena: 'Lanterns from Hearthmoor are set around the rim; they melt your ice walls.', role: 'aud' },
-    { every: 4, kind: 'beam', dmg: 26, delay: 1.5, r: 1.4, line: 'I\'m not angry. I\'m tired. Come on, then.', arena: 'The turned ally fights beside her, if alive.', role: 'aud_p3' },
+    { every: 4, kind: 'beam', dmg: 26, delay: 1.5, r: 1.4, line: 'I\'m not angry. I\'m tired. Come on, then.', arena: 'If the turned ally still stands, they fight beside her.', role: 'aud_p3' },
   ],
   veyra_betrayed: [
     { every: 5, kind: 'ring', dmg: 22, delay: 1.0, r: 1.6, line: 'I taught you that. Did you think I wouldn\'t remember?', arena: null, role: 'veyra_betrayed' },
