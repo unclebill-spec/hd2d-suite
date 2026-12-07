@@ -219,9 +219,9 @@ export class Shop {
       S.bag.splice(r.k, 1); S.gold = (S.gold || 0) + r.price; this.confirm = -1;
       G.toast && G.toast(`Sold ${r.name} for ${r.price} gold`, 1.6); G.audio && G.audio.sfx('coin');
     } else {
-      if ((S.gold || 0) < r.price) { G.toast && G.toast('Not enough gold', 1.2); return false; }
+      if ((S.gold || 0) < r.price) { G.toast && G.toast('Not enough gold', 1.2); G.audio && G.audio.sfx('error'); return false; }
       if (r.kind === 'gear') {
-        if (S.bag.length >= LO.BAG_MAX) { G.toast && G.toast('Bag full', 1.2); return false; }
+        if (S.bag.length >= LO.BAG_MAX) { G.toast && G.toast('Bag full', 1.2); G.audio && G.audio.sfx('error'); return false; }
         S.gold -= r.price; S.bag.push(r.it); this.stock[this.open].splice(r.k, 1);
       } else if (r.kind === 'gem') { S.gold -= r.price; S.gems[r.id] = (S.gems[r.id] || 0) + 1; }
       else {

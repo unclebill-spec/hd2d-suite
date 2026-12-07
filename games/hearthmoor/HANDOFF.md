@@ -3,6 +3,10 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-07, branch sb-hm-1207-sfx-deny, Software Bot)
+- Wired two already-precached SFX. `sealedLook()` plays `gate_locked` once on each branch that opens a sealed-gate dialogue (Ravenhold district, Bifrost arch, rift hue). Shop buy plays `error` on 'Not enough gold' and 'Bag full'. Forge plays `error` when `r.blocked` is set in `doTemper`, `doPunch`, and `doReroll`. audio.js, art, areas, and save data are unchanged. Test: tests/sfx_deny_calls.mjs.
+- sw.js via `build.write_pwa()`: core **hearthmoor-core-c45965c60b -> hearthmoor-core-a62b392afb**. Finale **hearthmoor-finale-437dc3196e** and lazy **hearthmoor-lazy-62ca9c1feb** unchanged (only game.js, shop.js, forge.js hashes moved).
+
 ## RESUME HERE (2026-12-07 ~5:30 PM ET, branch hearthmoor-fixes-1207, HD-2D Cozy Builder)
 - Live main = **47b88ed** (bundle-1205). I never push main or publish. Gravewake stays paused. Moss Ward stays out until Will says yes. Aud stays as delivered. No new looks.
 - Branch **hearthmoor-fixes-1207**, worktree /workspace/hm-fixes-1207, off live 47b88ed. Runtime SHA **c9696e1**. Commits:

@@ -260,7 +260,7 @@ export class Forge {
       G.save && G.save(); return { pages: ["There. Your first temper. Now go show Orri. He gets grumpy if he's not the second to know."] };
     }
     const r = temper(S, it, rnd);
-    if (r.blocked) return { pages: [/gold/.test(r.blocked) ? "Short on gold. The forge eats coal and coal costs coin. I'll keep the fire warm for you." : /iron|steel/.test(r.blocked) ? "Short on iron. Scrap something you've outgrown, and I'll sort the bits." : /cap/.test(r.blocked) ? "That's as far as this piece goes. A Common can't carry a Legendary's fire. Bring me something rarer." : `Not today: ${r.blocked}.`] };
+    if (r.blocked) { G.audio && G.audio.sfx('error'); return { pages: [/gold/.test(r.blocked) ? "Short on gold. The forge eats coal and coal costs coin. I'll keep the fire warm for you." : /iron|steel/.test(r.blocked) ? "Short on iron. Scrap something you've outgrown, and I'll sort the bits." : /cap/.test(r.blocked) ? "That's as far as this piece goes. A Common can't carry a Legendary's fire. Bring me something rarer." : `Not today: ${r.blocked}.`] }; }
     const a = (this.ctx.scene.game.anvils || [])[0];
     if (a) { this.burst('forge_sparks', a.pos[0], a.pos[1]); if (r.quench) { this.burst('forge_sparks', -1.8, -8.0); this.burst('quench_steam', -1.8, -8.0); for (let k = 0; k < 4; k++) this.ctx.burst && this.ctx.burst('wet_glint_cool', -1.8 + (k - 1.5) * 0.3, this.ctx.heightAt(-1.8, -8.0) + 0.8, -7.6); } }
     G.audio && G.audio.sfx(r.ok ? 'craft_rare' : 'error'); G.save && G.save();
@@ -298,13 +298,13 @@ export class Forge {
   }
   doPunch(slot) {
     const G = this.G, it = (G.S.gear || {})[slot], r = punch(G.S, it);
-    if (r.blocked) return { pages: [r.blocked] };
+    if (r.blocked) { G.audio && G.audio.sfx('error'); return { pages: [r.blocked] }; }
     G.audio && G.audio.sfx('craft'); G.save && G.save();
     return { pages: ['(Clink. Clink. A neat round socket, rimmed with copper.) There. Room for something shiny.'] };
   }
   doReroll(slot, stat, rnd) {
     const G = this.G, it = (G.S.gear || {})[slot], r = reroll(G.S, it, stat, rnd);
-    if (r.blocked) return { pages: [r.blocked] };
+    if (r.blocked) { G.audio && G.audio.sfx('error'); return { pages: [r.blocked] }; }
     const fmt = (m) => Object.entries(m).map(([k, v]) => `${k} ${v}`).join(', ');
     G.save && G.save();
     return { pages: ['(Orri presses the rune-stone to the steel. It glows violet, then goes dark.)', `Old: ${fmt(r.old)}. New: ${fmt(r.neu)}.`],

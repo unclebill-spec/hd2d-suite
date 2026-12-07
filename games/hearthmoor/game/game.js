@@ -483,10 +483,12 @@ function sealedLook(ctx) {
   const g = sealedNear(ctx); if (!g) return false;
   if (g.district) {   // Ravenhold's district gates: their own text, "coming soon"; the Market gate is a story-quest step
     openDialogue({ id: 'sealed_' + g.id, name: `The gate to ${g.name} (sealed)` }, { pages: g.say || ['Sealed. Coming soon.'] });
+    G.audio && G.audio.sfx('gate_locked');
     G.harbor.onSealedLook(g); return true;
   }
-  if (g.arch) return G.crossing.look(g);   // Bifrost Crossing's realm gates: the key each needs, and your standing
+  if (g.arch) { G.audio && G.audio.sfx('gate_locked'); return G.crossing.look(g); }   // Bifrost Crossing's realm gates: the key each needs, and your standing
   openDialogue({ id: 'sealed_' + g.realm.toLowerCase(), name: `${g.realm}'s gate (sealed)` }, { pages: [SEAL_SAY[g.hue] || 'The gate is sealed.', 'It will not open yet. Bifrost Crossing has keys for gates like this, they say.'] });
+  G.audio && G.audio.sfx('gate_locked');
   return true;
 }
 

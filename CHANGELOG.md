@@ -2,6 +2,10 @@
 
 Dates are America/New_York. Newest first. Keep this current with every change you push.
 
+## 2026-12-07 (sb-hm-1207-sfx-deny)
+
+- Hearthmoor: `gate_locked` on sealed-gate dialogue in `sealedLook()`; `error` on shop buy denies ('Not enough gold', 'Bag full') and forge blocked temper, punch, and reroll. sw.js core cache regenerated (`hearthmoor-core-a62b392afb`); finale and lazy cache names unchanged.
+
 ## 2026-11-03 (America/New_York): Hearthmoor bundle (branch `hearthmoor-bundle-1103`, not live)
 
 - Merged pause menu / minimap / cursor / classic menu colours (hearthmoor-pause-menu) with 14-slot / 5-rarity gear (hearthmoor-gear14); sw.js regenerated.
