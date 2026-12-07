@@ -299,6 +299,13 @@ test('showEpilogueSlide fits an integer scale and closes on click, tap and Esc',
   assert.equal(esc, 1);
   assert.equal(docE.listeners.keydown.length, 0);
 
+  const docN = fakeDoc(1920, 1080);
+  let ent = 0;
+  showEpilogueSlide({ flags: { veyra_defeated: 1 } }, { doc: docN, onClose() { ent += 1; } });
+  docN.listeners.keydown[0]({ key: 'Enter' });
+  assert.equal(ent, 1, 'Enter closes the epilogue plate like the text pages');
+  assert.equal(docN.listeners.keydown.length, 0);
+
   const tall = showEpilogueSlide({ flags: { veyra_defeated: 1 } }, { doc: fakeDoc(2000, 1000) });
   assert.equal(tall.el.children[0]._w, 1600);
   tall.el._on.touchend();

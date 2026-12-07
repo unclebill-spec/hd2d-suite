@@ -247,7 +247,7 @@ export function showEpilogueSlide(S, opts) {
     if (typeof onClose === 'function') onClose();
   }
   function onKey(ev) {
-    if (ev && (ev.key === 'Escape' || ev.key === 'Esc')) close();
+    if (ev && (ev.key === 'Escape' || ev.key === 'Esc' || ev.key === 'Enter')) close();   // Enter advances the plate like the epilogue text pages
   }
   el.addEventListener('click', close);
   el.addEventListener('touchend', close);
