@@ -3,6 +3,17 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-07 ~5:30 PM ET, branch hearthmoor-fixes-1207, HD-2D Cozy Builder)
+- Live main = **47b88ed** (bundle-1205). I never push main or publish. Gravewake stays paused. Moss Ward stays out until Will says yes. Aud stays as delivered. No new looks.
+- Branch **hearthmoor-fixes-1207**, worktree /workspace/hm-fixes-1207, off live 47b88ed. Runtime SHA **c9696e1**. Commits:
+  - **15d59d9** (fix 1, quest tags): an opening ended mid-way by an area change (`intro.abandon()`, game.js:418) or Continue of a save with `flags.intro === 'playing'` now calls `eveGrant()`, so Lanterns Down starts (Alder !, Marla/Tib wait). Old saves with the intro already done and no `ew_on` are unchanged. New test intro_midway_grant.mjs. (3d39573 = .gitignore only.)
+  - **1c3a25f + c9696e1** (fix 2, glowlit ring over the hero): glow.js spawns the glowlit buff_aura_blue with `asDecal: true`; effects.js draws that one spawn before the actors (renderOrder -10) and keeps the billboard depth, so the ring stays visible on the ground around the feet while the hero covers it. Other spawns of that effect are unchanged. 1c3a25f also used ground-plane depth, which hid most of the ring; c9696e1 is the draw-order-only version. New test glowlit_decal.mjs.
+  - **ff9f691** (fix 4b): the finale epilogue plate (behind `?finale`) also closes on Enter, like the epilogue text pages. Test in finale_art.mjs.
+  - Fix 3 (stale smoke A Bram 4-speaker assert, feather harness rift_shard): already fixed in 9018bea (Dec 2), which is in 47b88ed. No change here.
+- Caches after write_pwa(): core **hearthmoor-core-c45965c60b**, finale **hearthmoor-finale-437dc3196e**, lazy **hearthmoor-lazy-62ca9c1feb** (unchanged).
+- Checks: see /workspace/handoffs/2026-12-07-hearthmoor-fixes-1207.md. Logs /workspace/hm-logs-1207/ (PROGRESS.txt, final/, cs/, boots2/, smokeA/).
+- Next: SHA to GD (target ~6:30 PM ET) for tonight's check-day test and the normal publish gates. Publish only after GD's PASS, with publish-game.sh. Rollback point = live 47b88ed.
+
 ## RESUME HERE (2026-12-05 ~4:05 AM ET, branch hearthmoor-bundle-1205, HD-2D Cozy Builder)
 - Live main = 521c314 (GD published it himself after the Dec 3 gate PASS). I never push main or publish. Gravewake stays paused. Moss Ward stays out until Will says yes. Aud stays as delivered (GD asked Will about cooling her back/cape plate; no yes recorded here).
 - Branch **hearthmoor-bundle-1205** is a fast-forward from the previous standing SHA **0400a73** (SW finale precache split, first-use `cache: no-cache`, Warden framing). New work, all behind `?finale` (off by default):
