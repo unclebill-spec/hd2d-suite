@@ -28,7 +28,7 @@ function registerSchoolTalk() {
       then: (host) => {
         learnLesson(host, k);
         const n = lessonsKnown(host && host.S);
-        const msg = lesson.name + ' learned (' + n + '/3).';
+        const msg = 'Learned ' + lesson.name + ' (' + n + '/3).';
         if (host && typeof host.toast === 'function') host.toast(msg);
         if (host && typeof host.save === 'function') host.save();
       },

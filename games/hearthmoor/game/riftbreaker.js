@@ -48,7 +48,7 @@ export const TURN_LINES = {
   ulfar: 'Hills don\'t move for crowns. Neither do I.',
   kindle: 'I promised the kids snow. Not THIS.',
   hrefna: 'Eira would never have wanted this. You know it.',
-  tobble: 'Mother said, be brave in small ways. Saying no is small. I\'m saying it.',
+  tobble: 'Mother said, "Be brave in small ways." Saying no is small. I\'m saying it.',
   lumi: 'I can\'t hit you. I can\'t. I\'ll just... stand over there.',
 };
 export const turnAlly = (G) => {
@@ -135,7 +135,7 @@ export const BREAKER_QUESTS = {
   rift_breaker: { title: 'The Rift-Breaker', giver: 'Veyra Ashmantle', story: true, steps: {
     1: (S) => `Walk with Veyra. Learn the frost-shadow school (${lessonsKnown(S)}/3).`,
     2: (S) => (flagsOf(S).rb_eve_done ? 'Hold the Crown of Ice against Aud Rainholt\'s host.' : 'Hand over the Bifrost keys. Then wait for the eve.'),
-    3: (S) => (flagsOf(S).breaker_end === 'crown' ? 'Veyra wears the crown of ice. The Nine Realms are frozen, and quiet.' : 'Veyra is snow on the wind. The Rift answers to you.') } },
+    3: (S) => (flagsOf(S).breaker_end === 'crown' ? 'Veyra wears the Crown of Ice. The Nine Realms are frozen, and quiet.' : 'Veyra is snow on the wind. The Rift answers to you.') } },
   rb_defence: { title: 'The Crown Holds', giver: 'Veyra Ashmantle', story: true, steps: {
     1: (S) => `Hold the Crown of Ice. Waves climbing: ${defenceWaves(S)}.`,
     2: 'Guildmaster Aud Rainholt has reached the top.',

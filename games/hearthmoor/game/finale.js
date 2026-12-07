@@ -214,7 +214,7 @@ export const epilogueSlides = (S) => {
     ? 'Halvard\'s key hangs in the temple, cold-fire blue. The other one was never found.'
     : 'Halvard was never found. Some storm nights the Rift gate creaks, as if someone is thinking about knocking.');
   const origin = originName(S);
-  if (origin) out.push(`You came to Hearthmoor as a ${origin}. You stayed as its friend.`);
+  if (origin) out.push(`You came to Hearthmoor as ${/^[aeiou]/i.test(origin) ? 'an' : 'a'} ${origin}. You stayed as its friend.`);
   const score = hearthScore(S);
   out.push(score >= 1200 ? 'Hearthmoor thrives. Bread every morning, lanterns every night, and a festival nobody can remember starting.'
     : score >= 500 ? 'Hearthmoor holds steady. The bakery opens on time. The lamps stay lit. That is enough.'

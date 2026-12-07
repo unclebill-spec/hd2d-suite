@@ -885,7 +885,7 @@ test('breaker NPCs appear only for their area and step, then leave', () => {
     node.then(school.G);
     taught.push(FROST_SHADOW[key].name);
     assert.equal(lessonsKnown(school.G.S), taught.length);
-    assert.equal(msgs(school.G).at(-1), FROST_SHADOW[key].name + ' learned (' + taught.length + '/3).');
+    assert.equal(msgs(school.G).at(-1), 'Learned ' + FROST_SHADOW[key].name + ' (' + taught.length + '/3).');
     assert.equal(school.G.saves, before + 1);
   }
   assert.equal(scriptStep(school.G.S).beat, 'keys');
