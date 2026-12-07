@@ -149,7 +149,7 @@ export class Glow {
     const lit = this.litAt(ctx.player.x, ctx.player.z);
     if (lit !== this.lit) {
       this.lit = lit;
-      if (lit) { const p = ctx.player; const hx = ctx.hmfx, hn = HMFX_BUFF.glowlit, hm = hx && hn && hx.meta.effects[hn]; if (hm && p) hx.spawn(hn, p.x, p.y, p.z + 0.06, hm.loop ? { duration: 1.2 } : {}); } // [HMFX48] glowlit buff
+      if (lit) { const p = ctx.player; const hx = ctx.hmfx, hn = HMFX_BUFF.glowlit, hm = hx && hn && hx.meta.effects[hn]; if (hm && p) hx.spawn(hn, p.x, p.y, p.z + 0.06, { ...(hm.loop ? { duration: 1.2 } : {}), asDecal: true }); } // [HMFX48] glowlit buff: ground decal, hero covers the ring
       const el = document.getElementById('litTag'); if (el) el.hidden = !lit;
       const v = document.getElementById('vitals'); if (v) v.classList.toggle('glowlit', lit);
     }
