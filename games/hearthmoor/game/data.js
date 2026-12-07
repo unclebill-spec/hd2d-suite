@@ -1017,7 +1017,7 @@ export function markerFor(id, S) {
 
 // ===== [INTRO] Lantern Eve opening v2 + "Lanterns Down" (Hearthmoor Story, staging/story/intro.md). =====
 // Paste at the END of game/data.js (uses data.js's own ITEMS, QUESTS, TALK, MARKER_HOOKS and flags()).
-// intro.js reads INTRO_LINES for its bubbles; it sets S.flags.ew_on = 1 in after() and gives 'eve_sigil'.
+// intro.js reads INTRO_LINES for its bubbles; after(), skip(), abandon() and Continue of a 'playing' save set S.flags.ew_on = 1 and give 'eve_sigil' once.
 // Old saves (intro already done, no ew_on) never see this quest and keep their old markers.
 
 ITEMS.eve_sigil = { name: 'Lantern Eve sigil', px: 'glowseed', key: true,

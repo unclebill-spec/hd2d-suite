@@ -35,7 +35,7 @@ import { Lanterns } from './lanterns.js';
 import { Forge, rioterOn } from './forge.js';
 import { Alchemy, drink as drinkBrew } from './alchemy.js';
 import { Weather, weatherAt } from './weather.js';
-import { Intro } from './intro.js';
+import { Intro, settlePlayingIntro } from './intro.js';
 import { Rares, ELEMENTS as RARE_EL } from './rares.js';
 import { Rifts } from './rifts.js';
 import { Storms, stormAt, STORM_REGIONS } from './storms.js';
@@ -1179,7 +1179,7 @@ async function cont() {
 }
 async function resume(s) {
   G.S = { ...fresh(), ...s, v: 4 }; LO.migrateGear(G.S); PR.ensure(G.S); facMigrate(G.S);   // older saves: merit from finished work
-  G.introNext = false; if (G.S.flags && G.S.flags.intro === 'playing') G.S.flags.intro = 'skipped';   // Continue never replays the opening
+  G.introNext = false; settlePlayingIntro(G);   // Continue never replays the opening; a mid-opening save still starts Lanterns Down
   closeTitle();
   G.busy = true;
   $('fade').className = 'on';

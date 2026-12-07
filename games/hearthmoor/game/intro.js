@@ -8,7 +8,7 @@
 //             under the lanterns; input is free, the skip chip stays up
 //   after     the tear seals, the three fallen lanterns stay down, the rest drift on; the sigil drops (flags.ew_on)
 // Skip any time: Esc, controller B, or a tap / click on the 'skip' chip. S.flags.intro = 'done' | 'skipped' is saved,
-// and Continue never replays it (a save made mid-intro, 'playing', counts as skipped on load).
+// and Continue never replays it (a save made mid-intro, 'playing', counts as skipped on load, and still starts Lanterns Down).
 import { INTRO_LINES } from './data.js';
 export const EVE_T = 0.76;   // named dusk: blue sky, lamps coming on
 const RELEASE = [[-2.4, -1.4], [-0.9, 0.7], [1.3, 1.1], [2.7, -0.5], [-3.3, 1.5], [0.4, -2.3], [3.3, 2.4]];
@@ -227,7 +227,30 @@ export class Intro {
     if (e && e.state !== 'dead' && e.state !== 'gone' && G.combat.ctx) G.combat.kill(e, true);
     if (this.bram && ctx) { ctx.removeNpc(this.bram); this.bram = null; }
   }
-  // a load / area change mid-intro drops it (the flag says 'skipped' so it never replays)
-  abandon() { this.drift = []; this.clearFigure(); if (this.active) { this.active = false; this.step = null; this.lan = []; this.lights = []; this.tear = null; this.tearLight = null; this.wraith = null; this.bram = null; $('introSkip').hidden = true; this.G.S.flags.intro = 'skipped'; } }
+  // a load / area change mid-intro drops it (the flag says 'skipped' so it never replays).
+  // Ending an active opening still starts Lanterns Down, same as skip().
+  abandon() {
+    this.drift = []; this.clearFigure();
+    if (!this.active) return;
+    this.eveGrant();
+    this.active = false; this.step = null; this.lan = []; this.lights = []; this.tear = null; this.tearLight = null; this.wraith = null; this.bram = null;
+    $('introSkip').hidden = true;
+    this.G.S.flags.intro = 'skipped';
+  }
+}
+
+// Continue of a save made while the opening is still 'playing': never replay it, and still start Lanterns Down.
+// 'done' and 'skipped' (old saves with no ew_on included) are left exactly as they are. Idempotent with eveGrant.
+export function settlePlayingIntro(G) {
+  const S = G && G.S;
+  if (!S || !S.flags || S.flags.intro !== 'playing') return false;
+  if (G.intro && G.intro.eveGrant) G.intro.eveGrant();
+  else {
+    S.flags.ew_on = 1;
+    S.inv = S.inv || {};
+    if (!S.inv.eve_sigil) S.inv.eve_sigil = (S.inv.eve_sigil || 0) + 1;
+  }
+  S.flags.intro = 'skipped';
+  return true;
 }
 const $ = (id) => document.getElementById(id);
