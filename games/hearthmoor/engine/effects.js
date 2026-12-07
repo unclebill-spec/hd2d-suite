@@ -70,9 +70,11 @@ export class Effects {
   spawn(name, x, y, z, opts = {}) {
     const e = this.meta.effects[name];
     if (!e) { console.warn('no effect', name); return null; }
-    // kind "decal+billboard" is not a decal, so it bills over actors. opts.asDecal gives one spawn the ground-depth
-    // treatment (same pixels and anchor) so a hero standing in it covers the ring. Other spawns of that effect stay billboards.
-    const ground = e.kind === 'decal' || !!opts.asDecal;
+    // kind "decal+billboard" is not a decal, so it bills over actors. opts.asDecal draws one spawn before the actors
+    // (renderOrder -10) but keeps the billboard depth (pushed toward the camera), so the ring stays visible on the
+    // ground around the hero while the hero covers it. The ground-plane depth of real decals hid most of the ring.
+    const ground = e.kind === 'decal';
+    const under = ground || !!opts.asDecal;
     const mat = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, glslVersion: THREE.GLSL3,
       depthTest: true, depthWrite: false, transparent: false,
@@ -86,7 +88,7 @@ export class Effects {
     });
     const mesh = new THREE.Mesh(QUAD, mat);
     mesh.frustumCulled = false;
-    mesh.renderOrder = ground ? -10 : 10;   // decals under the actors, effects over them
+    mesh.renderOrder = under ? -10 : 10;   // decals under the actors, effects over them
     this.sharp.add(mesh);
     const fx = { name, e, mesh, mat, x, y, z, t: 0, frame: 0, fade: 0, done: false,
                  from: [x, y, z], to: opts.to || null, onDone: opts.onDone || null, forceFrame: opts.frame ?? null,
@@ -157,7 +159,7 @@ export class Effects {
       const p = this._v.set(f.x, y, f.z).project(camera);
       const sx = Math.round((p.x * 0.5 + 0.5) * bufW), sy = Math.round((p.y * 0.5 + 0.5) * bufH);
       u.uAnchor.value.set(sx, sy);
-      const ground = e.kind === 'decal' || f.asDecal;
+      const ground = e.kind === 'decal';
       if (ground) {
         // per-fragment ground depth in the shader (see FRAG); the quad's own depth only has to be on screen
         const near = this._w.set(f.x, y, f.z).project(camera);
@@ -175,7 +177,7 @@ export class Effects {
       if (f.onTop) {
         u.uZBottom.value = -0.999; u.uZTop.value = -0.999; f.mat.depthTest = false;
         const far = camera.position.distanceTo(this._c.set(f.x, y, f.z));
-        f.mesh.renderOrder = (ground ? 100000 : 200000) - Math.round(far * 100);
+        f.mesh.renderOrder = (ground || f.asDecal ? 100000 : 200000) - Math.round(far * 100);
       }
       const piv = u.uPivot.value;
       f.rect = { id: f.name, name: f.name, kind: e.kind, x: sx - piv.x * k, y: bufH - (sy + piv.y * k), w: this.cell * k, h: this.cell * k,
