@@ -516,14 +516,16 @@ PWA_SKIP = {"check_sprite_report.json", "contact_sheet.png"}   # QA reports unde
 
 
 def finale_files():
-    """?finale-only paths, sorted: every file under art/finale/ plus game/finale*.js and game/riftbreaker.js.
-    Kept out of SHELL, FIRST and LAZY so a flag-off install never precaches them."""
+    """?finale-only paths, sorted: every file under art/finale/, game/finale*.js, game/riftbreaker.js,
+    and audio/sfx/finale_*.ogg (finale SFX). Kept out of SHELL, FIRST and LAZY so a flag-off install never precaches them."""
     art = [str(p.relative_to(GAME)) for p in (GAME / "art" / "finale").rglob("*") if p.is_file()]
     mods = [str(p.relative_to(GAME)) for p in (GAME / "game").glob("finale*.js")]
     rb = GAME / "game" / "riftbreaker.js"
     if rb.is_file():
         mods.append(str(rb.relative_to(GAME)))
-    return sorted(set(art + mods))
+    sfx_dir = GAME / "audio" / "sfx"
+    sfx = [str(p.relative_to(GAME)) for p in sfx_dir.glob("finale_*.ogg") if p.is_file()] if sfx_dir.is_dir() else []
+    return sorted(set(art + mods + sfx))
 
 
 def write_pwa():
@@ -532,7 +534,7 @@ def write_pwa():
       install  = SHELL only (index, manifest, engine, vendor, game, icons, art/ui; ~3.3 MB): activates in seconds even on slow links
       first    = the rest of art/ + CORE_AREAS (plaza first), same versioned core cache, filled in time-boxed batches after activate
       lazy     = every other area + audio, cache-first with a network fallback that writes into the lazy cache, plus a throttled fill
-      finale   = art/finale/ + game/finale*.js + game/riftbreaker.js, own cache, filled only by a ?finale page (or an upgrade that already has one)
+      finale   = art/finale/ + game/finale*.js + game/riftbreaker.js + audio/sfx/finale_*.ogg, own cache, filled only by a ?finale page (or an upgrade that already has one)
     Each fetch has a timeout and is stored per file, so one failure never wipes a batch (it is retried on the next pass).
     Entries are [path, sha1-8, bytes]: an upgrade copies unchanged files from older hearthmoor-* caches instead of refetching."""
     man = {"name": "Hearthmoor", "short_name": "Hearthmoor", "description": "A small cozy HD-2D village errand game.",

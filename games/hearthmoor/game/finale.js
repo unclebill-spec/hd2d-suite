@@ -2,6 +2,7 @@
 // helheim.js finaleWaves is inlined: that module assigns QUESTS/TALK/MARKER_HOOKS on load.
 import { redeemable } from './niflheim.js';
 import { HERO } from './heroes.js';
+import { fsfx } from './finale_sfx.js';
 
 const read = (S) => (S && typeof S === 'object' ? S : {});
 const flagsOf = (S) => (read(S).flags || {});
@@ -226,6 +227,7 @@ export const finishEnding = (G) => {
   const S = (G && (G.S || (G.S = {}))) || {};
   S.unlock = { ...(S.unlock || {}), riftborn: 1 };
   toast(G, 'Riftborn unlocked', 3);
+  fsfx(G, 'finale_epilogue_riftborn_unlock');
   return S.unlock;
 };
 

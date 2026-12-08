@@ -49,6 +49,7 @@ const expected = [
   ...walk(join(root, 'art/finale')).map(rel),
   ...readdirSync(join(root, 'game')).filter((n) => n.startsWith('finale') && n.endsWith('.js')).map((n) => 'game/' + n),
   'game/riftbreaker.js',
+  ...readdirSync(join(root, 'audio/sfx')).filter((n) => n.startsWith('finale_') && n.endsWith('.ogg')).map((n) => 'audio/sfx/' + n),
 ].sort();
 
 test('generated sw.js puts every finale file in FINALE_FILES with sha1-8 and size', () => {

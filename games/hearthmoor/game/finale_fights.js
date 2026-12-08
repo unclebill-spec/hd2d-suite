@@ -9,6 +9,7 @@ import {
 import {
   ENCOUNTER_ART, roleFor, loadSheets, setBossPhase, epilogueArtSlide, showEpilogueSlide,
 } from './finale_art.js';
+import { fsfx, fsfxLoop } from './finale_sfx.js';
 
 // Crown of Ice arena centre (niflheim.js BOSS_AT.veyra). The walk-in line is player.z < 8.6.
 const ARENA = [0, -0.8];
@@ -129,7 +130,7 @@ function docOf(opts) {
   return globalThis.document;
 }
 
-function showTextPage(doc, text, onClose) {
+function showTextPage(doc, text, onClose, G) {
   if (!doc || typeof doc.createElement !== 'function') return null;
   const parent = doc.body || doc.documentElement;
   if (!parent || typeof parent.appendChild !== 'function') return null;
@@ -155,6 +156,7 @@ function showTextPage(doc, text, onClose) {
   function close() {
     if (closed) return;
     closed = true;
+    fsfx(G, 'finale_epilogue_page_turn');
     if (doc.removeEventListener) doc.removeEventListener('keydown', onKey);
     if (el.parentNode && el.parentNode.removeChild) el.parentNode.removeChild(el);
     if (typeof onClose === 'function') onClose();
@@ -179,7 +181,7 @@ function showBreakerEpilogue(G, S, opts) {
       if (typeof o.onDone === 'function') o.onDone();
       return;
     }
-    const opened = showTextPage(doc, texts[i++], advance);
+    const opened = showTextPage(doc, texts[i++], advance, G);
     if (!opened) advance();
   }
   advance();
@@ -201,10 +203,11 @@ export function showEpilogueSequence(G, S, opts) {
     const page = pages[i++];
     if (page.kind === 'plate') {
       const opened = showEpilogueSlide(S, { doc, onClose: advance });
+      if (opened && opened.el) fsfx(G, 'finale_epilogue_plate_reveal');
       if (!opened) advance();
       return;
     }
-    const opened = showTextPage(doc, page.text, advance);
+    const opened = showTextPage(doc, page.text, advance, G);
     if (!opened) advance();
   }
   advance();
@@ -252,6 +255,7 @@ export function installFights(G) {
 
   function clearWardenFx(f) {
     if (!f || !f.fx || f.fx.cleared) return;
+    fsfxLoop(game, 'finale_warden_slow_field_loop', false);
     if (f.fx.flash && f.fx.flash.g) f.fx.flash.g.base = f.fx.flash.dim;
     f.fx.flash = null;
     killGlowList(f.fx.shards);
@@ -340,6 +344,7 @@ export function installFights(G) {
 
   function clearExtra(f) {
     if (!f || !f.extra || f.extra.cleared) return;
+    fsfxLoop(game, 'finale_aud_shield_lane_loop', false);
     const ex = f.extra;
     ex.cleared = true;
     const killG = (g) => { if (g) g.kill = true; };
@@ -401,6 +406,7 @@ export function installFights(G) {
     const fx = fight.fx;
     const shards = fx.shards;
     if (!shards.length) return;
+    fsfx(game, 'finale_warden_shard_throw');
     const shard = shards[fx.shardI % shards.length];
     fx.shardI++;
     const g = shard.g;
@@ -420,6 +426,7 @@ export function installFights(G) {
   }
 
   function fireSeam() {
+    fsfx(game, 'finale_warden_seam_crack');
     const fx = fight.fx;
     const x = fx.seamSide === 0 ? -2 : 2;
     fx.seamSide = fx.seamSide === 0 ? 1 : 0;
@@ -433,6 +440,7 @@ export function installFights(G) {
     const fx = fight.fx;
     const a = fight.e && fight.e.a;
     if (!a) return;
+    fsfx(game, 'finale_warden_rainbow_band', Math.pow(2, i / 12));
     const ang = -Math.PI / 2 + (i - 2.5) * 0.24;
     const x = a.x + Math.cos(ang) * 4;
     const z = a.z + Math.sin(ang) * 4;
@@ -459,6 +467,7 @@ export function installFights(G) {
       const e = f.e;
       if (e && e.D && !fx.slowed) {
         fx.slowed = true;
+        fsfxLoop(game, 'finale_warden_slow_field_loop', true);
         e.D.speed *= 0.5;
         e.D.dmg *= 0.5;
         if (e.a) e.a.speed = e.D.speed;
@@ -519,6 +528,7 @@ export function installFights(G) {
     const y = ((a && a.y) || 0) + 1.6;
     ex.plantGlow = pushGlow(glowAt(ctx, a ? a.x : ARENA[0], y, a ? a.z : ARENA[1], '#5ab4f0', 2.2, 3.2));
     ex.plantLeft = 1;
+    fsfxLoop(game, 'finale_aud_shield_lane_loop', true);
     if (!a || !p) return;
     let endX = a.x;
     let endZ = a.z;
@@ -609,6 +619,7 @@ export function installFights(G) {
     const p = ctx && ctx.player;
     if (!p || Math.hypot(p.x - ex.dropAt.x, p.z - ex.dropAt.z) > 1) return;
     ex.kicked = true;
+    fsfx(game, 'finale_aud_shield_kick');
     const e = fight.e;
     if (e) {
       e.frozenT = Math.max(e.frozenT || 0, 2);
@@ -627,7 +638,7 @@ export function installFights(G) {
     const ex = fight.extra;
     if (ex.plantGlow) {
       ex.plantLeft -= dt;
-      if (ex.plantLeft <= 0) { ex.plantGlow.kill = true; ex.plantGlow = null; }
+      if (ex.plantLeft <= 0) { ex.plantGlow.kill = true; ex.plantGlow = null; fsfxLoop(game, 'finale_aud_shield_lane_loop', false); }
     }
     if (fight.ph === 1) {
       ex.plantT -= dt;
@@ -645,6 +656,7 @@ export function installFights(G) {
       while (ex.hornT <= 0 && horns < 4) {
         const a = fight.e && fight.e.a;
         strikeAt('ring', a ? a.x : ARENA[0], a ? a.z : ARENA[1], 18, 1.2, 3.0);
+        fsfx(game, 'finale_aud_militia_horn');
         ex.hornT += 8;
         horns++;
       }
@@ -663,6 +675,7 @@ export function installFights(G) {
     const ex = fight.extra;
     if (ex.clonesOn || ex.grief) return;
     ex.clonesOn = true;
+    fsfx(game, 'finale_veyra_clone_split');
     if (!atlasHas(ctx, 'veyra_clone') || !ctx || typeof ctx.addNpc !== 'function') return;
     const a = fight.e && fight.e.a;
     const ax = a ? a.x : ARENA[0];
@@ -706,6 +719,7 @@ export function installFights(G) {
     const ex = fight.extra;
     if (ex.eira) return;
     ex.eira = true;
+    fsfx(game, 'finale_veyra_eira_ghost_light');
     ex.shieldOn = true;
     ex.shieldT = 2.5;
     ex.shieldHp = fight.e ? fight.e.hp : 0;
@@ -730,6 +744,7 @@ export function installFights(G) {
       p.spitT = 8;
       just.add(p);
       fxAt(ctx, 'portal_freeze', p.x, p.z, 1);
+      fsfx(game, 'finale_veyra_portal_freeze');
       ex.freezeT += 5;
       froze++;
     }
@@ -763,6 +778,7 @@ export function installFights(G) {
         p.frozen = false;
         p.thaw = 0;
         fxAt(ctx, 'portal_thaw', p.x, p.z, 1);
+        fsfx(game, 'finale_veyra_portal_thaw');
         toast('A portal thaws.');
       }
     }
@@ -825,6 +841,7 @@ export function installFights(G) {
           strikeAt('ring', at.x, at.z, 14, 0.8, 0.8);
           a.x = at.x;
           a.z = at.z;
+          fsfx(game, 'finale_veyra_rime_step');
         }
         ex.rimeT += 7;
         rimes++;
