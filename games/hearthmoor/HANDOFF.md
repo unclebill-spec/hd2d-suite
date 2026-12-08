@@ -3,6 +3,15 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-08 ~6:05 PM ET, branch hearthmoor-bundle-1208, HD-2D Cozy Builder)
+- Live main = **4fc9f62**. I never push main or publish. Gravewake stays paused.
+- Branch **hearthmoor-bundle-1208**, worktree /workspace/hm-bundle-1208, on top of live 4fc9f62. Runtime SHA **d400ed37**. Commits: **589dc18** Story's finale text answers Q1/Q2/Q3/Q6; **b9c6b40** HANDOFF Inbox line for Sound's 15 finale SFX (docs); **d400ed3** 15 finale SFX wired behind `?finale` (byte-identical, finale_sfx.js helper, finale-only precache). Docs commit on top: this block.
+- NOT in this bundle: burn art; Software Bot's sfx-deny.
+- SFX event run: all 8 previously unseen events played with 0 console errors (shard_throw, seam_crack, rainbow_band, rime_step, militia_horn, shield_lane_loop start+stop, portal_freeze, portal_thaw). portal_thaw was missed earlier only because the probe stood the hero on the old portal coords; the thaw runes are at (0,-4.2) etc. (niflheim.js:739). Probe problem, not a game bug.
+- **GD: listen pass needed on the 15 SFX** (Sound measured loudness only).
+- Checks on d400ed37: node 176/176; secret scan 4fc9f62..tip clean; boots 12/12 0 errors (Dec 7); SW A-E PASS; smoke A 116/116; check-scene frozen_rift PASS. Details: /workspace/handoffs/2026-12-08-hearthmoor-bundle-1208.md. Logs /workspace/hm-logs-1208/PROGRESS.txt.
+- Next: SHA to GD by ~7:00 PM ET (cutoff 7:30). Publish only after GD's PASS, with publish-game.sh. Rollback point = live 4fc9f62.
+
 ## RESUME HERE (2026-12-07 ~5:30 PM ET, branch hearthmoor-fixes-1207, HD-2D Cozy Builder)
 - Live main = **47b88ed** (bundle-1205). I never push main or publish. Gravewake stays paused. Moss Ward stays out until Will says yes. Aud stays as delivered. No new looks.
 - Branch **hearthmoor-fixes-1207**, worktree /workspace/hm-fixes-1207, off live 47b88ed. Runtime SHA **c9696e1**. Commits:
