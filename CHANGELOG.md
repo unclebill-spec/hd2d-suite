@@ -2,6 +2,11 @@
 
 Dates are America/New_York. Newest first. Keep this current with every change you push.
 
+## 2026-12-09 (America/New_York): Hearthmoor next-1209 (branch `hearthmoor-next-1209`, off bundle-1208 277130e3, not live)
+
+- Moss Ward (Growth II, gr_ii) added on Will's yes (Dec 8, 9:46 PM ET): Burrowmoss teaches it at Lv 5 after Vine Grasp; cd 16 s, 8 s, absorbs 30 damage, knits 12 HP. The Moss Golem (gr_iii) now needs gr_ii; a save that already has gr_iii keeps it. No new art: the look is the gamefx row `moss_ward`, drawn only when that row exists (waiting on Hearthmoor Art). Flame Ward unchanged. Moss Ward is not ember-storm protection.
+- Muspelheim lock: Will's answer (no lock, Niflheim can be befriended either way) matches the code, which has been `NIFL_MUSP_LOCK = false` since 2026-10-25. NIFLHEIM_PROGRESS.md corrected; no code change.
+
 ## 2026-11-03 (America/New_York): Hearthmoor bundle (branch `hearthmoor-bundle-1103`, not live)
 
 - Merged pause menu / minimap / cursor / classic menu colours (hearthmoor-pause-menu) with 14-slot / 5-rarity gear (hearthmoor-gear14); sw.js regenerated.

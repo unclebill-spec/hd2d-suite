@@ -3,6 +3,12 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-09 ~10:15 PM ET, branch hearthmoor-next-1209, HD-2D Cozy Builder)
+- Branch **hearthmoor-next-1209**, worktree /workspace/hm-next-1209, built on bundle-1208 tip 277130e3 (tonight's candidate, under test); rebase onto the live SHA before it ships. Not live. I never push main or publish.
+- Will's yes (Dec 8, 9:46 PM ET): Moss Ward added with its effect art; Muspelheim lock removed (code was already false since Oct 25, docs fixed).
+- Moss Ward (Growth II, Lv 5, cd 16 s, 8 s, absorbs 30, heals 12) is in code and tests. Its LOOK waits on Hearthmoor Art: the slot is the gamefx row `moss_ward` (nothing is drawn until it exists). Details: /workspace/handoffs/2026-12-09-hearthmoor-next-1209.md.
+- Still not in: burn art (22 samples), Software Bot's sfx-deny 76ddbea.
+
 ## RESUME HERE (2026-12-08 ~6:05 PM ET, branch hearthmoor-bundle-1208, HD-2D Cozy Builder)
 - Live main = **4fc9f62**. I never push main or publish. Gravewake stays paused.
 - Branch **hearthmoor-bundle-1208**, worktree /workspace/hm-bundle-1208, on top of live 4fc9f62. Runtime SHA **d400ed37**. Commits: **589dc18** Story's finale text answers Q1/Q2/Q3/Q6; **b9c6b40** HANDOFF Inbox line for Sound's 15 finale SFX (docs); **d400ed3** 15 finale SFX wired behind `?finale` (byte-identical, finale_sfx.js helper, finale-only precache). Docs commit on top: this block.
