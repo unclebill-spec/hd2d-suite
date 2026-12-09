@@ -219,3 +219,35 @@ test('Moss Ward does not count as fire protection against the ember storm, Flame
   assert.equal(!!mk({ t: 8, absorb: 30, healLeft: 12, healRate: 1.5 }).fireRes(), false);
   assert.equal(!!mk({ t: 8, take: 0.7, refl: 0.1 }).fireRes(), true);
 });
+
+test('Moss Ward art rows: the shell loops until the ward ends, moss_ward_end plays on break/expiry, moss_ward_hit on an absorbed hit', () => {
+  const layer = (rows) => { const spawned = [], removed = []; return { spawned, removed, meta: { effects: Object.fromEntries(rows.map((r) => [r, {}])) },
+    spawn(name, x, y, z) { const f = { name, x, y, z }; spawned.push(f); return f; }, remove(f) { removed.push(f.name); } }; };
+  const mk = (rows) => {
+    const c = fighter(40), L = layer(rows);
+    c.calSpawn = (name, x, y, z, o) => (L.meta.effects[name] ? [L, L.spawn(name, x, y, z, o)] : null);
+    c.doWard(SPELLS.moss_ward);
+    return { c, L };
+  };
+  // atlas has all three rows
+  let { c, L } = mk(['moss_ward', 'moss_ward_end', 'moss_ward_hit']);
+  assert.deepEqual(L.spawned.map((f) => f.name), ['moss_ward']);
+  c.hurtPlayer(10, {});   // absorbed in part: rim flash
+  assert.deepEqual(L.spawned.map((f) => f.name), ['moss_ward', 'moss_ward_hit']);
+  for (let i = 0; i < 9; i++) c.updateCaldera(1, false);   // expires
+  assert.equal(c.ward, null);
+  assert.deepEqual(L.spawned.map((f) => f.name), ['moss_ward', 'moss_ward_hit', 'moss_ward_end']);
+  assert.equal(L.spawned[2].x, 0);   // end effect spawns where the shell is (the player)
+  assert.deepEqual(L.removed, ['moss_ward']);
+  // absorb used up early: break -> moss_ward_end
+  ({ c, L } = mk(['moss_ward', 'moss_ward_end', 'moss_ward_hit']));
+  c.hurtPlayer(20, {}); c.hurtPlayer(20, {});
+  assert.equal(c.ward, null);
+  assert.deepEqual(L.spawned.map((f) => f.name), ['moss_ward', 'moss_ward_hit', 'moss_ward_hit', 'moss_ward_end']);
+  // atlas without the rows: nothing extra is spawned
+  ({ c, L } = mk([]));
+  assert.equal(c.ward.f, null);
+  c.hurtPlayer(10, {});
+  for (let i = 0; i < 9; i++) c.updateCaldera(1, false);
+  assert.deepEqual(L.spawned, []);
+});

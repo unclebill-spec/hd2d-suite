@@ -553,7 +553,8 @@ export class Combat {
       if (dmg <= 0.0001) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }   // gearfx: the pool ate the whole hit, so it never connects
     }
     if (this.ward && this.ward.absorb > 0 && dmg > 0) {   // Moss Ward: soak the next absorb points; a fully eaten hit pops 'Absorbed' and does not connect
-      const soaked = mossAbsorb(this.ward, dmg);
+      const had = this.ward.absorb, soaked = mossAbsorb(this.ward, dmg);
+      if (this.ward.absorb < had) this.mossFx('moss_ward_hit', this.ward.f);   // art: optional rim flash on an absorbed hit
       dmg = soaked.dmg;
       if (soaked.ended) this.endWard();
       if (soaked.absorbedAll) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }
@@ -928,8 +929,8 @@ export class Combat {
     const ctx = this.ctx, p = ctx.player;
     this.endWard();
     if (S.absorb != null) {
-      // The look is waiting on Hearthmoor Art; the slot is the gamefx row named `moss_ward`. No stand-in when that row is missing.
-      this.ward = { t: S.t, absorb: S.absorb, healLeft: S.heal, healRate: S.heal / S.t, f: this.calSpawn('moss_ward', p.x, p.y, p.z + 0.08, { duration: S.t }) };
+      // Moss Ward look (Hearthmoor Art, staged Dec 8): gamefx rows moss_ward / moss_ward_end / moss_ward_hit in the 5 Vanaheim atlases. No stand-in where the rows are missing.
+      this.ward = { t: S.t, absorb: S.absorb, healLeft: S.heal, healRate: S.heal / S.t, f: this.calSpawn('moss_ward', p.x, p.y, p.z + 0.08, {}) };   // the row's own duration (9999) so the shell loops until the ward ends; endWard plays moss_ward_end
       this.G.toast('Moss Ward: the moss knits around you', 1.4);
       return;
     }
@@ -938,9 +939,17 @@ export class Combat {
     if (ctx.addGlow) this.ward.light = ctx.addGlow(p.x, p.y, p.z, { color: LAVA, intensity: 4, range: 3.0, life: S.t, fadeIn: 0.2, lift: 0.7 });
     this.G.toast('Flame Ward: the fire forgets you', 1.4);
   }
+  // Moss Ward fx (gamefx rows from Hearthmoor Art): spawn `name` where the shell is, if this area's atlas has the row; nothing otherwise
+  mossFx(name, f) {
+    if (!f || !f[0].meta.effects[name]) return;
+    f[0].spawn(name, f[1].x, f[1].y, f[1].z, {});
+  }
   endWard() {
     const w = this.ward; if (!w) return;
-    if (w.f) w.f[0].remove(w.f[1]);
+    if (w.f) {
+      if (w.absorb != null) this.mossFx('moss_ward_end', w.f);   // Moss Ward breaks / expires: the shell cracks (art: moss_ward_end)
+      w.f[0].remove(w.f[1]);
+    }
     if (w.light) w.light.kill = true;
     this.ward = null;
   }
