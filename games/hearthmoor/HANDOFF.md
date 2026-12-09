@@ -6,7 +6,7 @@ _
 ## RESUME HERE (2026-12-09 ~10:15 PM ET, branch hearthmoor-next-1209, HD-2D Cozy Builder)
 - Branch **hearthmoor-next-1209**, worktree /workspace/hm-next-1209, built on bundle-1208 tip 277130e3 (tonight's candidate, under test); rebase onto the live SHA before it ships. Not live. I never push main or publish.
 - Will's yes (Dec 8, 9:46 PM ET): Moss Ward added with its effect art; Muspelheim lock removed (code was already false since Oct 25, docs fixed).
-- Moss Ward (Growth II, Lv 5, cd 16 s, 8 s, absorbs 30, heals 12) is in code and tests. Its LOOK waits on Hearthmoor Art: the slot is the gamefx row `moss_ward` (nothing is drawn until it exists). Details: /workspace/handoffs/2026-12-09-hearthmoor-next-1209.md.
+- Moss Ward (Growth II, Lv 5, cd 16 s, 8 s, absorbs 30, heals 12) is in code and tests. Its LOOK is now wired from Hearthmoor Art's staged FX (rows moss_ward / moss_ward_end / moss_ward_hit in the 5 Vanaheim atlases). Details: /workspace/handoffs/2026-12-09-hearthmoor-next-1209.md.
 - Still not in: burn art (22 samples), Software Bot's sfx-deny 76ddbea.
 
 ## RESUME HERE (2026-12-08 ~6:05 PM ET, branch hearthmoor-bundle-1208, HD-2D Cozy Builder)
