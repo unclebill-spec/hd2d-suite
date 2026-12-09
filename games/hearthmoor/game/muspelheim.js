@@ -536,7 +536,7 @@ export class Muspelheim {
     });
   }
   // ---- weather: the ember storm burns open ground (2 dmg / s) unless something keeps the fire off you (Kindle, a fire-ward charm, a spring's fizz, cinder-tea)
-  fireRes() { const G = this.G, S = G.S; return compActive(S) === 'kindle' || !!((S.inv || {}).fire_ward) || !!(G.combat && G.combat.ward) || !!(G.hollows && G.hollows.buffT > 0) || this.teaT > 0 || (this.qs().get('mwx') === 'safe'); }   // + the Caldera school's Flame Ward
+  fireRes() { const G = this.G, S = G.S, w = G.combat && G.combat.ward; return compActive(S) === 'kindle' || !!((S.inv || {}).fire_ward) || !!(w && w.take != null) || !!(G.hollows && G.hollows.buffT > 0) || this.teaT > 0 || (this.qs().get('mwx') === 'safe'); }   // Flame Ward (take) keeps the storm off; Moss Ward absorbs hits instead
   weatherTick(dt) {
     const c = this.ctx, G = this.G, kind = G.weather ? G.weather.kind : 'clear';
     if (!(this.area === 'muspelheim' || this.area === 'lavafalls') || kind !== 'ember_storm' || G.dlg || this.fireRes()) { this.burnT = 0; return; }

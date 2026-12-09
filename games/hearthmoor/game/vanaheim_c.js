@@ -32,7 +32,7 @@ export function payForesight(G) {
 }
 
 // Live growthLesson (gr_i, then gr_ii at Lv 5, then gr_iii only once gr_ii is set) — warden '!' only, so the mark matches what he actually teaches.
-function growthMark(S) {
+export function growthMark(S) {
   const f = F_(S);
   if (A(S) !== 'befriend' || q(S, 'vh_hex') !== 3) return false;
   if (!f.gr_i) return true;

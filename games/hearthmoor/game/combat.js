@@ -106,6 +106,27 @@ export function pixelText(str, color, scale = 3) {
 const FV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
+// Moss Ward (Growth II). absorb is a pool; heal pays whole points out of healLeft and never past it.
+export function mossAbsorb(ward, dmg) {
+  if (!ward || !(ward.absorb > 0) || !(dmg > 0)) return { dmg, ended: false, absorbedAll: false };
+  const soak = Math.min(ward.absorb, dmg);
+  ward.absorb -= soak;
+  dmg -= soak;
+  return { dmg, ended: !(ward.absorb > 0), absorbedAll: dmg <= 0.0001 };
+}
+export function mossHealTick(ward, dt, ending = false) {
+  if (!ward || !(ward.healRate > 0) || !(ward.healLeft > 0)) return 0;
+  const healed = ward.healed || 0, budget = healed + ward.healLeft;
+  ward.healElapsed = (ward.healElapsed || 0) + Math.max(0, dt || 0);
+  const due = Math.min(budget, ward.healRate * ward.healElapsed);
+  const target = Math.min(budget, ending ? Math.round(due - 1e-9) : Math.floor(due + 1e-9));
+  const give = target - healed;
+  if (!(give > 0)) return 0;
+  ward.healed = healed + give;
+  ward.healLeft = budget - ward.healed;
+  return give;
+}
+
 export class Combat {
   constructor(G) {
     this.G = G;
@@ -532,9 +553,10 @@ export class Combat {
       if (dmg <= 0.0001) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }   // gearfx: the pool ate the whole hit, so it never connects
     }
     if (this.ward && this.ward.absorb > 0 && dmg > 0) {   // Moss Ward: soak the next absorb points; a fully eaten hit pops 'Absorbed' and does not connect
-      const soak = Math.min(this.ward.absorb, dmg); this.ward.absorb -= soak; dmg -= soak;
-      if (this.ward.absorb <= 0) this.endWard();
-      if (dmg <= 0.0001) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }
+      const soaked = mossAbsorb(this.ward, dmg);
+      dmg = soaked.dmg;
+      if (soaked.ended) this.endWard();
+      if (soaked.absorbedAll) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }
     }
     let guarded = false;
     if (p.act && p.act.name === 'defend' && front) {
@@ -906,9 +928,8 @@ export class Combat {
     const ctx = this.ctx, p = ctx.player;
     this.endWard();
     if (S.absorb != null) {
-      // Moss Ward: soft mossy armour. The look is waiting on Hearthmoor Art; the slot is the gamefx row named `moss_ward`.
-      const f = this.calSpawn('moss_ward', p.x, p.y, p.z + 0.08, { duration: S.t });
-      this.ward = { t: S.t, absorb: S.absorb, healLeft: S.heal || 0, healRate: S.t > 0 ? (S.heal || 0) / S.t : 0, healAcc: 0, f: f || null };
+      // The look is waiting on Hearthmoor Art; the slot is the gamefx row named `moss_ward`. No stand-in when that row is missing.
+      this.ward = { t: S.t, absorb: S.absorb, healLeft: S.heal, healRate: S.heal / S.t, f: this.calSpawn('moss_ward', p.x, p.y, p.z + 0.08, { duration: S.t }) };
       this.G.toast('Moss Ward: the moss knits around you', 1.4);
       return;
     }
@@ -980,21 +1001,13 @@ export class Combat {
     // the ward follows you
     const w = this.ward;
     if (w) {
-      const prev = w.t;
       w.t -= dt;
-      if (w.healLeft > 0 && w.healRate > 0 && dt > 0) {   // Moss Ward knits whole HP over its duration, never past S.heal
-        const elapsed = Math.min(dt, Math.max(0, prev));
-        w.healAcc = (w.healAcc || 0) + w.healRate * elapsed;
-        let whole = Math.floor(w.healAcc + 1e-9);
-        if (w.t <= 0) whole = Math.max(whole, Math.round(w.healAcc));
-        if (whole > 0) {
-          const n = Math.min(whole, w.healLeft);
-          w.healAcc -= n; w.healLeft -= n;
-          if (n > 0) this.heal(n, true);
-        }
-      }
       if (w.f) { w.f[1].x = p.x; w.f[1].y = p.y; w.f[1].z = p.z + 0.08; }
       if (w.light) w.light.pos.set(p.x, p.y, p.z);
+      if (w.healRate > 0 && w.healLeft > 0 && !this.G.downed) {   // Moss Ward knits whole HP over its duration, never past S.heal
+        const n = mossHealTick(w, dt, w.t <= 0);
+        if (n > 0) this.heal(n, true);
+      }
       if (w.t <= 0 || this.G.downed) this.endWard();
     }
     // the swarm: orbit, then fly

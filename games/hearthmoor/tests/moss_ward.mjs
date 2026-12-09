@@ -211,3 +211,11 @@ test('Moss Ward knits 12 HP over 8 s and spawns nothing when the atlas has no ro
   assert.equal(again.ward.f[0], fx);
   assert.ok(spawned.includes('moss_ward'));
 });
+
+test('Moss Ward does not count as fire protection against the ember storm, Flame Ward still does', async () => {
+  const { Muspelheim } = await import('../game/muspelheim.js');
+  const mk = (ward) => { const m = Object.create(Muspelheim.prototype); m.G = { S: { inv: {}, flags: {} }, combat: { ward }, hollows: null }; m.teaT = 0; m.qs = () => new Map(); return m; };
+  assert.equal(!!mk(null).fireRes(), false);
+  assert.equal(!!mk({ t: 8, absorb: 30, healLeft: 12, healRate: 1.5 }).fireRes(), false);
+  assert.equal(!!mk({ t: 8, take: 0.7, refl: 0.1 }).fireRes(), true);
+});
