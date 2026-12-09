@@ -464,9 +464,10 @@ export class Vanaheim {
   }
 }
 
-// [VANAHEIM C] Growth school (stage C spec): Burrowmoss teaches Vine Grasp (gr_i) once vh_hex === 3, and the Moss Golem (gr_iii) at Lv 10 with Embassy rank >= 2.
-// Moss Ward (gr_ii) is not on this branch yet, so gr_iii gates on gr_i for now. TODO(gr_ii): add Moss Ward at Lv 5 and gate gr_iii on gr_ii.
-const GR_LV = { 3: 10 };
+// [VANAHEIM C] Growth school (stage C spec): Burrowmoss teaches Vine Grasp (gr_i) once vh_hex === 3,
+// Moss Ward (gr_ii) at Lv 5, and the Moss Golem (gr_iii) at Lv 10 with Embassy rank >= 2 once gr_ii is known.
+// A save that already learned gr_iii keeps the golem; gr_ii stays available until it is learned.
+const GR_LV = { 2: 5, 3: 10 };
 const grTeach = (G, flag, spells, toast) => { F_(G.S)[flag] = 1; for (const n of spells) G.learn(n); G.toast(toast, 2.8); G.save && G.save(); };
 export function growthLesson(S) {
   const f = F_(S), lv = S.lv || 1, emb = (S.ranks || {}).embassy || 0;
@@ -475,7 +476,11 @@ export function growthLesson(S) {
     '(Burrowmoss taps the ground. A vine pops up, ties itself around his ankle in a neat bow, and waits politely.)',
     'Vine Grasp. Ask the ground to hold someone for you. The ground is very obliging. More than my cousins.'],
     then: (G) => { G.S.unlocks = { ...(G.S.unlocks || {}), growth_school: 1 }; grTeach(G, 'gr_i', ['vine_grasp'], 'Growth school: Vine Grasp'); } };
-  if (!f.gr_iii && lv >= GR_LV[3] && emb >= 2) return { pages: ['The Embassies say you are a proper friend now. So. A proper friend gets a proper golem.',
+  if (f.gr_i && !f.gr_ii && lv >= GR_LV[2]) return { pages: ['Taller! Or I am shrinking. At my age it is a coin toss.',
+    '(He pats moss onto your sleeve. It glows cyan, thickens, and hums like a cat that has opinions.)',
+    'Moss Ward. Soft armour that knits you back up. Better than any bloom shield, and it never wilts in a sulk.'],
+    then: (G) => grTeach(G, 'gr_ii', ['moss_ward'], 'Growth school II: Moss Ward') };
+  if (!f.gr_iii && f.gr_ii && lv >= GR_LV[3] && emb >= 2) return { pages: ['The Embassies say you are a proper friend now. So. A proper friend gets a proper golem.',
     '(The hillside stands up. It is mossy, very large, and blinks at you with two blue glow-caps.)',
     'The Moss Golem. He fights at your side a while, then lies down and is a hill again. Do not name him. You will name him.'],
     then: (G) => grTeach(G, 'gr_iii', ['moss_golem'], 'Growth school III: Moss Golem') };

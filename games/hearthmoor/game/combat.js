@@ -511,7 +511,7 @@ export class Combat {
     dmg *= (MODES[G.S.mode] || MODES.adventurer).hurt;   // Story / Adventurer / Hero
     if (this.skin) dmg = Math.max(1, Math.round(dmg * this.skin.take));   // Stone Skin: -40 % damage taken
     const foe = this.foeOf(src), raw = dmg;
-    if (this.ward && src && (src.fire || (foe && foe.D.element === 'fire'))) dmg = Math.max(1, Math.round(dmg * this.ward.take));   // Flame Ward: -30 % fire damage taken
+    if (this.ward && this.ward.take != null && src && (src.fire || (foe && foe.D.element === 'fire'))) dmg = Math.max(1, Math.round(dmg * this.ward.take));   // Flame Ward: -30 % fire damage taken (Moss Ward has no take)
     // gearfx: after mode / skin / ward. (a) avoid (b) rune or resist+shield (c) block (d) rune absorb (e) min 1. Guard below is unchanged.
     const M = this.M, school = this.hitSchool(foe, src);
     const half = !!(src && (src.proj || src.bolt)) || !!(foe && foe.D && foe.D.ranged) || school !== 'physical';
@@ -531,6 +531,11 @@ export class Combat {
       const soak = Math.min(this.runeAbs, dmg); this.runeAbs -= soak; dmg -= soak;
       if (dmg <= 0.0001) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }   // gearfx: the pool ate the whole hit, so it never connects
     }
+    if (this.ward && this.ward.absorb > 0 && dmg > 0) {   // Moss Ward: soak the next absorb points; a fully eaten hit pops 'Absorbed' and does not connect
+      const soak = Math.min(this.ward.absorb, dmg); this.ward.absorb -= soak; dmg -= soak;
+      if (this.ward.absorb <= 0) this.endWard();
+      if (dmg <= 0.0001) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }
+    }
     let guarded = false;
     if (p.act && p.act.name === 'defend' && front) {
       guarded = true;
@@ -541,7 +546,7 @@ export class Combat {
       if (this.st <= 0) { this.st = 0; ctx.release('defend'); G.toast('Guard broken!', 1.2); }
     } else { G.audio.sfx('hurt'); dmg = Math.max(CAPS.minHit, Math.round(dmg)); }   // gearfx: a hit that connects deals at least 1
     G.S.hp = Math.max(0, G.S.hp - dmg);
-    if (this.ward && foe && foe.state !== 'dead' && foe.state !== 'gone') this.ignite(foe, Math.max(1, Math.round(raw * this.ward.refl)));   // ... and 10 % of the blow comes back as a burn on whoever struck
+    if (this.ward && this.ward.refl > 0 && foe && foe.state !== 'dead' && foe.state !== 'gone') this.ignite(foe, Math.max(1, Math.round(raw * this.ward.refl)));   // Flame Ward: 10 % of the blow comes back as a burn (Moss Ward has no refl)
     if (this.dmgShieldT > 0 && foe && foe.state !== 'dead' && foe.state !== 'gone' && dmg > 0) this.damageEnemy(foe, Math.max(CAPS.minHit, Math.round(dmg * PROCS.damageShield.reflect)), null, 0, LAVA, true);   // gearfx: 20% of the dealt hit back as fire, and it does not proc
     p.flashT = this.flashOK() ? 0.15 : 0; p.iframes = PLAYER.hitIframes;
     this.number(dmg, p.x, p.y + 2.0, p.z, guarded ? PAL.sky : PAL.rose);
@@ -900,6 +905,13 @@ export class Combat {
   doWard(S) {
     const ctx = this.ctx, p = ctx.player;
     this.endWard();
+    if (S.absorb != null) {
+      // Moss Ward: soft mossy armour. The look is waiting on Hearthmoor Art; the slot is the gamefx row named `moss_ward`.
+      const f = this.calSpawn('moss_ward', p.x, p.y, p.z + 0.08, { duration: S.t });
+      this.ward = { t: S.t, absorb: S.absorb, healLeft: S.heal || 0, healRate: S.t > 0 ? (S.heal || 0) / S.t : 0, healAcc: 0, f: f || null };
+      this.G.toast('Moss Ward: the moss knits around you', 1.4);
+      return;
+    }
     this.ward = { t: S.t, take: S.take, refl: S.refl, f: this.calSpawn('flame_ward', p.x, p.y, p.z + 0.08, { duration: S.t }) || (ctx.effects && ctx.effects.meta.effects.rune_circle ? [ctx.effects, ctx.effects.spawn('rune_circle', p.x, p.y, p.z + 0.08, { duration: S.t })] : null) };
     { const hx = ctx.hmfx, hn = HMFX_BUFF.ward, hm = hx && hn && hx.meta.effects[hn]; if (hm) hx.spawn(hn, p.x, p.y, p.z + 0.06, hm.loop ? { duration: 1.2 } : {}); } // [HMFX48] flame ward
     if (ctx.addGlow) this.ward.light = ctx.addGlow(p.x, p.y, p.z, { color: LAVA, intensity: 4, range: 3.0, life: S.t, fadeIn: 0.2, lift: 0.7 });
@@ -968,7 +980,19 @@ export class Combat {
     // the ward follows you
     const w = this.ward;
     if (w) {
+      const prev = w.t;
       w.t -= dt;
+      if (w.healLeft > 0 && w.healRate > 0 && dt > 0) {   // Moss Ward knits whole HP over its duration, never past S.heal
+        const elapsed = Math.min(dt, Math.max(0, prev));
+        w.healAcc = (w.healAcc || 0) + w.healRate * elapsed;
+        let whole = Math.floor(w.healAcc + 1e-9);
+        if (w.t <= 0) whole = Math.max(whole, Math.round(w.healAcc));
+        if (whole > 0) {
+          const n = Math.min(whole, w.healLeft);
+          w.healAcc -= n; w.healLeft -= n;
+          if (n > 0) this.heal(n, true);
+        }
+      }
       if (w.f) { w.f[1].x = p.x; w.f[1].y = p.y; w.f[1].z = p.z + 0.08; }
       if (w.light) w.light.pos.set(p.x, p.y, p.z);
       if (w.t <= 0 || this.G.downed) this.endWard();

@@ -1,6 +1,6 @@
 // game/vanaheim_c.js — Vanaheim Stage C village life (Hearthmoor Story 2026-10-30).
 // Loaded once from game.js after vanaheim.js. Already live, so not redefined here:
-// Growth school (gr_i / gr_iii, Vine Grasp, Moss Golem — Moss Ward gr_ii stays out),
+// Growth school (gr_i / gr_ii / gr_iii: Vine Grasp, Moss Ward, Moss Golem),
 // Bloomtide harvest + dance, items bloom_token / foresight_charm / mossheart_staff.
 import { TALK, MARKER_HOOKS } from './data.js';
 import { MERIT } from './factions.js';
@@ -31,12 +31,14 @@ export function payForesight(G) {
     mods: {}, gems: [], img: 'art/vanaheim/icons/foresight_charm.png', about: 'A star-shaped bead that blinks a moment before danger does. After a dodge, +5% crit chance for 60 s.' });
 }
 
-// Live growthLesson (gr_i, then gr_iii; no gr_ii) — warden '!' only, so the mark matches what he actually teaches.
+// Live growthLesson (gr_i, then gr_ii at Lv 5, then gr_iii only once gr_ii is set) — warden '!' only, so the mark matches what he actually teaches.
 function growthMark(S) {
   const f = F_(S);
   if (A(S) !== 'befriend' || q(S, 'vh_hex') !== 3) return false;
   if (!f.gr_i) return true;
-  if (!f.gr_iii && (S.lv || 1) >= 10 && emb(S) >= 2) return true;
+  const lv = S.lv || 1;
+  if (f.gr_i && !f.gr_ii && lv >= 5) return true;
+  if (!f.gr_iii && f.gr_ii && lv >= 10 && emb(S) >= 2) return true;
   return false;
 }
 
