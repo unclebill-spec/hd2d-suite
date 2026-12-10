@@ -291,6 +291,45 @@ def install_liss_vh(areas=AREAS):
     print(f"liss_vh: {n} file updates")
 
 
+BURN_MINI_AREAS = ("niflheim",)   # [BURN] frost minis: Mistmere only, the frost area with no rare of its own (iceglow / rimecaves keep their own daily rares). frozen_rift is a boss arena and stays out.
+
+
+def install_burn_minis(areas=AREAS):
+    """[BURN] burn_minis.png/.json (byte copy of art/burn/) plus roles mini_shard_hound / mini_frost_moth on sheet
+    burnminis. Runs after the tracked restore, like the inkling pet, so a rebuild keeps the sheet. The art json is
+    copied, never rewritten."""
+    src_png, src_js = GAME / "art" / "burn" / "burn_minis.png", GAME / "art" / "burn" / "burn_minis.json"
+    if not src_png.is_file() or not src_js.is_file():
+        return
+    im = json.loads(src_js.read_text())
+    roles = {
+        "mini_shard_hound": {"sheet": "burnminis", "row": im["roles"]["mini_shard_hound"]["row"], "kind": "enemy", "anims": ["idle", "walk"], "enemy": True},
+        "mini_frost_moth": {"sheet": "burnminis", "row": im["roles"]["mini_frost_moth"]["row"], "kind": "enemy", "anims": ["idle", "walk"], "enemy": True},
+    }
+    sheet = {"json": "burn_minis.json", "image": "burn_minis.png"}
+    n = 0
+    for a in areas:
+        if a not in BURN_MINI_AREAS:
+            continue
+        root = GAME / "areas" / a
+        if not (root / "scene.json").is_file():
+            continue
+        scene = json.loads((root / "scene.json").read_text())
+        sp = root / scene["atlas"]["json"]
+        png, js = sp.parent / "burn_minis.png", sp.parent / "burn_minis.json"
+        if not png.is_file() or png.read_bytes() != src_png.read_bytes():
+            shutil.copy2(src_png, png); n += 1
+        if not js.is_file() or js.read_bytes() != src_js.read_bytes():
+            shutil.copy2(src_js, js); n += 1
+        am = json.loads(sp.read_text())
+        if all(am.get("roles", {}).get(k) == v for k, v in roles.items()) and am.get("sheets", {}).get("burnminis") == sheet:
+            continue
+        am.setdefault("roles", {}).update(roles)
+        am.setdefault("sheets", {})["burnminis"] = sheet
+        sp.write_text(json.dumps(am, indent=1)); n += 1
+    print(f"burn minis: {n} file updates in {BURN_MINI_AREAS}")
+
+
 OLD_TEMPLE_AREAS = ["temple"]
 OLD_TEMPLE_ROLES = ["templekeeper", "archivist"]
 
@@ -1088,6 +1127,7 @@ if __name__ == "__main__":
     check_no_art_drop(before, snap)
     install_inkling_pet(only)
     install_liss_vh(only)
+    install_burn_minis(only)   # [BURN] after restore, so the tracked actors.json keeps the roles and the png is recopied
     draw_icons()
     draw_button_icons()
     write_pwa()

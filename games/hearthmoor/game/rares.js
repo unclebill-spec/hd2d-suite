@@ -12,6 +12,11 @@ export const BASES = {
                minion: 'skeleton', xp: 180 },
   sporemother: { name: 'Sporemother', scale: 2.2, hp: 280, dmg: 11, speed: 1.2, reach: 6.5, keep: 3.8, windup: 0.6, cd: 2.1, aggro: 8, r: 0.66, push: 0.4,
                  ranged: true, float: true, bolt: 'seed_bomb', minion: 'sporeling', xp: 170 },
+  // [BURN] frost minis (boss-sheet pixels, ~2-3x the hero). els forces Frostfire; no minion (mist_stalker is not in ENEMIES). Not bosses.
+  mini_frost_moth: { name: 'Frost Lantern Moth', scale: 2.2, hp: 230, dmg: 12, speed: 1.32, reach: 6.2, keep: 3.4, windup: 0.55, cd: 2.0, aggro: 8, r: 0.55, push: 0.35,
+                     ranged: true, float: true, bolt: 'coldfire_bolt', xp: 158, els: ['frost'] },
+  mini_shard_hound: { name: 'Crystal-Shard Hound', scale: 2.4, hp: 250, dmg: 15, speed: 1.7, reach: 1.7, windup: 0.42, cd: 1.35, aggro: 8.5, r: 0.58, push: 0.35,
+                      xp: 166, els: ['frost'] },
 };
 export const ELEMENTS = {
   frost: { prefix: 'Frostfire', col: '#94c0dc', aura: 'rare_aura_blue', hex: 'sky' },
@@ -29,6 +34,8 @@ export const RARE_AREAS = {
   mossglen: { bases: ['elderwraith', 'deathlord'], spots: [[-6.0, -4.4], [5.0, 2.6], [-1.2, 5.6]] },
   hollows: { bases: ['elderwraith', 'deathlord'], spots: [[7.6, -0.8], [2.2, 5.4]] },
   vanaheim: { bases: ['sporemother'], spots: [[6.2, 0.4], [8.6, -2.2]] },
+  // [BURN] Mistmere rolls the frost minis, only as frost (iceglow / rimecaves keep their own rares unchanged).
+  niflheim: { bases: ['mini_frost_moth', 'mini_shard_hound'], spots: [[-4.6, 1.6], [-1.6, 3.4], [-6.0, 1.0]], els: ['frost'] },
 };
 export const ROAM_CHANCE = 0.3;   // per area per day (0.45 at night)
 
@@ -43,12 +50,14 @@ const pick = (r, arr) => arr[Math.floor(r() * arr.length) % arr.length];
 // build a rare: { key, name, base, el, traits, D } (D is an ENEMIES-shaped def for combat.spawnEnemy)
 export function makeRare(o = {}) {
   const r = rngOf(o.seed ?? hashStr(`${o.base || ''}:${Date.now()}`));
-  const base = o.base || pick(r, Object.keys(BASES)), el = o.el || pick(r, Object.keys(ELEMENTS));
+  const base = o.base || pick(r, Object.keys(BASES)), B0 = BASES[base];
+  const elList = (B0 && B0.els) || o.els || Object.keys(ELEMENTS), el = o.el || pick(r, elList);   // a base (or the area) may pin its elements; o.el still wins
   const nT = o.nTraits || 1, keys = Object.keys(TRAITS), traits = o.traits ? o.traits.slice() : [];
   while (traits.length < nT) { const t = pick(r, keys); if (!traits.includes(t)) traits.push(t); }
   const B = BASES[base], E = ELEMENTS[el], lvK = 1 + Math.max(0, (o.lv || 1) - 1) * 0.06;
+  const { els, ...body } = B;   // els is a picker hint, not a combat field
   const name = `${traits.map((t) => TRAITS[t].name).join(' ')} ${E.prefix} ${B.name}`;
-  const D = { ...B, name, hp: Math.round(B.hp * lvK * (nT > 1 ? 1.3 : 1)), dmg: Math.round(B.dmg * lvK), rare: true, glow: E.col, el, traits, minRar: nT > 1 ? 2 : 1 };
+  const D = { ...body, name, hp: Math.round(B.hp * lvK * (nT > 1 ? 1.3 : 1)), dmg: Math.round(B.dmg * lvK), rare: true, glow: E.col, el, traits, minRar: nT > 1 ? 2 : 1 };
   return { key: `${base}:${el}:${traits.join('+')}`, name, base, el, traits, D };
 }
 
@@ -76,7 +85,7 @@ export class Rares {
     const ctx = this.ctx, G = this.G; if (!ctx || !G.combat) return null;
     const A = RARE_AREAS[this.area];
     const base = o.base || (A ? A.bases[0] : 'elderwraith');
-    const R = makeRare({ ...o, base, lv: this.S.lv || 1 });
+    const R = makeRare({ ...o, base, lv: this.S.lv || 1, els: o.els || (A && A.els) });
     const pos = this.walk(o.pos || [ctx.player.x + 3, ctx.player.z]);
     const id = `rare_${(this.n = (this.n || 0) + 1)}`;
     const e = G.combat.spawnEnemy({ id, role: base, D: R.D, pos, once: true }, true);

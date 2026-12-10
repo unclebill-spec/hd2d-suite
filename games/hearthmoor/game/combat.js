@@ -673,6 +673,7 @@ export class Combat {
     { const hx = ctx.hmfx, hn = HMFX_CAST[S.kind], hm = hx && hn && hx.meta.effects[hn];
       if (hm) hx.spawn(hn, p.x, p.y, p.z + 0.06, hm.loop ? { duration: 1.2 } : {}); }   // [SOUND] school -> spell_light / spell_dark / spell_nature (audio falls back to 'spell')
     { const hx = ctx.hmfx, hn = HMFX_CAST2[(S.school === 'nature' ? 'nature:' : '') + S.kind], hm = hx && hn && hx.meta.effects[hn]; if (hm) hx.spawn(hn, p.x, p.y, p.z + 0.06, hm.loop ? { duration: 1.2 } : {}); } // [HMFX48] school cast
+    if (name === 'fw_lance' || name === 'fw_nova' || name === 'fw_veil' || name === 'fw_spirits' || name === 'fw_golem') { const b = G.burn; if (b) b.circle(p); } // [BURN] rune_circle_blue under a Frostweave cast (~0.6 s)
     const fv = FV[p.facing] || [0, 1], fx = ctx.effects;
     if (!fx) return false;
     const T = S.stone ? this.stoneFx() : null;   // Boulder Toss / Frost Rune: tier II / III art + damage from the game-fx atlas
@@ -726,6 +727,7 @@ export class Combat {
     } else if (S.kind === 'heal') {
       fx.spawn('bloom_ring', p.x, p.y, p.z + 0.05); fx.spawn('healing_petals', p.x, p.y, p.z + 0.06);
       { const hx = ctx.hmfx, hn = HMFX_HEAL.heal, hm = hx && hn && hx.meta.effects[hn]; if (hm) hx.spawn(hn, p.x, p.y, p.z + 0.06, hm.loop ? { duration: 1.2 } : {}); } // [HMFX48] heal spell
+      { const b = this.G.burn; if (b) b.heal(p); } // [BURN] healing_sparkle over the player
       if (this.G.glow) this.G.glow.pool(p.x, p.z, this.G.glow.colorOf('bloom_ring'));
       this.heal(S.heal);
       if (this.summon) this.summon.hp = Math.min(this.summon.D.hp, this.summon.hp + S.heal);
@@ -782,6 +784,7 @@ export class Combat {
       if (near || tr.t > tr.S.life) {
         fxo.remove(tr.armed);
         (T && T.burst ? T.g : ctx.effects).spawn(T && T.burst ? T.burst : 'glyph_burst', tr.x, tr.y, tr.z + 0.04);
+        { const b = this.G.burn; if (b) b.burst(tr); } // [BURN] arcane_burst_violet when the trap triggers
         if (near) for (const e of this.alive()) if (Math.hypot(e.a.x - tr.x, e.a.z - tr.z) < tr.S.radius * (T ? T.rad : 1) * this.M.trapRadius + e.D.r) { this.hitFoe(e, this.out('spell', tr.S.dmg * (T ? T.mul : 1)), tr, 0.3, PAL.gold); e.cd = Math.max(e.cd, 1.6); }   // gearfx: trap
         tr.done = true;
       }
@@ -1085,7 +1088,8 @@ export class Combat {
   // Frost Nova (I): a ring of ice around you, 2.8 m: damage and a 3 s chill on every foe inside
   doFrostNova(S) {
     const ctx = this.ctx, p = ctx.player;
-    this.frostFx('frost_nova', 'frost_puff', p.x, p.y, p.z + 0.05, { duration: 0.9, fadeIn: 0 });
+    if (this.calFx('frost_nova')) this.frostFx('frost_nova', 'frost_puff', p.x, p.y, p.z + 0.05, { duration: 0.9, fadeIn: 0 });   // Niflheim's pack row stays first
+    else if (!(this.G.burn && this.G.burn.nova(p.x, p.y, p.z + 0.05))) this.frostFx('frost_nova', 'frost_puff', p.x, p.y, p.z + 0.05, { duration: 0.9, fadeIn: 0 }); // [BURN] frost_nova decal, else the stock frost_puff
     if (ctx.addGlow) ctx.addGlow(p.x, p.y, p.z, { color: FROST, intensity: 8, range: 4.6, life: 0.7, fadeIn: 0.05, lift: 0.4 });
     const hit = [];
     for (const e of this.alive()) {

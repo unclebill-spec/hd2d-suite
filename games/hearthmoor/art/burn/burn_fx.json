@@ -1,0 +1,951 @@
+{
+ "tool": "hd2d portal",
+ "biome": "cozy-village",
+ "seed": 104,
+ "image": "burn_fx.png",
+ "cell": 48,
+ "size": [
+  384,
+  624
+ ],
+ "cast_sets": {},
+ "cycle": [],
+ "effects": {
+  "will_o_wisp_blue": {
+   "row": 0,
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/will_o_wisp_blue.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 0,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "blue flame-spirit, 11 px head, long bright curling tail, three motes"
+  },
+  "will_o_wisp_violet": {
+   "row": 1,
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/will_o_wisp_violet.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 48,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "violet two-tailed spiral spirit, big bright head, solid ribbons"
+  },
+  "arcane_burst_violet": {
+   "row": 2,
+   "frames": 8,
+   "fps": 12,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/arcane_burst_violet.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 96,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "violet burst: white core, eight rays, two rune rings, scattering sparkles"
+  },
+  "firefly_swarm_blue": {
+   "row": 3,
+   "frames": 8,
+   "fps": 6,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/firefly_swarm_blue.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 144,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "eight blue fireflies, 5x5 glow, 3 px wings, dotted trails"
+  },
+  "firefly_swarm_mixed": {
+   "row": 4,
+   "frames": 8,
+   "fps": 6,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/firefly_swarm_mixed.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 192,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "blue and violet fireflies, 5x5 glow, 3 px wings, dotted trails"
+  },
+  "frost_nova": {
+   "row": 5,
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "decal",
+   "pivot": [
+    24,
+    24
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/frost_nova.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 240,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "frost nova: cold_hi ground ring, eight crystal spikes that shatter"
+  },
+  "orb_lantern_fish_shimmer_blue": {
+   "row": 6,
+   "frames": 8,
+   "fps": 6,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/orb_lantern_fish_shimmer_blue.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 288,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "36 px glass orb, dithered blue water, three big fish, sparse caustics"
+  },
+  "orb_lantern_fish_shimmer_violet": {
+   "row": 7,
+   "frames": 8,
+   "fps": 6,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/orb_lantern_fish_shimmer_violet.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 336,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "36 px glass orb, dithered violet water, three big fish, sparse caustics"
+  },
+  "healing_sparkle": {
+   "row": 8,
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/healing_sparkle.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 384,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "blue and violet sparkle spirals, foot ring, pulsing plus-star"
+  },
+  "starfall_violet": {
+   "row": 9,
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "billboard",
+   "pivot": [
+    24,
+    47
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/starfall_violet.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 432,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "falling violet stars with a few blue ones, tapered trails"
+  },
+  "rune_circle_blue": {
+   "row": 10,
+   "frames": 8,
+   "fps": 6,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "decal",
+   "pivot": [
+    24,
+    24
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/rune_circle_blue.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 480,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "clean neon-blue ground rune ring, empty interior, travelling spark"
+  },
+  "glow_pool_blue": {
+   "row": 11,
+   "frames": 8,
+   "fps": 4,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "decal",
+   "pivot": [
+    24,
+    24
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/glow_pool_blue.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 528,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "blue ground pool, Bayer falloff, breathing rim"
+  },
+  "glow_pool_violet": {
+   "row": 12,
+   "frames": 8,
+   "fps": 4,
+   "loop": true,
+   "loop_from": 0,
+   "loops": 1,
+   "kind": "decal",
+   "pivot": [
+    24,
+    24
+   ],
+   "lift": 0.0,
+   "glow": true,
+   "light": null,
+   "speed": null,
+   "travel": null,
+   "then": null,
+   "duration": 9999,
+   "strip": "strips/glow_pool_violet.png",
+   "frame_list": [
+    {
+     "x": 0,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 48,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 96,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 144,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 192,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 240,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 288,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    },
+    {
+     "x": 336,
+     "y": 576,
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "notes": "violet ground pool, Bayer falloff, breathing rim"
+  }
+ }
+}

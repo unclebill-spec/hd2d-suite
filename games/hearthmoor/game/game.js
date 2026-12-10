@@ -37,6 +37,7 @@ import { Alchemy, drink as drinkBrew } from './alchemy.js';
 import { Weather, weatherAt } from './weather.js';
 import { Intro, settlePlayingIntro } from './intro.js';
 import { Rares, ELEMENTS as RARE_EL } from './rares.js';
+import { Burn } from './burn.js';   // [BURN] shared fx + prop layer
 import { Rifts } from './rifts.js';
 import { Storms, stormAt, STORM_REGIONS } from './storms.js';
 import { Factions, FACTIONS, IDS as FAC_IDS, RANKS as FAC_RANKS, NEED as FAC_NEED, migrate as facMigrate } from './factions.js';
@@ -107,7 +108,7 @@ G.weather = new Weather(G);
 G.intro = new Intro(G);
 G.framePullFor = framePullFor; G.isTrial = isTrial;   // 6.4 boss camera + trial mode (smoke)
 G.storms = new Storms(G); G.stormAt = stormAt; G.STORM_REGIONS = STORM_REGIONS;   // 6.5 rift storms
-G.rares = new Rares(G); G.rifts = new Rifts(G); G.factions = new Factions(G); G.FA = { FACTIONS, FAC_IDS, FAC_RANKS, FAC_NEED, migrate: facMigrate };
+G.rares = new Rares(G); G.burn = new Burn(G); G.rifts = new Rifts(G); G.factions = new Factions(G); G.FA = { FACTIONS, FAC_IDS, FAC_RANKS, FAC_NEED, migrate: facMigrate };   // [BURN]
 G.onRareKill = (R) => G.factions.onRare(R);   // Stage 5 part 3: merit
  G.qs = Q; G.qa = QA;   // Stage 5 part 2: procedural rares + random rifts
 G.weatherAt = weatherAt;   // smoke: the weather calendar
@@ -420,12 +421,12 @@ async function loadArea(id, spawnKey, pos) {
   const old = $('view'); if (old) old.remove();
   const canvas = document.createElement('canvas'); canvas.id = 'view'; document.body.prepend(canvas);
   G.area = id; G.S.area = id; G.armed = false;
-  G.rifts.detach(); G.storms.detach(); G.rares.detach(); G.combat.detach(); G.glow.detach(); G.hollows.detach(); G.harbor.detach(); G.crossing.detach(); G.alfheim.detach(); G.svart.detach(); G.jot.detach(); G.musp.detach(); G.nifl.detach(); G.vana.detach(); G.asg.detach(); G.hel.detach(); G.garden.detach(); G.lanterns.detach(); G.forge.detach(); G.alchemy.detach(); G.weather.detach(); G.loot.detach(); G.shopUI.detach(); G.pets.detach(); G.temple.detach(); G.verdant.detach();
+  G.rifts.detach(); G.storms.detach(); G.rares.detach(); G.burn.detach(); G.combat.detach(); G.glow.detach(); G.hollows.detach(); G.harbor.detach(); G.crossing.detach(); G.alfheim.detach(); G.svart.detach(); G.jot.detach(); G.musp.detach(); G.nifl.detach(); G.vana.detach(); G.asg.detach(); G.hel.detach(); G.garden.detach(); G.lanterns.detach(); G.forge.detach(); G.alchemy.detach(); G.weather.detach(); G.loot.detach(); G.shopUI.detach(); G.pets.detach(); G.temple.detach(); G.verdant.detach();
   G.game = await boot({ base: AREAS[id], canvas, spawn: sp, startT: G.S.t, glowLights: glowCap(), clockSpeed: 1 / DAY_SECONDS, spellCycle: slots(), extraSpells: EXTRA_SPELLS,
                         player: { role: G.S.cls || G.preview || 'wildcaller' }, castAdvance: false,
                         keepTitle: true, padHandled: true, hooks, toast: (m, t) => toast(m, t) });
   const ctx = G.ctx = G.game.ctx;
-  G.storms.attach(ctx, id); G.combat.attach(ctx, id); G.rares.attach(ctx, id); G.rifts.attach(ctx, id); G.factions.attach(ctx, id); G.glow.attach(ctx, id); G.hollows.attach(ctx); G.harbor.attach(ctx, id); G.crossing.attach(ctx, id); G.alfheim.attach(ctx, id); G.svart.attach(ctx, id); G.jot.attach(ctx, id); G.musp.attach(ctx, id); G.nifl.attach(ctx, id); G.vana.attach(ctx, id); G.asg.attach(ctx, id); G.hel.attach(ctx, id); G.temple.attach(ctx, id); G.verdant.attach(ctx, id); G.garden.attach(ctx); G.lanterns.attach(ctx, id); G.forge.attach(ctx, id); G.alchemy.attach(ctx, id); G.weather.attach(ctx, id); G.loot.attach(ctx); G.shopUI.attach(ctx, id); PR.ensure(G.S); G.loot.restorePurse(id);
+  G.storms.attach(ctx, id); G.combat.attach(ctx, id); G.rares.attach(ctx, id); G.burn.attach(ctx, id); G.rifts.attach(ctx, id); G.factions.attach(ctx, id); G.glow.attach(ctx, id); G.hollows.attach(ctx); G.harbor.attach(ctx, id); G.crossing.attach(ctx, id); G.alfheim.attach(ctx, id); G.svart.attach(ctx, id); G.jot.attach(ctx, id); G.musp.attach(ctx, id); G.nifl.attach(ctx, id); G.vana.attach(ctx, id); G.asg.attach(ctx, id); G.hel.attach(ctx, id); G.temple.attach(ctx, id); G.verdant.attach(ctx, id); G.garden.attach(ctx); G.lanterns.attach(ctx, id); G.forge.attach(ctx, id); G.alchemy.attach(ctx, id); G.weather.attach(ctx, id); G.loot.attach(ctx); G.shopUI.attach(ctx, id); PR.ensure(G.S); G.loot.restorePurse(id);   // [BURN] burn.attach is async and skips quietly if the files are missing
   // portrait source: this area's actor atlas
   portraitImg = new Image(); portraitImg.src = AREAS[id] + ctx.scene.atlas.image;
   // pickups already taken stay gone

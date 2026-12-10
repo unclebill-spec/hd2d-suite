@@ -25369,6 +25369,26 @@
     "walk",
     "follow"
    ]
+  },
+  "mini_shard_hound": {
+   "sheet": "burnminis",
+   "row": 0,
+   "kind": "enemy",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "enemy": true
+  },
+  "mini_frost_moth": {
+   "sheet": "burnminis",
+   "row": 4,
+   "kind": "enemy",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "enemy": true
   }
  },
  "sheets": {
@@ -25399,6 +25419,10 @@
   "hhinkling": {
    "json": "hhinkling.json",
    "image": "hhinkling.png"
+  },
+  "burnminis": {
+   "json": "burn_minis.json",
+   "image": "burn_minis.png"
   }
  }
 }

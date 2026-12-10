@@ -1,0 +1,1052 @@
+{
+ "tool": "hd2d boss_sheet",
+ "biome": "cozy-village",
+ "frame": [
+  88,
+  96
+ ],
+ "pivot": [
+  44,
+  96
+ ],
+ "ground_row": 95,
+ "facings": [
+  "down",
+  "up",
+  "left",
+  "right"
+ ],
+ "anims": {
+  "idle": {
+   "start": 0,
+   "count": 4,
+   "fps": 3,
+   "loop": [
+    0,
+    1,
+    2,
+    1
+   ],
+   "blink": 3
+  },
+  "walk": {
+   "start": 4,
+   "count": 4,
+   "fps": 8
+  },
+  "cast": {
+   "start": 8,
+   "count": 4,
+   "fps": 6,
+   "loop": [
+    0,
+    1,
+    2,
+    2,
+    3,
+    3
+   ],
+   "casters_only": true
+  },
+  "attack": {
+   "start": 12,
+   "count": 4,
+   "fps": 10,
+   "loop": [
+    0,
+    1,
+    2,
+    2,
+    3
+   ],
+   "heroes_only": true
+  },
+  "defend": {
+   "start": 16,
+   "count": 4,
+   "fps": 6,
+   "loop": [
+    0,
+    1
+   ],
+   "hold": [
+    2,
+    3
+   ],
+   "heroes_only": true
+  },
+  "jump": {
+   "start": 20,
+   "count": 4,
+   "fps": 8,
+   "phases": [
+    "crouch",
+    "launch",
+    "airborne",
+    "land"
+   ],
+   "heroes_only": true
+  },
+  "die": {
+   "start": 24,
+   "count": 4,
+   "fps": 6,
+   "once": true,
+   "enemies_only": true
+  }
+ },
+ "cols": 12,
+ "image": "burn_minis.png",
+ "size": [
+  1056,
+  768
+ ],
+ "roles": {
+  "mini_shard_hound": {
+   "row": 0,
+   "kind": "enemy",
+   "enemy": true,
+   "boss": true,
+   "scale": 2.4,
+   "desc": "Crystal-Shard Hound mini (~2.4x player): lean athletic profile, deep chest, tucked waist, straight back with a six-shard crest, reverse-knee hind legs, pale eyes, thick crystal-tipped tail. Front shows a neck, two shoulder masses, elbowed forelegs and a narrow ribcage. Back shows broad haunches and hocked legs.",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "size_bounds": [
+    [
+     12,
+     86
+    ],
+    [
+     12,
+     96
+    ]
+   ],
+   "caster": false,
+   "frames": [
+    {
+     "name": "mini_shard_hound_down_idle0",
+     "facing": "down",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_down_idle1",
+     "facing": "down",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_down_idle2",
+     "facing": "down",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_down_idle3",
+     "facing": "down",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_down_walk0",
+     "facing": "down",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_down_walk1",
+     "facing": "down",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_down_walk2",
+     "facing": "down",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_down_walk3",
+     "facing": "down",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 0,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      96
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_idle0",
+     "facing": "up",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_idle1",
+     "facing": "up",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_idle2",
+     "facing": "up",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_idle3",
+     "facing": "up",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_walk0",
+     "facing": "up",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_walk1",
+     "facing": "up",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_walk2",
+     "facing": "up",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_up_walk3",
+     "facing": "up",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 96,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      192
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_idle0",
+     "facing": "left",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_idle1",
+     "facing": "left",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_idle2",
+     "facing": "left",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_idle3",
+     "facing": "left",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_walk0",
+     "facing": "left",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_walk1",
+     "facing": "left",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_walk2",
+     "facing": "left",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_left_walk3",
+     "facing": "left",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 192,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      288
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_idle0",
+     "facing": "right",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      384
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_idle1",
+     "facing": "right",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      384
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_idle2",
+     "facing": "right",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      384
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_idle3",
+     "facing": "right",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      384
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_walk0",
+     "facing": "right",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      384
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_walk1",
+     "facing": "right",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      384
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_walk2",
+     "facing": "right",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      384
+     ]
+    },
+    {
+     "name": "mini_shard_hound_right_walk3",
+     "facing": "right",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 288,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      384
+     ]
+    }
+   ]
+  },
+  "mini_frost_moth": {
+   "row": 4,
+   "kind": "enemy",
+   "enemy": true,
+   "boss": true,
+   "scale": 2.2,
+   "desc": "Frost Lantern Moth mini (~2.2x player): scalloped wings with ringed eye-spots, slim furry thorax, feathered ruff, glowing lantern abdomen, feathered antennae, four sturdy jointed legs",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "size_bounds": [
+    [
+     12,
+     86
+    ],
+    [
+     12,
+     96
+    ]
+   ],
+   "caster": false,
+   "frames": [
+    {
+     "name": "mini_frost_moth_down_idle0",
+     "facing": "down",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_down_idle1",
+     "facing": "down",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_down_idle2",
+     "facing": "down",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_down_idle3",
+     "facing": "down",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_down_walk0",
+     "facing": "down",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_down_walk1",
+     "facing": "down",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_down_walk2",
+     "facing": "down",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_down_walk3",
+     "facing": "down",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 384,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      480
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_idle0",
+     "facing": "up",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_idle1",
+     "facing": "up",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_idle2",
+     "facing": "up",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_idle3",
+     "facing": "up",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_walk0",
+     "facing": "up",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_walk1",
+     "facing": "up",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_walk2",
+     "facing": "up",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_up_walk3",
+     "facing": "up",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 480,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      576
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_idle0",
+     "facing": "left",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_idle1",
+     "facing": "left",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_idle2",
+     "facing": "left",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_idle3",
+     "facing": "left",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_walk0",
+     "facing": "left",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_walk1",
+     "facing": "left",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_walk2",
+     "facing": "left",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_left_walk3",
+     "facing": "left",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 576,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      672
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_idle0",
+     "facing": "right",
+     "anim": "idle",
+     "i": 0,
+     "x": 0,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      44,
+      768
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_idle1",
+     "facing": "right",
+     "anim": "idle",
+     "i": 1,
+     "x": 88,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      132,
+      768
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_idle2",
+     "facing": "right",
+     "anim": "idle",
+     "i": 2,
+     "x": 176,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      220,
+      768
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_idle3",
+     "facing": "right",
+     "anim": "idle",
+     "i": 3,
+     "x": 264,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      308,
+      768
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_walk0",
+     "facing": "right",
+     "anim": "walk",
+     "i": 0,
+     "x": 352,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      396,
+      768
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_walk1",
+     "facing": "right",
+     "anim": "walk",
+     "i": 1,
+     "x": 440,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      484,
+      768
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_walk2",
+     "facing": "right",
+     "anim": "walk",
+     "i": 2,
+     "x": 528,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      572,
+      768
+     ]
+    },
+    {
+     "name": "mini_frost_moth_right_walk3",
+     "facing": "right",
+     "anim": "walk",
+     "i": 3,
+     "x": 616,
+     "y": 672,
+     "w": 88,
+     "h": 96,
+     "pivot": [
+      660,
+      768
+     ]
+    }
+   ]
+  }
+ }
+}
