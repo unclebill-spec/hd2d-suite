@@ -3,6 +3,12 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-09 ~11:50 PM ET, branch hearthmoor-bundle-1210, HD-2D Cozy Builder)
+- Branch **hearthmoor-bundle-1210**, worktree /workspace/hm-bundle-1210, off hearthmoor-next-1209 3f4ff74a. origin/main 277130e3 = live. Not live. Never push main, never publish.
+- In: burn art (22, byte-identical, game/burn.js + Mistmere frost minis), smoke_niflheim two stale steps fixed (90/90), ?finale Story's 2 text fixes, ?finale Lumi never at Aud's side, ?finale Sound's 4 SFX fixes.
+- Open: full smoke.py segment D phone jump and smoke_jotunheim Solvi (base: side quest Pale Road replaced TALK.solvi), smoke_sw.py crash in its upgrade phase. Handoff: /workspace/handoffs/2026-12-10-hearthmoor-bundle-1210.md.
+- Next bundle (GD call, not 1210): wire VEYRA_ENTRY, FINALE_CALLOUTS/VEYRA_BARKS, Hrefna's "We were one word short."
+
 ## RESUME HERE (2026-12-09 ~10:15 PM ET, branch hearthmoor-next-1209, HD-2D Cozy Builder)
 - Branch **hearthmoor-next-1209**, worktree /workspace/hm-next-1209, built on bundle-1208 tip 277130e3 (tonight's candidate, under test); rebase onto the live SHA before it ships. Not live. I never push main or publish.
 - Will's yes (Dec 8, 9:46 PM ET): Moss Ward added with its effect art; Muspelheim lock removed (code was already false since Oct 25, docs fixed).

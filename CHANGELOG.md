@@ -2,6 +2,15 @@
 
 Dates are America/New_York. Newest first. Keep this current with every change you push.
 
+## 2026-12-10 (America/New_York): Hearthmoor bundle-1210 (branch `hearthmoor-bundle-1210`, off hearthmoor-next-1209 3f4ff74a, not live)
+
+- Burn art (Will's yes Dec 7, all 22): the polished v2 set from hearthmoor-staging/art/burn-20261207 is wired byte-identical (sha256 equal): `art/burn/burn_fx`, `burn_props`, `burn_minis`. New `game/burn.js` loads the fx + props as one shared layer per area boot (`ctx.addFxLayer`); a missing file never breaks an area. Ambient props/FX in the dark realms: hollows, rift, ravenhold, helheim, glowmines, rimecaves, niflheim (4-8 each; orb lanterns get their shimmer + glow pool, crystals their pool). Spell hooks: Bloom -> healing_sparkle; Rune Trap trigger -> arcane_burst_violet; Frostweave casts -> rune_circle_blue (0.6 s); Frost Nova outside Niflheim -> burn frost_nova decal (Niflheim's own pack row stays first). Frost minis (Frost Lantern Moth 2.2x, Crystal-Shard Hound 2.4x) are rare spawns in Mistmere (niflheim) only, forced Frostfire; iceglow / rimecaves keep their own rares. `build.py install_burn_minis` keeps the sheet on rebuild. Node test `tests/burn_art.mjs`.
+- smoke_niflheim (test only, game unchanged): two stale steps fixed, PASS 90/90. Veyra P3: the bar check parks Veyra at z -5 and her P1 ring hits shove the idle hero to z ~14 (19 m), beyond her 16 m strike range, so no beam queued; the test now puts the hero back on the landing spawn. Ice Lance: the chill lasts 2 s of game time; at ?simscale=4 eight settle frames (~3.2 s) let it expire before it was read; the chill is now read as the lance lands. Assertions unchanged.
+- ?finale, Story's 2 text fixes (finale_polish_1209.md): defeated Saver ending plate caption "The realms rebuilt it together, one colour each." (redeemed keeps "The Rift burns again, band by band."); no "crosses to Aud's side" toast when the turned ally is Lumi.
+- ?finale, Lumi as the turned ally never stands or fights at Aud's side (`spawnTurned`, finale_fights.js); only her turn line shows. Scoped node test.
+- ?finale, Sound's 4 SFX fixes (sound-1209-finale-fixes, Dec 9 ~10:37 PM ET) byte-identical: finale_veyra_eira_ghost_light, finale_warden_slow_field_loop, finale_aud_shield_kick, finale_warden_seam_crack.
+- sw.js regenerated with build.write_pwa().
+
 ## 2026-12-09 (America/New_York): Hearthmoor next-1209 (branch `hearthmoor-next-1209`, off bundle-1208 277130e3, not live)
 
 - Moss Ward FX wired from Hearthmoor Art's staged delivery (/workspace/hearthmoor-staging/art/moss-ward/, portal atlas, pixel-identical): gamefx rows `moss_ward` (grow 0-5, loop 6-13), `moss_ward_end` (played when the ward breaks or expires) and `moss_ward_hit` (rim flash on an absorbed hit) added to the vanaheim, vh_village, vh_garden, rotwood and verdant atlases (widened 576 -> 672, 3 new rows). The shell uses the row's own duration so it loops until the ward ends. sw.js regenerated.
