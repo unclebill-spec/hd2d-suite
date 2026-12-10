@@ -37,7 +37,7 @@ const before = snap();
 const fightsMod = await import('../game/finale_fights.js');
 const after = snap();
 const { COMPANION_NAME, FINALE_ENEMIES, epilogueSlides } = await import('../game/finale.js');
-const { BREAKER_ENEMIES, TURN_LINES, VEYRA_BETRAYED_PHASES, breakerEpilogue, scriptStep } = await import('../game/riftbreaker.js');
+const { BREAKER_ENEMIES, TURN_LINES, VEYRA_BETRAYED_PHASES, breakerEpilogue, scriptStep, turnAlly } = await import('../game/riftbreaker.js');
 const { installFinale } = await import('../game/finale_install.js');
 const { FIGHT_DEFS, PLATE_FIRST, WARDEN_FRAME, installFights, showEpilogueSequence } = fightsMod;
 
@@ -702,6 +702,19 @@ test('Aud plants a lane, musters a capped militia, and staggers once when the sh
   for (const foe of adds) assert.equal(foe.state, 'gone');
   assert.equal(w.spawns.length, spawned);
   assert.equal(ENEMIES.aud.speed, audSpeed);
+});
+
+test('Lumi as the turned ally never stands or fights at Aud\'s side, even when her sprite is in the atlas (Story Dec 9; canon: she won\'t fight you)', async () => {
+  const w = world({ flags: { ...audSave().flags, rb_turned: 'lumi' }, quests: {} });
+  dress(w, ['skeleton', 'lumi']);
+  const aud = await begin(w);
+  aud.hp = aud.D.hp * 0.3 - 1;
+  w.fights.tick(0.05, w.ctx);
+  assert.equal(foeSpawns(w).some((foe) => foe.id === 'fs_turned' || (foe.sp && foe.sp.role === 'lumi')), false);
+  assert.equal(w.G.toasts.some((t) => t.m === TURN_LINES.lumi), true);
+  const G = { S: { flags: { companions: { lumi: 1 } } }, toasts: [], toast(m) { this.toasts.push(m); } };
+  assert.equal(turnAlly(G), 'lumi');
+  assert.equal(G.toasts.some((m) => /crosses to Aud's side/.test(m)), false);
 });
 
 test('Veyra Betrayed steps behind you, freezes portals, and is shielded only while the ghost-light is up', async () => {

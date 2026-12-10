@@ -587,7 +587,7 @@ export function installFights(G) {
     if (!id) return;
     const src = ENEMIES.skeleton;
     const a = fight.e && fight.e.a;
-    if (src && atlasHas(ctx, id)) {
+    if (id !== 'lumi' && src && atlasHas(ctx, id)) {   // Lumi never stands or fights at Aud's side (canon, as breakerEpilogue's comp !== 'lumi'): only her line
       const e = spawnRaw(id, { ...src, name: COMPANION_NAME[id] || id }, 'fs_turned', (a ? a.x : ARENA[0]) + 1.5, (a ? a.z : ARENA[1]) + 0.4);
       if (e) { e.kind = 'turned'; ex.adds.push(e); return; }
     }
