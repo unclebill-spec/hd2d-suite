@@ -203,9 +203,13 @@ function fitScale(doc, slide) {
   return best;
 }
 
+export const EPILOGUE_CAPTION_DEFEATED = 'The realms rebuilt it together, one colour each.';   // Story Dec 9: the defeated (united realms) ending's next page says the Rift shattered
+
 export function showEpilogueSlide(S, opts) {
-  const slide = epilogueArtSlide(S);
-  if (!slide) return null;
+  const base = epilogueArtSlide(S);
+  if (!base) return null;
+  const fl = S.flags;
+  const slide = fl.veyra_defeated && !fl.veyra_redeemed ? { ...base, caption: EPILOGUE_CAPTION_DEFEATED } : base;
   const o = opts || {};
   const doc = o.doc || document;
   const onClose = o.onClose;

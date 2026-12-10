@@ -58,7 +58,7 @@ export const turnAlly = (G) => {
   const f = writeFlags(S);
   f.rb_turned = id;
   if (id === 'lumi') f.rb_lumi_stands = 1;
-  toast(G, `${COMPANION_NAME[id] || id} crosses to Aud's side.`, 3);
+  if (id !== 'lumi') toast(G, `${COMPANION_NAME[id] || id} crosses to Aud's side.`, 3);   // Lumi won't fight you (canon): her own turn line follows instead
   return id;
 };
 

@@ -317,6 +317,13 @@ test('showEpilogueSlide fits an integer scale and closes on click, tap and Esc',
   tiny.close();
 });
 
+test('the Saver plate caption fits the ending: the defeated (united realms) ending gets its own line (Story Dec 9)', () => {
+  const cap = (flags) => showEpilogueSlide({ flags }, { doc: fakeDoc(800, 600) }).el.children[1]._text;
+  assert.equal(cap({ veyra_defeated: 1 }), 'The realms rebuilt it together, one colour each.');
+  assert.equal(cap({ veyra_redeemed: 1 }), 'The Rift burns again, band by band.');
+  assert.equal(EPILOGUE_ART.caption, 'The Rift burns again, band by band.');
+});
+
 test('loadSheets, spawnBoss, setBossPhase, loadFx and spawnFx use the ctx stubs once', async () => {
   const prevFetch = globalThis.fetch;
   const prevImage = globalThis.Image;
