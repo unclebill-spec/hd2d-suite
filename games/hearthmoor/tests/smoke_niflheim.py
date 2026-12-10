@@ -273,6 +273,9 @@ def steps(b, url, T, size, errors, rep, stub=None, shots=None):
         T.shot("boss_veyra_p2")
         st = nf("qaThaw(0)")
         T.step("a portal thaws (the thaw rune)", st["portals"] == [0, 1, 1, 1], st=st)
+        # Veyra only aims a strike at a hero within 16 m (tickVeyra). The bar check above parked her at z -5, and her P1/P2 ring hits shove the idle hero
+        # back toward the landing edge (z ~14, 19 m away), so put the hero back on the landing spawn (z 8.2, ~13 m from her), where a player stands when the fight starts.
+        T.ev("(() => { const p = window.__hd2d.ctx.player; p.x = 0; p.z = 8.2; p.y = window.__hd2d.ctx.heightAt(0, 8.2); })()")
         nf("qaHp('veyra', 0.3)"); st = nf("qaTick(0.1, 3)"); frames(4)
         T.step("Veyra P3 (40 %): the Warden phase (red-ring beam telegraph, grows to 6x)", st["phase"] == 3 and st["p3"] and st["pend"] >= 1 and st["scale"] == 6 and st["role"] == "veyra_p3", st=st)
         T.shot("boss_veyra_p3")
@@ -315,7 +318,9 @@ def steps(b, url, T, size, errors, rep, stub=None, shots=None):
         nf("moveTo(0, 2.0)"); frames(2)
         T.ev(FOES); frames(4)
         T.ev(f"({CAST})('fw_lance')")
-        ok = until("window.__hm.combat.enemies.some((e) => e.id === 'qa_t1' && e.hp < 5000)", 60); frames(8); hp = T.ev(HP); fr = nf("qaSchool()")["frost"]
+        # read the chill as the lance lands: it lasts 2 s of game time, and under ?simscale=4 a headless frame is ~0.4 s, so the 8 settle frames below
+        # (~3.2 s) let it run out before it was read; the hp checks still wait the 8 frames so a stray hit on the foes behind or beside would show
+        ok = until("window.__hm.combat.enemies.some((e) => e.id === 'qa_t1' && e.hp < 5000)", 60); fr = nf("qaSchool()")["frost"]; frames(8); hp = T.ev(HP)
         T.step("Ice Lance pierces straight ahead: the foe ahead is hit and chilled, the ones behind and to the side are not", ok and hp["qa_t1"] < 5000 and hp["qa_t2"] == 5000 and hp["qa_t3"] == 5000 and fr["lance"]["ids"] == ["qa_t1"] and "qa_t1" in fr["chilled"], hp=hp, fr=fr)
         T.ev(FOES); frames(4)
         T.ev(f"({CAST})('fw_nova')"); frames(4); hp = T.ev(HP); fr = nf("qaSchool()")["frost"]
