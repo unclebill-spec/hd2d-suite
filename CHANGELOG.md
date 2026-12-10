@@ -10,6 +10,7 @@ Dates are America/New_York. Newest first. Keep this current with every change yo
 - ?finale, Lumi as the turned ally never stands or fights at Aud's side (`spawnTurned`, finale_fights.js); only her turn line shows. Scoped node test.
 - ?finale, Sound's 4 SFX fixes (sound-1209-finale-fixes, Dec 9 ~10:37 PM ET) byte-identical: finale_veyra_eira_ghost_light, finale_warden_slow_field_loop, finale_aud_shield_kick, finale_warden_seam_crack.
 - sw.js regenerated with build.write_pwa().
+- Solvi id clash (polish, outside ?finale; a base bug from side quest The Pale Road 82de2dbe): the ferryman Sölvi (hh_shore, helheim) gets his own actor/TALK id `solvi_ferry` (scene.json ids, `TALK.solvi_ferry`, Pale Road marker hook). Rimewife Solvi in the Rime Caves (actor id `solvi`) says her own lines again. Save-safe: the Pale Road state lives in `quests.sq_lantern_walk` / `flags.sq_pale_follow`, never in the npc id. Node test in tests/sq_lantern_walk.mjs.
 
 ## 2026-12-09 (America/New_York): Hearthmoor next-1209 (branch `hearthmoor-next-1209`, off bundle-1208 277130e3, not live)
 

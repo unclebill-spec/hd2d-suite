@@ -3,7 +3,7 @@
 // Lamps for the Steps (sq_lamplit), Snow for Cinderhold (sq_ember_kids), The Humming Golem (sq_copper_song),
 // Feathers and Pride (sq_feather_court).
 // Paste-block helpers, quest steps, and talk pages are the Story text.
-// TALK.ferryman stays Corvin's raven quest in helheim.js. Sölvi is TALK.solvi.
+// TALK.ferryman stays Corvin's raven quest in helheim.js. Sölvi the ferryman is TALK.solvi_ferry; TALK.solvi is Rimewife Solvi (jotunheim.js).
 // TALK.ulfar stays Ulfar's Walk plus the Dark Stonehollow wrap; this file only wraps that.
 // TALK.tobble stays Mother's bubble-lamp; this file only wraps that. TALK.tobble_bench is untouched.
 // TALK.sigrun stays Sigrun's Wings (as_sigrun). This file only wraps that.
@@ -154,7 +154,7 @@ export function collectLight(G, id, hel) {
   return n;
 }
 
-// Story TALK.ferryman body, hooked as TALK.solvi. Never assign TALK.ferryman (that is Corvin).
+// Story TALK.ferryman body, hooked as TALK.solvi_ferry (the ferryman actors' id). Never assign TALK.ferryman (that is Corvin).
 // flags.sq_pale_follow is the cosmetic "pale light follows you" mark. No follower sprite is hung on it yet.
 export function solvi_ferry(S) {
   const q = (S.quests || {}).sq_lantern_walk || 0, inv = S.inv || {};
@@ -551,7 +551,7 @@ function sideMarker(id, S) {
     if (q === 2 && !F.sq_letter_fisher) return 'quest_turnin';
   }
   if (id === 'archivist' && q === 2 && !F.sq_letter_tamsin) return 'quest_turnin';
-  if (id === 'solvi') {
+  if (id === 'solvi_ferry') {   // the ferryman's own id (hh_shore / helheim); 'solvi' is Rimewife Solvi in the Rime Caves
     const ql = (S.quests || {}).sq_lantern_walk || 0;
     const inv = S.inv || {};
     if (!ql) return 'quest_mark';
@@ -678,7 +678,7 @@ export function installSideQuests(G) {
   };
 
   if (G.nifl && typeof G.nifl.home === 'function') wrapHome(G.nifl);
-  TALK.solvi = solvi_ferry;
+  TALK.solvi_ferry = solvi_ferry;   // own id: assigning TALK.solvi overwrote Rimewife Solvi's lines (rimecaves actor id 'solvi')
   TALK.lumi = lumi_lamplit;
   TALK.kindle = kindle_snow;
   TALK.ember_kids = ember_kids;
