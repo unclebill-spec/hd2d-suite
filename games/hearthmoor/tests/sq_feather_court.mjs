@@ -28,7 +28,7 @@ globalThis.location ??= { search: '' };
 
 const { TALK, QUESTS, ITEMS, markerFor } = await import('../game/data.js');
 await import('../game/asgard.js');
-const { installSideQuests, sigrun_feathers, captain_ragna, captain_eydis } = await import('../game/side_quests.js');
+const { installSideQuests, sigrun_feathers, captain_ragna, captain_eydis, SQ_HOST_REACT } = await import('../game/side_quests.js');
 const { Collide } = await import('../engine/collide.js');
 
 function fresh(extra = {}) {
@@ -145,9 +145,9 @@ test('Sigrun\'s own as_sigrun lines are not hijacked, including while the side q
   assert.notEqual(TALK.sigrun(fresh({ flags: { alliance: { asgard: 'conquer' } } })).pages[0], GROUNDED);
 
   const doneBf = befriend({ quests: { as_sigrun: 3, sq_feather_court: 3 } });
-  assert.deepEqual(TALK.sigrun(doneBf).pages, DONE);
+  assert.deepEqual(TALK.sigrun(doneBf).pages, [SQ_HOST_REACT.sigrun.befriend[0]]);
   const doneWon = fresh({ flags: { alliance: { asgard: 'conquer' } }, quests: { sq_feather_court: 3 } });
-  assert.deepEqual(TALK.sigrun(doneWon).pages, DONE);
+  assert.deepEqual(TALK.sigrun(doneWon).pages, [SQ_HOST_REACT.sigrun.conquer[0]]);
   assert.equal(QUESTS.sq_feather_court.steps[3](doneWon), 'They shake hands, stiffly. Goldspire bows to you, and no one in it smiles.');
 });
 

@@ -7,6 +7,21 @@ import { stormName, stormHere } from './storms.js';
 import { calmed } from './forge.js';
 import { BREWS } from './alchemy.js';
 import { quip } from './shop.js';
+// [STORY 2026-12-12] rest banter: one line from the companion walking with you (flags only, so data.js gains no import)
+export const REST_SAY = {
+  dagna: ['Dagna: "Sleep. I\'ll watch the door. Nobody sneaks past a Coalbeard."', 'Dagna: "(She sets her hammer by the cot and sits with her back to the wall.) Rest. I\'ve got first watch."'],
+  tobble: ['Tobble: "A nap! Wake me if there\'s pie. Or wake me for pie. Either way, pie."', 'Tobble: "(He curls up in his cap like a blanket.) Goodnight. Don\'t let the socks wander off."'],
+  lumi: ['Lumi: "I\'ll glow real soft, like a nightlight. Sleep, friend. Ting."', 'Lumi: "(She dims to a sleepy blue and settles by your pillow.) I\'ll keep the dark away. Promise."'],
+  ulfar: ['Ulfar: "Sleep, small one. I will sit by the door. I am very good at sitting."', 'Ulfar: "(He lies down across the doorway, gently, so the floor only creaks a little.) I am here."'],
+  sigrun: ['Sigrun: "Sleep. I\'ll watch from the rafters. And no, I won\'t tell anyone you snore."', 'Sigrun: "(She props her spear by the wall and pretends not to yawn.) Rest. I\'ll wake you if the sky falls."'],
+  kindle: ['Kindle: "Sleep. I\'ll keep the warm side warm. The cold side can go away."', 'Kindle: "(She curls up near the hearth glow, crackling softly.) Good night. Dream of soup."'],
+  hrefna: ['Hrefna: "Rest. I\'ll listen to the quiet, so you don\'t have to."', 'Hrefna: "(She sits by the window, watching the mist.) Sleep. The ice is calm tonight."'],
+};
+export function restLine(S) {
+  const f = (S && S.flags) || {}, o = Object.keys(f.companions || {}).filter((k) => f.companions[k]);
+  const id = o.includes(f.companion_active) ? f.companion_active : o[0], pool = id && REST_SAY[id];
+  return pool ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
 
 export const ITEMS = {
   loaf:      { name: 'Hearthloaf', icon: 0, about: 'A round loaf, still warm. Smells like Tuesday mornings.' },
@@ -454,10 +469,10 @@ export const TALK = {
               'Someone poisoned our spring and burned elf-runes into the moss. Alfheim\'s mark, plain as day. The spores woke angry, and the moss golems with them.',
               'Mossbrook is choosing sides in all this. So, hearth-walker: what are you to Vanaheim?'],
       choice: { id: 'alliance_vanaheim', options: [
-        { label: 'A friend. I\'ll help heal the springs.', pick: (G) => { ally(G.S).vanaheim = 'befriend'; G.toast('Vanaheim: befriended', 2.2);
+        { label: 'A friend. I\'ll help heal the springs.', pick: (G) => { ally(G.S).vanaheim = 'befriend'; G.toast('Vanaheim: befriended. The springs hum under your boots.', 3.0);
             return { pages: ['Ha! Then you\'re welcome in Mossbrook. Calm the spores in the glade, and mind those runes: they don\'t smell like elf-work to me.',
                              '(Vanaheim is your friend now. Its gate will stay open to you.)'] }; } },
-        { label: 'Vanaheim will bow to Hearthmoor.', pick: (G) => { ally(G.S).vanaheim = 'conquer'; G.toast('Vanaheim: conquered', 2.2);
+        { label: 'Vanaheim will bow to Hearthmoor.', pick: (G) => { ally(G.S).vanaheim = 'conquer'; G.toast('Vanaheim: conquered. The moss goes still, and listens.', 3.0);
             return { pages: ['...So it\'s like that. Then take what you can, Midgarder. Mossbrook won\'t forget it.',
                              '(Vanaheim stands against you now. Its people will remember.)'] }; } },
         { label: 'I\'m only passing through.', cancel: true, pick: () => ({ pages: ['Then pass carefully. The spores don\'t care whose side you\'re on.'] }) },
@@ -726,7 +741,8 @@ const OT = {
         choice: { id: 'tm_rite', options: [
           ...(dark(S) ? [{ label: 'It\'s dark. I\'m ready.', pick: (G) => { go(G); return { pages: ['Then go. I\'ll be right behind you.'] }; } }] : []),
           { label: 'Rest on a refugee cot until dusk.', pick: (G) => { go(G); G.audio && G.audio.sfx('rest'); if (G.ctx) G.ctx.clock.set(0.76); G.S.t = G.ctx ? G.ctx.clock.t : 0.76;
-              return { pages: ['The cot is lumpy, the blanket smells of goats, and you sleep like a stone. Dusk comes blue.'] }; } },
+              const rl = restLine(G.S);
+              return { pages: ['The cot is lumpy, the blanket smells of goats, and you sleep like a stone. Dusk comes blue.', ...(rl ? [rl] : [])] }; } },
           { label: 'Not yet.', cancel: true, pick: () => ({ pages: ['The altar will wait. It\'s had practice.'] }) },
         ] },
       };

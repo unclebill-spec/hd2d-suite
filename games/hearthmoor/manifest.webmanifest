@@ -1,7 +1,7 @@
 {
  "name": "Hearthmoor",
  "short_name": "Hearthmoor",
- "description": "A small cozy HD-2D village errand game.",
+ "description": "A cozy HD-2D action RPG: village errands, lantern light, and the Rainbow Rift to the Nine Realms.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",

@@ -606,6 +606,7 @@ function wrapHome(nifl) {
 export function installSideQuests(G) {
   if (installed) {
     installCopper(G);
+    installHostReactions();
     return;
   }
   installed = true;
@@ -690,6 +691,7 @@ export function installSideQuests(G) {
   watchMusp(G);
   MARKER_HOOKS.push(sideMarker);
   installCopper(G);
+  installHostReactions();
 }
 
 // Helheim is constructed after installSideQuests (game.js). Watch the assignment and hang the
@@ -1174,3 +1176,179 @@ function watchMusp(G) {
 }
 // Keep the paste helpers live so a later side quest can reuse the same spellings. Referenced here so the module stays the Story block.
 void _gold; void _gem; void _won;
+
+// ---------------------------------------------------------------------------
+// Side-quest host post-clear reactions (Hearthmoor Story, Dec 12 2026).
+// Hosts: Ulfar (sq_moss_giant), Dagna (sq_copper_song), Sigrun (sq_feather_court),
+//        Hrefna (sq_frost_letters), Tobble (sq_capwhistle).
+// Fires ONLY when the host's side quest is finished (stage 3) AND the host's realm
+// has an alliance ('befriend' or 'conquer') AND the talk that would be shown is the
+// host's idle line or its existing post-quest leftover line. Everything else
+// (quest offer, mid-quest, turn-in, reward, main-quest beats, Dark Stonehollow,
+// locked lines, Forgefire) passes through unchanged.
+// Add this block at the END of side_quests.js. installSideQuests calls
+// installHostReactions(G) as its last step (see the diff below).
+// ---------------------------------------------------------------------------
+
+const SQ_HOST_QUEST = {
+  ulfar: 'sq_moss_giant',
+  dagna: 'sq_copper_song',
+  sigrun: 'sq_feather_court',
+  hrefna: 'sq_frost_letters',
+  tobble: 'sq_capwhistle',
+};
+const SQ_HOST_REALM = {
+  ulfar: 'jotunheim',
+  dagna: 'svartalfheim',
+  sigrun: 'asgard',
+  hrefna: 'niflheim',
+  tobble: 'vanaheim',
+};
+
+// Lines that may be replaced: the host's idle lines, plus the post-quest leftover lines
+// Dagna and Sigrun already say at stage 3.
+const SQ_HOST_SWAPPABLE = {
+  ulfar: (p) => /^Oh\. Hello\. You are very small/.test(p) || /^Snow tastes like nothing/.test(p),
+  dagna: (p) => /^Anvildeep's best smith\./.test(p) || p === 'Copper Row has a hum to it again. Or a hole where the hum was. Depends which you chose.',
+  sigrun: (p) => p === "Stay low. I'll go high." || p === '"Grounded. Don\'t ask."' || p === 'They are flying patrol together again. I never worried. Not even slightly.',
+  hrefna: (p) => /^I know this fight/.test(p),
+  tobble: (p) => /^\(Tobble hides behind a toadstool/.test(p) || /^That mushroom is judging us/.test(p),
+};
+
+// Strings only. Two lines per pool, rotating by S.day. Dagna also reacts to the golem choice (flags.sq_golem).
+export const SQ_HOST_REACT = {
+  ulfar: {
+    befriend: [
+      'Old Hrolf sleeps on the far side of the road now. I go and listen to him some nights. He snores kinder.',
+      'You sang Grandmother\'s song right, small one. Low, high, low. I told the lake. It did not answer, but I think it heard.',
+    ],
+    conquer: [
+      'The hill moved for the song. The road is clear. I am glad of that. I am still deciding about the rest.',
+      'Old Hrolf sleeps on the far side now. He does not know who holds Stonehollow. Maybe that is kinder.',
+    ],
+    redeemed: [
+      'The lake is quiet, and nobody is shouting. I like it best like this. Come and look at it with me, small one.',
+    ],
+  },
+  dagna: {
+    befriend: [
+      'Copper Row hums again. Smiths stop to listen, then pretend they were only walking past.',
+      'Grandfather\'s golem walks the Row now. It nods to me when it passes. I nod back. Do not tell anyone.',
+    ],
+    befriend_core: [
+      'The tunnel under Copper Row is quiet now. I go down there sometimes anyway. Just to stand.',
+      'The forge has its core. I keep Grandfather\'s song in my head, where nobody can take it.',
+    ],
+    conquer: [
+      'The golem still hums on Copper Row. Your guards walk past it and never stop. Their loss.',
+      'Anvildeep works to your orders now. The song under the street does not. It never did.',
+    ],
+    conquer_core: [
+      'The tunnel is quiet, and so is the Row. I do my work. I do not hum.',
+      'You have the core. I have what is left of him. We will call that even, for now.',
+    ],
+    redeemed: [
+      'Funny thing. Copper Row sounds like it used to, before all of this. I will take it.',
+    ],
+  },
+  sigrun: {
+    befriend: [
+      'Ragna and Eydis fly the dawn patrol together now. I never worried. You may tell them I said so.',
+      'Goldspire is louder since those two made up. Good loud. Do not tell them I noticed.',
+    ],
+    conquer: [
+      'They shook hands, stiffly. They fly together again, and they do not look at your banners.',
+      'The captains made peace. Goldspire has not. I keep my wings folded and my eyes open.',
+    ],
+    redeemed: [
+      'The sky is clear over Goldspire. Ragna and Eydis argued about a cloud this morning. That is how I know things are well.',
+    ],
+  },
+  hrefna: {
+    befriend: [
+      'The ice wall is a little emptier. I kept the last letter. That is all you need to know.',
+      'You were gentle with the ice. I noticed. Not many are.',
+    ],
+    conquer: [
+      'The letters went where they belonged. Mine stays with me. So does my quiet.',
+      'Niflheim answers to you now. The cold does not answer to anyone. I find that comforting.',
+    ],
+    redeemed: [
+      'The cold is still here. It feels less lonely than it did. I will not say more than that.',
+    ],
+  },
+  tobble: {
+    befriend: [
+      'I go to Mother\'s spring on Mondays now. I told her about it in a letter. She wrote back with three exclamation marks.',
+      'Mother is still away with the Gnome Council. I keep a glowbell from her spring for when she comes home.',
+    ],
+    conquer: [
+      'I still go to the spring on Mondays. It is still hers. Nobody\'s orders change that.',
+      'Thank you for helping me find it. I mean that properly. The rest I will keep to myself.',
+    ],
+    redeemed: [
+      'I wrote to Mother that the springs are bright again. She will want to see them when the Council lets her go.',
+    ],
+  },
+};
+
+const _hostAlliance = (S, id) => (((S.flags || {}).alliance) || {})[SQ_HOST_REALM[id]];
+
+// Returns the reaction entry, or null to leave the current talk alone.
+export function sqHostReaction(id, S, current) {
+  const quest = SQ_HOST_QUEST[id];
+  if (!quest) return null;
+  if ((((S || {}).quests) || {})[quest] !== 3) return null;          // offer, mid-quest, turn-in and reward stay as they are
+  const al = _hostAlliance(S, id);
+  if (al !== 'befriend' && al !== 'conquer') return null;             // realm not cleared: keep today's line
+  if (current && current.choice) return null;                       // never swallow a choice
+  const p = current && current.pages && current.pages[0];
+  if (typeof p !== 'string' || !SQ_HOST_SWAPPABLE[id](p)) return null; // main beats, dark, locked, Forgefire pass through
+  const R = SQ_HOST_REACT[id];
+  const F = S.flags || {};
+  let pool;
+  if (F.veyra_redeemed) pool = R.redeemed;
+  else if (id === 'dagna' && F.sq_golem === 'core') pool = R[al + '_core'];
+  else pool = R[al];
+  if (!pool || !pool.length) return null;
+  const out = { pages: [pool[(S.day || 0) % pool.length]] };
+  if (current.then) out.then = current.then;                          // keep side effects such as Ulfar's met flag
+  return out;
+}
+
+// One outermost wrapper per host. It runs AFTER the side-quest wrap, so it sees the final talk
+// (Sigrun's DONE line, Dagna's leftover line, or the host's idle line) and decides on that.
+// Sigrun's TALK property is a watched accessor: a plain assignment would make the new function the
+// INNER one and recurse forever. So her wrapper is installed through defineProperty, outside the watch.
+function hostOuter(id, prev) {
+  const wrapped = (S) => {
+    const out = prev(S);
+    return sqHostReaction(id, S || {}, out) || out;
+  };
+  wrapped._sqHostReact = true;
+  return wrapped;
+}
+
+function wrapHostReaction(id) {
+  const cur = TALK[id];
+  if (typeof cur !== 'function' || cur._sqHostReact) return;
+  if (id !== 'sigrun') { TALK[id] = hostOuter(id, cur); return; }
+  let fn = hostOuter(id, cur);
+  const desc = Object.getOwnPropertyDescriptor(TALK, 'sigrun');
+  if (desc && desc.configurable === false) { TALK.sigrun = fn; return; }
+  Object.defineProperty(TALK, 'sigrun', {
+    configurable: true,
+    enumerable: true,
+    get() { return fn; },
+    set(v) {
+      // A later assignment (asgard.js reload) goes back under the side-quest watch, then under this one.
+      if (desc && typeof desc.set === 'function') desc.set(v); else fn = v;
+      const inner = desc && typeof desc.get === 'function' ? desc.get() : v;
+      fn = inner && inner._sqHostReact ? inner : hostOuter('sigrun', inner);
+    },
+  });
+}
+
+export function installHostReactions() {
+  for (const id of Object.keys(SQ_HOST_QUEST)) wrapHostReaction(id);
+}

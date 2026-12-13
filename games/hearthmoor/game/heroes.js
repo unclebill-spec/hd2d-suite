@@ -2,10 +2,10 @@
 // All original. Numbers are stage-1 tuning: forgiving, cozy, readable.
 export const HEROES = [
   { id: 'wildcaller', cls: 'Wildcaller', origin: 'Midgard farmhand', kind: 'mortal', style: 'caster',
-    blurb: 'Grew up behind a plough. Hearth-and-earth magic comes easily: seed bombs, roots and warm light. Learns any charm faster.',
+    blurb: 'Grew up behind a plough. Hearth-and-earth magic comes easily: seed bombs, roots and warm light. A mushroom golem answers the call.',
     hp: 90, melee: { dmg: 11, reach: 1.45 }, spell: 'seed_bomb', summon: 'mushgolem' },
   { id: 'runeguard', cls: 'Runeguard', origin: 'Shield-warden', kind: 'mortal', style: 'brawler',
-    blurb: 'Hearthmoor\'s own guard. Light runes burn on her round shield: block, charge and slam. The steadiest fighter.',
+    blurb: 'Hearthmoor\'s own guard. Light runes burn on a round shield: block, charge and slam. The steadiest fighter.',
     hp: 125, melee: { dmg: 15, reach: 1.35 }, spell: 'rune_slam', summon: 'runesentinel', guard: 0.15 },
   { id: 'seer', cls: 'Seer', origin: 'Rune-reader', kind: 'mortal', style: 'caster',
     blurb: 'The village seer. Reads the runes, lays glowing traps and sees a heartbeat ahead. Spots hidden clues.',

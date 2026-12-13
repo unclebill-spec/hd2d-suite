@@ -763,7 +763,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 S = T.S()
                 T.step("the tear seals and the three errands follow as the Lantern Eve tasks (flag done, skip chip gone)", not T.ev("window.__hm.intro.active") and S["flags"].get("intro") == "done"
                        and not T.ev("window.__hd2d.effects.list.some((f) => f.name === 'rift_tear' && f.t < f.dur - 0.5)") and T.ev("document.getElementById('introSkip').hidden")
-                       and S["quests"] == {"bread": 0, "tea": 0, "cat": 0} and "Lantern Eve tasks" in T.ev("document.querySelector('#log .head b').textContent")
+                       and S["quests"] == {"bread": 0, "tea": 0, "cat": 0} and "Quest log" in T.ev("document.querySelector('#log .head b').textContent")
                        and not T.ev("!!window.__hm.ctx.npc('eve_bram')"))
                 # skip paths (replayed for the test): Esc on the keyboard, B on the controller
                 T.ev("window.__hm.intro.start(true)"); T.wait("window.__hm.intro.state().lanterns === 7", 20); pg.wait_for_timeout(300)
@@ -1843,7 +1843,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 S = T.S()
                 T.step("keys: E with Harbormaster Brannoc (quest tag) starts the story quest 'The Road to the Rift'; the log lists it, the errand count stays 3/3",
                        mk0 == "quest_mark" and S["quests"].get("harbor") == 1 and "The Road to the Rift" in T.ev("document.getElementById('logList').innerText")
-                       and T.ev("document.getElementById('btnLog').textContent") == "quests 3/3"
+                       and T.ev("document.getElementById('btnLog').textContent") == "quests"
                        and T.ev("window.__hm.markers.quartermaster ? window.__hm.markers.quartermaster.name : null") == "quest_turnin", tag=mk0)
                 # controller: A with Quartermaster Sable (Rift Corsairs): merit for meeting her, the quest moves on
                 c0 = T.ev("window.__hm.S.merit.corsair")
@@ -1873,7 +1873,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 T.step("Brannoc (turn-in tag): the Market Terraces stay sealed, so he sends you by Sable's rift-skiff to Bifrost Crossing; +40 Corsair merit, +30 gold; the log shows the skiff step; errands stay 3/3",
                        mk1 == "quest_turnin" and S["quests"]["harbor"] == 2 and S["flags"].get("rh_road") == 1 and "Market Terraces" in alltxt and "Bifrost Crossing" in alltxt
                        and "rift-skiff" in alltxt and S["merit"]["corsair"] - c2 == 40 and (S.get("gold") or 0) - g0 == 30 and "rift-skiff" in lg and "Gatekeepers' Guild" in lg
-                       and T.ev("document.getElementById('btnLog').textContent") == "quests 3/3" and not T.ev("window.__hm.markers.harbormaster"), merit=[c2, S["merit"]["corsair"]])
+                       and T.ev("document.getElementById('btnLog').textContent") == "quests" and not T.ev("window.__hm.markers.harbormaster"), merit=[c2, S["merit"]["corsair"]])
                 # the chandler's shop (her own stock)
                 T.talk("chandler")
                 sh = T.ev("[window.__hm.shop, window.__hm.shopUI.open, document.getElementById('shopName') ? document.getElementById('shopName').textContent : '']")
@@ -1938,7 +1938,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 S = T.S(); lg = T.ev("document.getElementById('logList').innerText")
                 T.step("controller: A with Gatewright Halvard Ness (turn-in tag) finishes 'The Road to the Rift' at the Crossing: +80 Rift Marks (meeting + quest), +50 gold, a rift shard; errands stay 3/3",
                        mk2 == "quest_turnin" and S["quests"]["harbor"] == 3 and S["flags"].get("bf_done") == 1 and S["merit"]["gate"] - g0 == 80 and (S.get("gold") or 0) - gd0 == 50
-                       and (S.get("gems") or {}).get("rift_shard", 0) - gm0 == 1 and "Guild ledger" in lg and T.ev("document.getElementById('btnLog').textContent") == "quests 3/3"
+                       and (S.get("gems") or {}).get("rift_shard", 0) - gm0 == 1 and "Guild ledger" in lg and T.ev("document.getElementById('btnLog').textContent") == "quests"
                        and not T.ev("window.__hm.markers.gatewright"), merit=[g0, S["merit"]["gate"]], gold=[gd0, S.get("gold")])
                 # keys: E at a sealed realm gate says why it is shut, the key it needs (a faction rank) and where you stand
                 T.walk(-6.6, -3.6)

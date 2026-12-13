@@ -25,6 +25,25 @@ export const KINDS = {
 const WET = { drizzle: 0.6, rain: 1 };            // how wet each kind gets the ground
 const GLINT_RATE = 90;                            // glints / s at full wet near the lights in view
 const COOL = { brazier: 1, lantern: 1, spring: 1 };
+// ambient lines: a short toast when the sky turns, and at dawn / dusk outdoors. Keys: kind started, or clear_<kind> when it ends.
+export const WX_TOAST = {
+  drizzle:  ['A soft drizzle starts. The cobbles begin to shine.', 'Drizzle. Every lamp gets a little halo.', 'Fine rain, the kind that only wets your eyelashes.'],
+  rain:     ['The rain comes in properly now.', 'Rain drums on the roofs. The lamps glint on the wet.', 'It pours. Somewhere, a cat objects.'],
+  clear_drizzle: ['The drizzle thins and stops.', 'The drizzle moves on. The lamps keep their halos a while.'],
+  clear_rain:    ['The rain eases off. The cobbles steam a little.', 'The rain stops. Puddles hold the lamplight.'],
+  mist:     ['Morning mist curls up out of the moss.', 'Mist drifts between the trees, soft and slow.'],
+  clear_mist:    ['The mist lifts, thread by thread.', 'The morning mist burns off.'],
+  glowmist: ['Glow-mist drifts up between the toadstools.', 'The Hollows breathe out a soft, pale light.'],
+  clear_glowmist: ['The glow-mist sinks back into the moss.', 'The pale glow fades with the dark.'],
+};
+export const DAY_TOAST = {
+  town:   { dawn: ['Dawn over Hearthmoor. The lamps blink out one by one.', 'First light. Somewhere, the bakery is already awake.'],
+            dusk: ['Dusk. The first lamps are lit.', 'The sky goes lavender. Time to light the lanterns.'] },
+  glen:   { dawn: ['Dawn in the glen. The moss drinks the light.', 'First light between the trees.'],
+            dusk: ['Dusk in the glen. The fireflies come out.', 'The glade goes blue and quiet.'] },
+  hollow: { dawn: ['Dawn. The Hollows doze, and the glow fades.', 'First light reaches the toadstools.'],
+            dusk: ['Dusk. The Hollows start to glow.', 'The toadstools wake as the light goes.'] },
+};
 const hash = (n) => { let x = (n | 0) * 374761393 + 668265263; x = (x ^ (x >>> 13)) * 1274126177; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
 
 export const WX_HOOK = {};   // [JOTUNHEIM] area -> (day, t) => kind: a realm schedules its own weather without editing this table
@@ -43,7 +62,7 @@ export function weatherAt(area, day, t) {
 }
 
 export class Weather {
-  constructor(G) { this.G = G; this.ctx = null; this.kind = 'clear'; this.ems = []; this.wet = 0; this.acc = 0; this.forced = null; this.glints = 0; }
+  constructor(G) { this.G = G; this.ctx = null; this.kind = 'clear'; this.ems = []; this.wet = 0; this.acc = 0; this.forced = null; this.glints = 0; this.band = null; this.lastT = null; this.sayKind = null; }
   get mode() {
     const s = localStorage.getItem(STORE); if (MODES.includes(s)) return s;
     return matchMedia('(pointer: coarse)').matches ? 'light' : 'on';
@@ -58,6 +77,7 @@ export class Weather {
     this.apply(true);
     this.prewarm();
     this.wet = WET[this.kind] || 0;   // arriving in the rain: the cobbles are already wet
+    const t0 = ctx.clock.t; this.band = t0 >= 0.25 && t0 < 0.75 ? 'day' : 'night'; this.lastT = t0; this.sayKind = this.kind;   // no line on arrival
   }
   // arriving in weather: run just the weather emitters ~6 s so the rain / mist is already in the air
   prewarm() {
@@ -100,6 +120,7 @@ export class Weather {
   update(dt) {
     const c = this.ctx; if (!c || !c.particles) return;
     this.apply(false);
+    this.say(c);
     const target = WET[this.kind] || 0;
     this.wet = target > this.wet ? Math.min(target, this.wet + dt / 20) : Math.max(target, this.wet - dt / 60);   // soak ~20 s, dry ~60 s
     if (this.wet < 0.03 || this.mode === 'off') return;
@@ -121,6 +142,21 @@ export class Weather {
       this.glints++;
     }
   }
+  say(c) {
+    const G = this.G, t = c.clock.t, band = t >= 0.25 && t < 0.75 ? 'day' : 'night';
+    const quiet = !G.toast || G.title || G.busy || G.dlg || G.pause || G.opts || (G.intro && G.intro.active) || G.qaStill || this.forced || this.mode === 'off';
+    const jump = this.lastT == null || (Math.abs(t - this.lastT) > 0.02 && Math.abs(t - this.lastT) < 0.98);   // a cot nap or time skip: no dawn / dusk line
+    this.lastT = t;
+    if (this.kind !== this.sayKind) {
+      const a = this.sayKind, b = this.kind; this.sayKind = b;
+      if (!quiet && a && a !== 'riftstorm' && b !== 'riftstorm') this.line(WX_TOAST[b === 'clear' ? 'clear_' + a : b]);   // storms.js has its own lines
+    }
+    if (band !== this.band) {
+      const was = this.band; this.band = band;
+      if (was && !jump && !quiet && DAY_TOAST[SKY[this.area]] && !stormHere(G.S, this.area)) this.line(DAY_TOAST[SKY[this.area]][band === 'day' ? 'dawn' : 'dusk']);
+    }
+  }
+  line(pool) { if (pool && pool.length) this.G.toast(pool[Math.floor(Math.random() * pool.length)], 2.4); }
   qa() {
     const c = this.ctx, P = c && c.particles, by = {};
     if (P) for (const q of P.parts) { const n = Object.keys(P.meta.presets).find((k) => P.meta.presets[k] === q.p); by[n] = (by[n] || 0) + 1; }

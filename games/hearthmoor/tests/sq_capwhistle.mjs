@@ -25,7 +25,7 @@ globalThis.location ??= { search: '' };
 
 const { TALK, QUESTS, ITEMS, markerFor } = await import('../game/data.js');
 const { Vanaheim } = await import('../game/vanaheim.js');
-const { installSideQuests, tobble_spring, VERSE_SPOTS, verseCount, noteVerse } = await import('../game/side_quests.js');
+const { installSideQuests, tobble_spring, VERSE_SPOTS, verseCount, noteVerse, SQ_HOST_REACT } = await import('../game/side_quests.js');
 
 function fresh(extra = {}) {
   return {
@@ -231,7 +231,7 @@ test('ready verses and the spring reward beat the bubble-lamp, the join, and the
   assert.equal(won.inv.springwater, 2);
   assert.equal(won.quests.sq_capwhistle, 3);
   assert.equal(won.quests.vh_tobble, 2);
-  assert.equal(TALK.tobble(won).pages[0], HIDE);
+  assert.equal(TALK.tobble(won).pages[0], SQ_HOST_REACT.tobble.conquer[0]);
   assert.equal(tobble_spring(won).pages[0], MONDAY);
 });
 
@@ -303,7 +303,7 @@ test('verse count, spots, and save/load', () => {
   assert.equal(back.inv.glowbell, 3);
   assert.equal(back.inv.springwater, 2);
   assert.equal(verseCount(back), 3);
-  assert.equal(TALK.tobble(back).pages[0], MUSHROOM);
+  assert.equal(TALK.tobble(back).pages[0], SQ_HOST_REACT.tobble.befriend[0]);
   assert.equal(tobble_spring(back).pages[0], MONDAY);
 });
 

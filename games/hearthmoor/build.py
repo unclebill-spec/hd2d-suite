@@ -576,7 +576,7 @@ def write_pwa():
       finale   = art/finale/ + game/finale*.js + game/riftbreaker.js + audio/sfx/finale_*.ogg, own cache, filled only by a ?finale page (or an upgrade that already has one)
     Each fetch has a timeout and is stored per file, so one failure never wipes a batch (it is retried on the next pass).
     Entries are [path, sha1-8, bytes]: an upgrade copies unchanged files from older hearthmoor-* caches instead of refetching."""
-    man = {"name": "Hearthmoor", "short_name": "Hearthmoor", "description": "A small cozy HD-2D village errand game.",
+    man = {"name": "Hearthmoor", "short_name": "Hearthmoor", "description": "A cozy HD-2D action RPG: village errands, lantern light, and the Rainbow Rift to the Nine Realms.",
            "start_url": "./index.html", "scope": "./", "display": "fullscreen", "orientation": "any",
            "background_color": "#1b1716", "theme_color": "#4a2e20",
            "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},

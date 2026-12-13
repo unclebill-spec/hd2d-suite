@@ -98,6 +98,7 @@ export class Storms {
     if (stormHere(S, this.area)) { const [a, b] = BANNER[region]; G.toast && G.toast(`<b class="storm">${a}</b><br>${b}`, 4.2, true, true); }
     else G.toast && G.toast(AFAR[region], 3.4);
     this.bark(0, 4.6);
+    const lu = G.alfheim && G.alfheim.lumi; if (lu && lu.on && stormHere(S, this.area)) lu.stormBark();   // Lumi, only if she's with you in the storm
     this.barkT = 60 + Math.random() * 40;
     if (this.G.rifts && stormHere(S, this.area)) this.G.rifts.stormKick();
     G.refreshMarkers && G.refreshMarkers(); G.drawLog && G.drawLog(); G.save && G.save();

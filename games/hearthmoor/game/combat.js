@@ -14,6 +14,11 @@ const STONE = {
   3: { cast: 'stonefrost_cast_iii', bolt: 'stonefrost_bolt_iii', hit: 'stonefrost_impact_iii', rune: 'stonefrost_rune_iii', burst: 'stonefrost_burst_iii', mul: 1.6, rad: 1.3 },
 };
 const COLD_BLUE = '#7fd4ff', COLD_R = 2.2, GOLEM = { name: 'Stone golem', hp: 90, dmg: 14, reach: 1.4, speed: 1.9 };
+export const FIRST_AGGRO = {
+  eldergolem: 'The moss slides off Glenheart\'s shoulders. The old guardian of the glen has noticed you.',
+  lenswarden: 'The Lens Warden\'s chest-lens turns, and a violet beam sweeps the hall. It sees you now.',
+  thornmother: 'The Thornmother rises from the Moonwell. "My roots drank the violet. Come closer, little spark. I am still thirsty."',
+};
 const GOLEM_ROLES = ['golem', 'eldergolem', 'icegolem', 'mushgolem'];   // first one this area's actor atlas has
 // [MUSPELHEIM-2] the Caldera school (Torka's lessons; flags cs_i / cs_ii / cs_iii). Art: the gamefx rows musp_art.school appends (48 px cells; the
 // Muspelheim areas carry the pack's five from mp_fx), fire_wave_l / _u / _d and ember_mote are derived there. Neon-orange fire against the dark.
@@ -281,7 +286,7 @@ export class Combat {
     const pLit = gl ? gl.lit : false;
     switch (e.state) {
       case 'idle': {
-        if (sees) { e.state = 'chase'; e.cd = Math.max(e.cd, 0.5); this.ping(e); break; }
+        if (sees) { e.state = 'chase'; e.cd = Math.max(e.cd, 0.5); this.ping(e); this.firstAggro(e); break; }
         if (e.target) {
           const ex = e.target[0] - a.x, ez = e.target[1] - a.z;
           if (Math.hypot(ex, ez) < 0.2) { e.target = null; e.wt = 1.5 + Math.random() * 3; } else { moving = step(ex, ez, 0.45); if (!moving) e.target = null; }
@@ -341,6 +346,13 @@ export class Combat {
     return mv;
   }
   floatBob(e) { if (e.D.float && e.state !== 'dead') e.a.lift = 0.16 + Math.sin(this.time * 2.6 + e.phase) * 0.07; }
+  // [STORY 2026-12-12] first-aggro callouts for the three bosses that spawn silent. Once per spawned foe (e.saidAggro).
+  firstAggro(e) {
+    const line = FIRST_AGGRO[e.a.role];
+    if (!line || e.saidAggro || e.hp <= 0 || (e.state !== 'chase' && e.state !== 'attack')) return;
+    e.saidAggro = 1;
+    this.G.toast && this.G.toast(line, 3.0);
+  }
   ping(e) { const a = e.a; if (this.ctx.gamefx && this.ctx.gamefx.meta.effects.quest_bang) { /* reuse nothing: a quick flash says "noticed" */ } a.flashT = this.flashOK() ? 0.08 : 0; }
   beginAttack(e) {
     const a = e.a, p = this.ctx.player;
@@ -402,6 +414,7 @@ export class Combat {
     this.G.audio.sfx('hit');
     if (push && src) this.shove(a, a.x - src.x, a.z - src.z, push * (e.a.role === 'golem' || e.D.heavy ? (e.D.boss ? 0.15 : 0.35) : 1));
     if (!this.peace && (e.state === 'idle' || e.state === 'home')) e.state = 'chase';
+    this.firstAggro(e);   // [STORY 2026-12-12] a hit from range wakes a silent boss too
     if (e.hp <= 0) { if (isTrial(e, this.G.S)) this.yieldTo(e); else this.kill(e); }
     if (!noProc && this._procHit && !this._inProc) this.rollProc(e, dmg);   // gearfx: player melee / spell / bolt only; proc damage passes noProc
     return true;
@@ -422,7 +435,7 @@ export class Combat {
       this.G.audio.sfx('defeat');
       if (ctx.effects) ctx.effects.spawn(a.role === 'wraith' ? 'glyph_burst' : 'impact', a.x, a.y, a.z + 0.05);
       if (!e.sp.once) this.defeated[this.area + ':' + e.id] = e.D.respawn || RESPAWN;   // rift waves and rares don't wander back
-      if (e.D.boss) { this.G.toast && this.G.toast(`${e.D.name} falls! Its heart-light spills out as a Legendary.`, 3.2); this.G.S.bosses = { ...(this.G.S.bosses || {}), [e.id]: (this.G.S.bosses?.[e.id] || 0) + 1 }; }
+      if (e.D.boss) { this.G.toast && this.G.toast(`${e.D.name} falls! Heart-light spills out as a Legendary.`, 3.2); this.G.S.bosses = { ...(this.G.S.bosses || {}), [e.id]: (this.G.S.bosses?.[e.id] || 0) + 1 }; }
       this.G.stats = this.G.stats || { defeated: 0 };
       this.G.stats.defeated++;
       if (!e.sp.noXp && this.G.gainXP) {

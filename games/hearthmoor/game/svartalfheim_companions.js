@@ -6,6 +6,16 @@
 import { TALK } from './data.js';
 import { Lumi } from './alfheim_lumi.js';
 
+// [STORY 2026-12-12] a short line from the companion you bring along (swap toast)
+const SWAP_LINE = {
+  lumi: '"Ting! Back at your side."',
+  dagna: '"Right. Where are we going, and is it hot?"',
+  tobble: '"Excellent! Snack time soon, I hope."',
+  ulfar: '"Small one. I will walk slow. Not too slow."',
+  kindle: '"Warm side. I\'m the warm side."',
+  sigrun: '"Eyes up. I have the sky."',
+  hrefna: '"Lead on. I will watch the mist."',
+};
 export const COMP = { lumi: 'Lumi', dagna: 'Dagna Coalbeard', tobble: 'Tobble Capwhistle', ulfar: 'Ulfar Mossback' };   // [JOTUNHEIM] Ulfar joins in jt_ulfar (jotunheim.js); one active at a time like the rest
 const flags = (S) => (S.flags = S.flags || {});
 export const owned = (S) => Object.keys(COMP).filter((k) => ((S.flags || {}).companions || {})[k]);
@@ -19,7 +29,7 @@ export function unlock(G, id) {
 }
 export function swap(G, id) {
   const f = flags(G.S); if (!owned(G.S).includes(id)) return false;
-  f.companion_active = id; G.toast && G.toast(`${COMP[id]} walks with you now.`, 2.4);
+  f.companion_active = id; G.toast && G.toast(`${COMP[id]} walks with you now.${SWAP_LINE[id] ? ' ' + SWAP_LINE[id] : ''}`, 3);
   const F = G.svart && G.svart.follow; if (F && F.ctx) { try { F.attach(F.ctx, F.area); } catch (e) { /* the body only */ } }
   const L = G.alfheim && G.alfheim.lumi; if (L && L.ctx) { try { L.attach(L.ctx, L.area); } catch (e) { /* re-attach only toggles her body */ } }
   return true;

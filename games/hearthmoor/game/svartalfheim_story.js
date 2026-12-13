@@ -75,14 +75,14 @@ const choiceEntry = (S) => {
     'Our Heart is stolen. The giants walked it out of my vault on midsummer night. My forge is cooling. My city shakes.',
     'So, Midgarder. Will you help Anvildeep, or are you here to pick our bones like everyone else?');
   if (S.cls === 'cinderknight') pages.splice(pages.length - 1, 0, 'Ember-blood. You\'ll feel the Deep before you see it. So will what\'s down there.');
-  const befriend = (pre) => (G) => { ally(G.S).svartalfheim = 'befriend'; G.toast('Svartalfheim: befriended', 2.2); lockRival(G.S, 'alfheim');
+  const befriend = (pre) => (G) => { ally(G.S).svartalfheim = 'befriend'; G.toast('Svartalfheim: befriended. Anvildeep rings its bells for you.', 3.0); lockRival(G.S, 'alfheim');
     if (mood(G.S) >= 1) { G.setQuest('sv_trial', 3); G.factions.add('embassy', MERIT.sv_trial, 'sv_trial'); G.setQuest('sv_name', 1); } else G.setQuest('sv_trial', 1);
     return { pages: [...(pre ? [pre] : []), 'Then prove your arm first. Dagna will judge. She judges everyone. She judged me once. I lost.', '(Svartalfheim is your friend now. Its rival, Alfheim, will not stand with you as well.)'] }; };
   const opts = [];
   if (S.cls === 'seer') opts.push({ label: 'Your vault was opened by frost, not giants. I\'ve seen the hand.', pick: befriend('...Frost? Hm. My grandmother said the old ones had a word for folk like you. \'Annoying.\' Go on.') });
   opts.push(locked(S) ? { label: '(Locked. You stand with Alfheim.)', pick: () => ({ pages: ['(Locked. You stand with Alfheim.)'] }) }
                       : { label: 'I\'ll help. Let me find your Heart.', pick: befriend() },
-    { label: 'Anvildeep will answer for the Temple tongs.', pick: (G) => { ally(G.S).svartalfheim = 'conquer'; G.toast('Svartalfheim: conquered', 2.2); G.setQuest('sv_take', 1); moodUp(G.S, 'alfheim'); G.toast('The Hushed have gone quiet. That\'s how you know they\'re watching.', 3); setTimeout(() => G.svart && G.svart.story && G.svart.story.posts(), 600);
+    { label: 'Anvildeep will answer for the Temple tongs.', pick: (G) => { ally(G.S).svartalfheim = 'conquer'; G.toast('Svartalfheim: conquered. The forges bank low. Anvildeep waits.', 3.0); G.setQuest('sv_take', 1); moodUp(G.S, 'alfheim'); G.toast('The Hushed have gone quiet. That\'s how you know they\'re watching.', 3); setTimeout(() => G.svart && G.svart.story && G.svart.story.posts(), 600);
         return { pages: ['...Tongs. You come for my fire over tongs. Then you\'ll meet the Hushed before you meet the Deep.', '(Svartalfheim stands against you now. The dwarves will remember. They write everything down.)'] }; } });
   if (locked(S)) opts.push({ label: 'Then hire me.', pick: (G) => { flags(G.S).sv_contract = 1; G.setQuest('sv_hire', 1); G.setQuest('clockdeep', 1);
       return { pages: ['An elf-friend, for hire. Ha. Fine. Gold\'s gold, and my Deep is waking.', 'Here\'s the seal, and a Lesser Heart my smiths forged. Kesh will guide you. Don\'t come back for tea.'],

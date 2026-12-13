@@ -37,6 +37,9 @@ export const BOSS_AT = { vesperin: [0.0, -58.0], mordrath: [0.0, -43.4] };
 export const MORDRATH_ROLES = ['mordrath', 'mordrath_p2', 'mordrath_p3'];
 const O9_CHAINS = [[-6.6, -46.0], [-6.6, -42.0], [-3.0, -49.4], [3.0, -49.4]];
 
+// [STORY 2026-12-12] Mordrath was silent when his plate changed. One line per phase change (phase 2, phase 3).
+const MORDRATH_CALL = ['"Every name I keep is a door you cannot open." Shades and a soul-wraith rise.', '"I have kept them all. I will not give one back." Strike the violet name-motes before they mend him.'];
+
 export class HelBoss {
   constructor(h) { this.h = h; this.G = h.G; this.reset(); }
   reset() { this.boss = null; this.pend = []; this.bt = 0; this.bt2 = 0; }
@@ -79,14 +82,14 @@ export class HelBoss {
       if (this.bt <= 0 && near && !e.split) { this.bt = 4.2; this.strike('bat', p.x, p.z, 18, 0.9, 1.5); }
       if (this.bt2 <= 0 && near && !e.split) { this.bt2 = 8; this.strike('ring', p.x, p.z, 10, 1.2, 1.8); }
       if (ph >= 2 && !e.p2) {
-        e.p2 = 1; e.split = 1; G.toast('He splits into three mist-bats! Hit the one with a shadow.', 3.0);
+        e.p2 = 1; e.split = 1; G.toast('"Which of me is warm?" He splits into three mist-bats! Hit the one with a shadow.', 3.4);
         e.bats = [[-3.0, 1.5], [0.0, 3.0], [3.0, 1.5]].map(([x, z], i) => this.h.foe({ id: 'vbat' + i, role: 'vesperin_bat', pos: [e.a.x + x, e.a.z + z] }, () => { if (i === 1) e.split = 0; }));
       }
       if (e.split) e.hp = Math.max(e.hp, e.D.hp * 0.5);
       return;
     }
     if (e.which === 'mordrath') {
-      if (e.ph0 !== ph) { e.ph0 = ph; this.swapRole(e, MORDRATH_ROLES[ph - 1]); }
+      if (e.ph0 !== ph) { e.ph0 = ph; this.swapRole(e, MORDRATH_ROLES[ph - 1]); if (ph > 1 && MORDRATH_CALL[ph - 2]) G.toast(MORDRATH_CALL[ph - 2], 3.6); }
       if (this.bt <= 0 && near) { this.bt = ph === 1 ? 4.6 : 3.8; this.strike('sweep', p.x, p.z, 26, 1.0, 2.0); }
       if (ph === 1 && this.bt2 <= 0 && near) { this.bt2 = 6.5; const [x, z] = O9_CHAINS[Math.floor(Math.random() * O9_CHAINS.length)]; this.strike('chain', (x + p.x) / 2, (z + p.z) / 2, 20, 1.5, 1.6); }
       if (ph >= 2 && !e.p2) { e.p2 = 1; [[-4.0, 3.0, 'shade'], [4.0, 3.0, 'shade'], [0.0, 5.0, 'soul_wraith']].forEach(([x, z, r], i) => this.h.foe({ id: 'md_m' + i, role: r, pos: [e.a.x + x, e.a.z + z] }, () => {})); }

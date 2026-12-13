@@ -18,6 +18,16 @@ export const KIT = {   // [MUSPELHEIM] exported so a realm module can add its co
   tobble: { role: 'gnome', dist: 1.3, speed: 2.8, follow: ['Home is wherever the mushrooms are. Lead on!', 'Two of us means twice the gossip. Walk faster.', 'I brought snacks. Mostly lint. Some snacks.', 'Is that a puddle or a portal? I will not test it first.', 'Mother says to carry a spare pair of goggles. I carry four.'] },
 };
 
+// [STORY 2026-12-12] Ulfar's idle pool 4 -> 7 (the other companions' pools are extended in their realm files)
+KIT.ulfar.follow.push('I counted your steps. You take many. Very busy feet.', 'If you get tired, say so. I have a pocket. A big one.', 'Goats like small ones. Goats like me. We will do well.');
+// combat callouts: Dagna's temper and mend, Ulfar's shield-hug. The first line of each is the old one, so nothing is lost.
+const CALL = {
+  temper: ['Sharpened. Try not to dull it on the rock.', 'Edge is true. Now use it, do not admire it.', 'Hot steel, fresh edge. Mind your fingers.'],
+  mend: ['Hold still. There. Don\'t make me do that twice.', 'Patched. Copper Row does not leak, and neither do you.', 'Breathe. I have mended worse. Pots, mostly.'],
+  hug: ['Under me. Under me, small one.', 'Stay behind my knees, small one. I am a wall.', 'Closer. Big arms, big shadow. Nothing gets through.'],
+};
+const pickOf = (a) => a[Math.floor(Math.random() * a.length)];
+
 export class Follow {
   constructor(G) { this.G = G; this.ctx = null; this.on = false; this.id = null; this.sprite = null; this.t = 0; this.cd = 0; this.mended = false; this.idleT = 40; this.hits = 0; this.tmT = 0; this.tempT = 0; this.fainted = null; this.hugT = 0; this.hugCd = 0; this.hugs = 0; }
   qa() { return { on: this.on, id: this.id, role: this.sprite && this.sprite.role, x: this.sprite && +this.sprite.x.toFixed(2), z: this.sprite && +this.sprite.z.toFixed(2), hits: this.hits, mended: this.mended, scale: this.id && KIT[this.id] ? KIT[this.id].scale || 1 : null, fainted: !!this.fainted, hugT: +this.hugT.toFixed(1), hugs: this.hugs }; }
@@ -60,12 +70,12 @@ export class Follow {
   }
   mend() {
     const G = this.G, C = G.combat, k = KIT.dagna.mend; if (this.mended || !C || !C.maxHp) return false;
-    this.mended = true; G.S.hp = Math.min(C.maxHp(), (G.S.hp || 0) + k.heal); this.bark('Hold still. There. Don\'t make me do that twice.'); return true;
+    this.mended = true; G.S.hp = Math.min(C.maxHp(), (G.S.hp || 0) + k.heal); this.bark(pickOf(CALL.mend)); return true;
   }
   temperNow() {   // every 20 s in a fight: a spark burst on your blade, +10% melee for 8 s (read by svart.tempMul)
     this.tmT = 20; this.tempT = 8; const c = this.ctx, p = c && c.player;
     if (c && c.effects && c.effects.meta.effects.glitter) c.effects.spawn('glitter', p.x, c.heightAt(p.x, p.z) + 0.9, p.z + 0.05, { duration: 0.8 });
-    this.bark('Sharpened. Try not to dull it on the rock.');
+    this.bark(pickOf(CALL.temper));
   }
   brawl(foes) {
     const a = this.sprite, C = this.G.combat, K = KIT[this.id] || KIT.dagna, k = K.brawl; this.cd = k.cd;
@@ -95,7 +105,7 @@ export class Follow {
       this.hugT = Math.max(0, this.hugT - dt); this.hugCd -= dt;
       if (G.downed) { this.faint(); return; }
       const H = KIT.ulfar.hug;
-      if (foes.length && this.hugCd <= 0 && G.S.hp != null && C && C.maxHp && G.S.hp < C.maxHp() * H.below) { this.hugT = H.dur; this.hugCd = H.cd; this.hugs++; a.lift = 0; this.bark('Under me. Under me, small one.'); if (c.actors.cast) try { c.actors.cast(a); } catch (e) { /* anim only */ } }
+      if (foes.length && this.hugCd <= 0 && G.S.hp != null && C && C.maxHp && G.S.hp < C.maxHp() * H.below) { this.hugT = H.dur; this.hugCd = H.cd; this.hugs++; a.lift = 0; this.bark(pickOf(CALL.hug)); if (c.actors.cast) try { c.actors.cast(a); } catch (e) { /* anim only */ } }
     }
     if (!C || !C.ctx || G.downed) return;
     if (near && this.cd <= 0) this.brawl(foes);

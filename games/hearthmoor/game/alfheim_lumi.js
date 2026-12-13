@@ -23,19 +23,21 @@ export const LUMI_BARKS = {
   aurora: 'The sky\'s dancing. The old queen used to dance like that, before.',
   prismrain: 'Ooh, tickly rain. Everything\'s sparkling. Me most of all.',
   pond: 'Hello, frogs! (The frogs sing back. Lumi glows a little brighter.)',
-  combat: 'Bright and sharp! I\'ll light them up for you!',
-  call: 'Out you come, little ones! Bite!',
-  lowhp: 'You\'re flickering! Drink something! The red one!',
+  combat: ['Bright and sharp! I\'ll light them up for you!', 'Ooh, a fight! Don\'t worry, I glow louder when I\'m brave.', 'Ting! I\'ll be the bright bit. You be the sharp bit.'],
+  call: ['Out you come, little ones! Bite!', 'Wisps, wisps, come help! Go on, sparkle at them!', 'Little lights, with me! Be brave and a bit bitey!'],
+  lowhp: ['You\'re flickering! Drink something! The red one!', 'No, no, stay bright! Please, a tonic! Any tonic!', 'You\'re dimming, friend! Hold on, I\'ve got light to spare!'],
   spring: 'Ting? Something fizzy behind those vines. I can hear it.',
   pet: 'Hello, small one. (The wisp kit hums. It doesn\'t talk. Most wisps don\'t. I\'m special.)',
   bifrost: 'So many gates. Most of them are frowning. Alfheim\'s isn\'t, now. Because of you.',
   plaza: 'Your village is so warm. Everything smells like bread. Is it always like this? Can I stay?',
   lane: 'Your village is so warm. Everything smells like bread. Is it always like this? Can I stay?',
   vanaheim: 'Mushroom people! They used to be cross with us. Not anymore. You did that.',
-  storm: 'The storm\'s loud. I\'m not scared. I\'m just floating very close to you. On purpose.',
+  storm: ['The storm\'s loud. I\'m not scared. I\'m just floating very close to you. On purpose.', 'Thunder again! I\'m holding on to you. You don\'t have a sleeve. I\'m holding anyway.', 'Loud sky! I\'ll glow small and stay right here beside you.'],
   prismvault: 'I\'ve been here before. I hung over her cradle. She was smaller. So was I.',
 };
 const L = COMPANIONS.lumi;
+// [STORY 2026-12-12] bark pools: pick one line (a plain string still works, so nothing else changes)
+const barkOf = (b) => (Array.isArray(b) ? b[Math.floor(Math.random() * b.length)] : b);
 const NIGHT = (t) => t > 0.8 || t < 0.25;
 
 export class Lumi {
@@ -50,7 +52,7 @@ export class Lumi {
     this.ctx = ctx; this.area = area; this.on = false; this.minis = []; this.said = {}; this.t = 0; this.callT = 6; this.markT = 3; this.idleT = 40 + Math.random() * 40;
     if (!this.joined()) return;
     this.spawnBody();
-    this.later(1.4, () => { const b = LUMI_BARKS[area]; if (b) this.bark(b, area); else if (NIGHT(ctx.clock.t)) this.bark(LUMI_BARKS.night, 'night'); });
+    this.later(1.4, () => { const b = LUMI_BARKS[area]; if (b) this.bark(barkOf(b), area); else if (NIGHT(ctx.clock.t)) this.bark(LUMI_BARKS.night, 'night'); });
   }
   spawnBody(at) {
     const c = this.ctx, p = c.player, x = at ? at[0] : p.x + 0.7, z = at ? at[1] : p.z + 0.3, y = c.heightAt(x, z);
@@ -63,6 +65,7 @@ export class Lumi {
     this.light = c.addGlow ? c.addGlow(x, y, z, { color: L.light.color, intensity: L.light.intensity, range: L.light.range, lift: L.light.lift, fadeIn: 0.4 }) : null;
     this.on = true;
   }
+  stormBark() { this.later(5.4, () => this.bark(barkOf(LUMI_BARKS.storm), 'storm')); }   // [STORY 2026-12-12] heard just after the banner and the pet bark
   detach() {
     const E = this.ctx && this.ctx.effects;
     if (E) { for (const f of [this.body, this.pool, ...this.minis.map((m) => m.f), this.markFx]) if (f) E.remove(f); }
@@ -106,7 +109,7 @@ export class Lumi {
     // fight: Wisp Call, the mark, combat barks
     const foes = C.alive().filter((e) => Math.hypot(e.a.x - p.x, e.a.z - p.z) < 8 && (e.state === 'chase' || e.state === 'attack'));
     const fighting = foes.length > 0;
-    if (fighting && !this.fighting && this.barkCd <= 0) { this.bark(LUMI_BARKS.combat); this.barkCd = 25; }
+    if (fighting && !this.fighting && this.barkCd <= 0) { this.bark(barkOf(LUMI_BARKS.combat)); this.barkCd = 25; }
     this.fighting = fighting; this.barkCd -= dt;
     this.callT -= dt; this.markT -= dt;
     if (fighting && this.callT <= 0) this.wispCall();
@@ -114,12 +117,12 @@ export class Lumi {
     if (this.marked && (this.marked.state === 'dead' || this.marked.state === 'gone' || this.t > this.markEnd)) this.unmark();
     if (this.markFx && this.marked) { this.markFx.x = this.marked.a.x; this.markFx.z = this.marked.a.z + 0.02; this.markFx.y = this.marked.a.y + 0.03; }
     this.updateMinis(dt, foes);
-    if (G.S.hp != null && C.maxHp && G.S.hp < C.maxHp() * 0.3 && (this.lowT || 0) < this.t) { this.lowT = this.t + 30; this.bark(LUMI_BARKS.lowhp); }
+    if (G.S.hp != null && C.maxHp && G.S.hp < C.maxHp() * 0.3 && (this.lowT || 0) < this.t) { this.lowT = this.t + 30; this.bark(barkOf(LUMI_BARKS.lowhp)); }
     if (!fighting && (this.idleT -= dt) <= 0) { this.idleT = 60 + Math.random() * 50; const f = LUMI_BARKS.follow; this.bark(f[Math.floor(Math.random() * f.length)]); }
   }
   wispCall() {
     const c = this.ctx, k = L.kit.call; this.callT = k.cd;
-    this.bark(LUMI_BARKS.call);
+    this.bark(barkOf(LUMI_BARKS.call));
     this.fx('beam_hit', 'sparkle_burst', this.x, this.y + L.hover.lift - 0.2, this.z + 0.05);
     for (const m of this.minis) if (m.f && c.effects) c.effects.remove(m.f);
     this.minis = [];

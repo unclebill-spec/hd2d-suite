@@ -240,15 +240,16 @@ export const SIGRUN = { name: 'Sigrun Stormwing', scale: 1.1, follow: 1.8, hp: 2
 Object.assign(COMP, { sigrun: 'Sigrun Stormwing' });
 Object.assign(FOLLOW_KIT, { sigrun: { role: 'sigrun', dist: 1.8, speed: 3.0, scale: SIGRUN.scale, brawl: { dmg: 14, reach: 1.7, cd: 1.7, knock: 0.5 }, mend: { below: 0.25, heal: 30 }, light: '#ffc85a',
   follow: [SIGRUN.say.first, SIGRUN.say.statue, SIGRUN.say.home] } });
+FOLLOW_KIT.sigrun.follow.push('Keep up. I am flying slow for you. Tell no one.', 'The ravens say the road is clear. Ravens lie. Eyes up.', 'Do not thank me. Buy me mead. Later.');   // [STORY 2026-12-12] 3 -> 6
 
 // ------------------------------------------------------------------ talk (TALK is keyed by the actor id in the area spec)
 const WARDEN_OPTIONS = (S) => {   // story 5.2: befriend is greyed behind the lock or the 4-ally cap; the contract option shows only when locked
   const lk = lockedBy(S), cap = allyCount(S) >= 4, opts = [];
   if (lk || cap) opts.push({ label: lk ? '(Locked. You stand with Jotunheim.)' : '(Four realms already stand with you.)', locked: true, pick: () => ({ pages: [lk ? "The giants' friend, in my hall. Speak, then go." : 'Your friends are many. Another time.'] }) });
   else opts.push({ label: 'To help. Let me find out who did this.', pick: () => ({ pages: ['Then strike the runes. Asgard trusts a steady arm.'],
-    then: (G) => { ally(G.S).asgard = 'befriend'; lockRival(G.S, 'jotunheim'); moodDown(G.S, 'vanaheim'); G.setQuest('as_trial', 1); G.toast('Asgard: befriended', 2.2); mark(G); } }) });
+    then: (G) => { ally(G.S).asgard = 'befriend'; lockRival(G.S, 'jotunheim'); moodDown(G.S, 'vanaheim'); G.setQuest('as_trial', 1); G.toast('Asgard: befriended. Goldspire opens its gates without a knock.', 3.0); mark(G); } }) });
   opts.push({ label: "Midgard's. Hand over the Reliquary Key.", pick: () => ({ pages: ['So Midgard comes as a thief. Take it, and be cursed by every hall.'],
-    then: (G) => { ally(G.S).asgard = 'conquer'; moodUp(G.S, 'jotunheim'); G.setQuest('as_take', 1); G.toast('Asgard: conquered', 2.2); mark(G); } }) });
+    then: (G) => { ally(G.S).asgard = 'conquer'; moodUp(G.S, 'jotunheim'); G.setQuest('as_take', 1); G.toast('Asgard: conquered. Goldspire\'s lamps bow, and burn a little lower.', 3.0); mark(G); } }) });
   if (lk) opts.push({ label: '(Locked path) The Guild sent me with an offer.', pick: () => ({ pages: ['"Coin, then. Not friendship." (Hallgerd names a sum.) "Orla at the temple knows the undercroft. Bring my dawn home."'],
     then: (G) => { const f = flags(G.S); f.as_contract = 1; f.sw_terms = 1; G.setQuest('as_hire', 1); G.toast('Storm Wages: a contract', 2.2); mark(G); } }) });
   return opts;
@@ -825,15 +826,15 @@ export class Asgard {
     const near = Math.hypot(e.a.x - p.x, e.a.z - p.z) < 16;
     if (e.which === 'severin') {
       if (this.bt <= 0 && near) { this.bt = 4.4; this.strike('ring', p.x, p.z, 18, 1.0, 1.6); }
-      if (ph >= 2 && !e.p2) { e.p2 = 1; G.toast('Severin calls two Gilded Inquisitors.', 2.6); [[-3.4, 2.0], [3.4, 2.0]].forEach(([x, z], i) => this.foe({ id: 'sv_i' + i, role: 'gilded_inquisitor', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
+      if (ph >= 2 && !e.p2) { e.p2 = 1; G.toast('Severin: "Witnesses!" Two Gilded Inquisitors answer.', 2.8); [[-3.4, 2.0], [3.4, 2.0]].forEach(([x, z], i) => this.foe({ id: 'sv_i' + i, role: 'gilded_inquisitor', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
       return;
     }
     if (e.which === 'sentinelprime') {
       if (this.bt <= 0 && near) { this.bt = ph === 1 ? 5.0 : 4.0; this.strike('ring', p.x, p.z, 22, 1.0, 1.8); }
       if (this.bt2 <= 0 && near) { this.bt2 = 7; this.strike('beam', p.x, p.z, 20, 1.5, 1.3); }
-      if (ph >= 2 && !e.p2) { e.p2 = 1; this.call('That one fights like a statue. Hit it like one.'); G.toast('Its chest opens: hit the storm core! Two storm sentinels step out of the wall.', 3.0); [[-4.6, 3.0], [4.6, 3.0]].forEach(([x, z], i) => this.foe({ id: 'sp_s' + i, role: 'storm_sentinel', pos: [e.a.x + x, e.a.z + z] }, () => {})); this.fxAt(c, 'core_pulse', e.a.x, e.a.y + 4.0, e.a.z); }
+      if (ph >= 2 && !e.p2) { e.p2 = 1; this.call('That one fights like a statue. Hit it like one.'); G.toast('Thunder: "CORE EXPOSED. CORRECTING." Hit the storm core! Two storm sentinels step out of the wall.', 3.4); [[-4.6, 3.0], [4.6, 3.0]].forEach(([x, z], i) => this.foe({ id: 'sp_s' + i, role: 'storm_sentinel', pos: [e.a.x + x, e.a.z + z] }, () => {})); this.fxAt(c, 'core_pulse', e.a.x, e.a.y + 4.0, e.a.z); }
       if (e.p2 && !e.p3) { e.chT = (e.chT || 0) + dt; if (e.chT > 3.2) { e.chT = 0; G4_PILLARS.forEach(([x, z]) => this.strike('chain', x, z, 16, 1.0, 2.0)); } }
-      if (ph >= 3 && !e.p3) { e.p3 = 1; G.toast('It overloads! The tiles light: step only on the dark ones.', 3.0); }
+      if (ph >= 3 && !e.p3) { e.p3 = 1; G.toast('Thunder: "OVERLOAD." The tiles light: step only on the dark ones.', 3.2); }
       if (e.p3) { e.tileT = (e.tileT || 0) + dt; if (e.tileT > 2.4) { e.tileT = 0; e.chk = (e.chk || 0) ^ 1; for (let ix = -2; ix <= 2; ix++) for (let iz = -2; iz <= 2; iz++) if (((ix + iz) & 1) === e.chk) this.strike('tile', e.a.x + ix * 2.0, e.a.z + 3.0 + iz * 2.0, 18, 1.2, 1.0); } }
       return;
     }
@@ -852,11 +853,11 @@ export class Asgard {
       if (best >= 0) { e.dark[best] = 1; e.hp = Math.min(e.D.hp, e.hp + e.D.hp * 0.05); const [x, z] = G9_LAMPS[best]; this.fxAt(c, 'light_drain', x, c.heightAt(x, z) + 1.0, z, { duration: 1.2, fadeIn: 0 }); G.toast('Aurelion drinks a lamp dry. Relight it!', 2.2); }
     }
     if (ph >= 2 && !e.p2) {
-      e.p2 = 1; G.toast('He splits into three! Hit the one with a shadow.', 3.0);
+      e.p2 = 1; G.toast('"Three hundred years of me." He splits into three! Hit the one with a shadow.', 3.4);
       if (c.addNpc && c.actors && c.actors.sheetOf && c.actors.sheetOf('aurelion_wraith')) e.cl = [[-5.0, 1.0], [5.0, 1.0]].map(([x, z], i) => c.addNpc({ id: 'awraith' + i, role: 'aurelion_wraith', name: 'Light wraith', pos: [e.a.x + x, e.a.z + z], behavior: 'idle', turn: false }));
       e.copies = 2;
     }
-    if (ph >= 3 && !e.p3) { e.p3 = 1; this.clearCopies(e); e.copies = 0; this.call('Relight a lamp. Now!'); G.toast('He turns to the Dawn-Flame to drink it. Relight a lamp to stop him!', 3.2); e.drinking = 3.0; this.fxAt(c, 'dawn_flame_red', 0, c.heightAt(0, -46.4) + 1.2, -46.4, { duration: 3.0, fadeIn: 0 }); }
+    if (ph >= 3 && !e.p3) { e.p3 = 1; this.clearCopies(e); e.copies = 0; this.call('Relight a lamp. Now!'); G.toast('"Warm. At last." He turns to the Dawn-Flame to drink it. Relight a lamp to stop him!', 3.6); e.drinking = 3.0; this.fxAt(c, 'dawn_flame_red', 0, c.heightAt(0, -46.4) + 1.2, -46.4, { duration: 3.0, fadeIn: 0 }); }
     if (e.drinking) { e.drinking -= dt; if (e.drinking <= 0) { e.drinking = 0; e.hp = Math.min(e.D.hp * 0.5, e.hp + e.D.hp * 0.15); G.toast('He drank the flame. Its light is in him now.', 2.4); e.drinkAgain = 8; } }
     if (e.drinkAgain) { e.drinkAgain -= dt; if (e.drinkAgain <= 0) { e.drinkAgain = 0; e.drinking = 3.0; } }
   }

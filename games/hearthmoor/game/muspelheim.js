@@ -263,6 +263,7 @@ export const KINDLE = { name: 'Kindle', scale: 1.0, follow: 1.4, hp: 150, skills
 Object.assign(COMP, { kindle: 'Kindle' });   // one active companion at a time (swap at the Guild desk or any inn)
 Object.assign(FOLLOW_KIT, { kindle: { role: 'pet_kindle', dist: 1.3, speed: 3.2, scale: KINDLE.scale, brawl: { dmg: 14, reach: 1.4, cd: 1.8, knock: 0.5 }, light: '#ff7a1a',
   follow: [KINDLE.say.first, KINDLE.say.rude, KINDLE.say.bead] } });   // warm_ring (heal ring) + ember_dash burn patch arrive with the Caldera build
+FOLLOW_KIT.kindle.follow.push('You are very slow. I like it. I can look at things.', 'Is it dinner time? It is always dinner time somewhere.', 'Do not step in the puddle. Puddles are cold. I checked.');   // [STORY 2026-12-12] 3 -> 6
 
 // ------------------------------------------------------------------ shared quest steps (module level so TALK can use them)
 export const SIGIL_TEXT = {   // story 4.2: the three Sigil Forge clues (areas: mp_hall; spot positions come with the area)
@@ -289,9 +290,9 @@ const WARDEN_OPTIONS = (S) => {   // Aska's choice (story 5.2 / muspelheim.md 1.
   if (cap) opts.push({ label: '(Four realms already stand with you.)', locked: true, pick: () => ({ pages: ['Your friends are many. Mine are few. Another time.'] }) });
   else opts.push({ label: 'A friend. Let me clear your name.', pick: () => ({ pages: ['Then walk my stones. Fire trusts feet.'],
     then: (G) => { const ff = lockedBy(G.S); flags(G.S).mp_prior = mood(G.S) ? 1 : 0; if (ff) flags(G.S).mp_frostfriend = 1; ally(G.S).muspelheim = 'befriend'; lockRival(G.S, 'niflheim');
-      G.setQuest(!ff && (mood(G.S) || emberBorn(G.S)) ? 'mp_sigil' : 'mp_walk', 1); G.toast('Muspelheim: befriended', 2.2); mark(G); } }) });
+      G.setQuest(!ff && (mood(G.S) || emberBorn(G.S)) ? 'mp_sigil' : 'mp_walk', 1); G.toast('Muspelheim: befriended. The embers lean toward you, not away.', 3.0); mark(G); } }) });
   opts.push({ label: "Midgard's. Hand over the Ember Crown.", pick: () => ({ pages: ['So Midgard is a thief. Take the Crown. Choke on it.'],
-    then: (G) => { ally(G.S).muspelheim = 'conquer'; moodUp(G.S, 'niflheim'); G.setQuest('mp_take', 1); G.toast('Muspelheim: conquered', 2.2); mark(G); } }) });
+    then: (G) => { ally(G.S).muspelheim = 'conquer'; moodUp(G.S, 'niflheim'); G.setQuest('mp_take', 1); G.toast('Muspelheim: conquered. The kilns go quiet. The heat keeps count.', 3.0); mark(G); } }) });
   if (lk) opts.push({ label: '(Frost friend) The Guild sent me with an offer.', pick: () => ({ pages: ['An offer. Hm. Hear my terms: the seals are failing, and I will not turn down hands.'],
     then: (G) => { flags(G.S).mp_contract = 1; flags(G.S).mh_terms = 1; G.setQuest('mp_hire', 1); mark(G); } }) });
   return opts;
@@ -598,7 +599,7 @@ export class Muspelheim {
     if (this.burnT >= 1.0) {
       this.burnT = 0; const p = c.player, C = G.combat;
       if (C && C.hurtPlayer && (G.S.hp || 0) > 12) C.hurtPlayer(2, { x: p.x, z: p.z, fire: true }, 0);
-      if (!this.burnSaid) { this.burnSaid = true; G.toast('The ember storm scorches you. Kindle, a fire-ward charm, Flame Ward, a spring or cinder-tea keeps the fire off.', 3.0); }
+      if (!this.burnSaid) { this.burnSaid = true; G.toast('The ember storm scorches you. To keep the fire off: stay with Kindle, wear a fire-ward charm, cast Flame Ward, or drink from a spring or cinder-tea.', 3.6); }
     }
   }
   // ---- Kindle (story 5.4): warm_ring (10 HP/s in 3 m for 4 s, cd 20 s, when you are below 60%), ember_dash (a bite-rush at the nearest foe + a burn patch, cd 11 s)
@@ -765,11 +766,11 @@ export class Muspelheim {
     const fr = e.hp / e.D.hp, ph = fr < e.D.phases[1] ? 3 : fr < e.D.phases[0] ? 2 : 1; e.phaseN = ph;
     this.bt -= dt; if (this.bt <= 0 && Math.hypot(e.a.x - p.x, e.a.z - p.z) < 13) { this.bt = ph === 1 ? 5.4 : 4.0; this.strike('pillar', p.x, p.z, 24, 1.0, 1.5); if (ph >= 2) this.strike('pillar', p.x + (Math.random() < 0.5 ? -2.4 : 2.4), p.z - 1.2, 24, 1.3, 1.5); }
     if (ph >= 2 && !e.p2) {
-      e.p2 = 1; G.toast('Two flame elementals spiral out of the vents. The edges of the hall burn!', 3.0);
+      e.p2 = 1; G.toast('"The fire was mine before you!" Two flame elementals spiral out of the vents. The hall edges burn!', 3.4);
       THRONE.elems.forEach(([x, z], i) => this.foe({ id: 'vz_m' + (i + 1), role: 'flame_elemental', pos: [x, z] }, () => {}));
     }
     if (ph >= 2 && Math.abs(p.x) > 8.0 && p.z < -42 && !G.dlg) { this.edgeT = (this.edgeT || 0) + dt; if (this.edgeT > 1) { this.edgeT = 0; if (G.combat && G.combat.hurtPlayer && !this.fireRes()) G.combat.hurtPlayer(3, { x: p.x < 0 ? -9.4 : 9.4, z: p.z, fire: true }, 0.2); } }
-    if (ph >= 3 && !e.p3) { e.p3 = 1; e.p3t = 0; e.healT = 0; this.relit = [0, 0, 0]; this.snuffed = [0, 0, 0]; G.toast("The three Warden's lamps gutter back to life. Snuff them, or he mends!", 3.2); }
+    if (ph >= 3 && !e.p3) { e.p3 = 1; e.p3t = 0; e.healT = 0; this.relit = [0, 0, 0]; this.snuffed = [0, 0, 0]; G.toast('"Light them. Light them all." The three Warden\'s lamps gutter back to life. Snuff them, or he mends!', 3.6); }
     if (e.p3) {   // P3: the lamps relight one by one; each lit one mends him until you snuff it
       e.p3t += dt;
       LAMPS.forEach(([x, z], i) => {

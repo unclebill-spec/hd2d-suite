@@ -211,7 +211,7 @@ Object.assign(TALK, {
                      'Mossbrook calls us poisoners. Midgard sends you. And our own wisps are going dark. It has not been a good season.'];
       if (inv.blight_spike) pages.push('You carry frost-iron. I can feel it from here. Is that Vanaheim\'s \'proof\'?');
       pages.push('So tell me plainly, hearth-walker. Are you Alfheim\'s friend, or one more accuser at the door?');
-      const befriend = (extra) => (G) => { ally(G.S).alfheim = 'befriend'; G.toast('Alfheim: befriended', 2.2); G.setQuest('alf_name', 1); lockRival(G.S, 'svartalfheim');
+      const befriend = (extra) => (G) => { ally(G.S).alfheim = 'befriend'; G.toast('Alfheim: befriended. Lumenvale leaves a lantern lit for you.', 3.0); G.setQuest('alf_name', 1); lockRival(G.S, 'svartalfheim');
         return { pages: [...(extra ? [extra] : []), 'Then you are welcome under our boughs. Mirelle keeps the Prism Library. If proof exists, she will see it.',
                          '(Alfheim is your friend now. Its rival, Svartalfheim, will not stand with you as well.)'] }; };
       // the hired path (lead's decision, mirrors Svartalfheim's contract): a player who befriended Svartalfheim first is locked out of the alliance,
@@ -221,7 +221,7 @@ Object.assign(TALK, {
       const opts = [];
       if (S.cls === 'seer') opts.push({ label: 'Your runes on Mossbrook\'s moss were forged. I\'ve seen the hand.', pick: befriend('...You\'ve seen it too? Then perhaps we are not mad after all.') });
       opts.push(lockedA(S) ? { label: '(Locked. You stand with Anvildeep.)', pick: () => ({ pages: ['(Locked. You stand with Anvildeep.)'] }) } : { label: 'A friend. Let me prove you innocent.', pick: befriend() },
-        { label: 'Alfheim will answer to Hearthmoor.', pick: (G) => { ally(G.S).alfheim = 'conquer'; G.toast('Alfheim: conquered', 2.2); G.setQuest('alf_take', 1); moodUp(G.S, 'svartalfheim');
+        { label: 'Alfheim will answer to Hearthmoor.', pick: (G) => { ally(G.S).alfheim = 'conquer'; G.toast('Alfheim: conquered. Lumenvale bows its silver heads, and remembers.', 3.0); G.setQuest('alf_take', 1); moodUp(G.S, 'svartalfheim');
             G.alfheim && G.alfheim.onConquer();
             return { pages: ['...I see. Then you will find the Spire barred, and Captain Thorne between you and it.', 'Faelan: "So that\'s what you are. Rangers! To the Spire bridge. Nobody passes."',
                              '(Alfheim stands against you now. The light elves will remember.)'] }; } },

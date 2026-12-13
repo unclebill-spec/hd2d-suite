@@ -20,6 +20,9 @@ export const REGENT = { phases: [0.6, 0.25], pulseEvery: 4.0, pulseWin: 1.3, sta
 const SPRING_AT = [4.6, -5.0];
 export const MIRE_DRAIN = 12;   // stamina / s while Mired (off the R1 glow-moss path)
 
+// [STORY 2026-12-12] the Blight Regent's phase changes were silent: one line for phase 2, one for phase 3
+export const REGENT_CALL = ['The taproot weeps and violet fog rolls in. Stay in the light of the rim braziers.', 'The Regent shudders. The frost-iron spike pulses blue: strike it while it glows!'];
+
 export class Verdant {
   constructor(G) { this.G = G; this.ctx = null; this.area = null; this.boss = null; this.pulseT = 0; this.room = -1; this.order = []; this.blight = 0; }
   get S() { return this.G.S; }
@@ -93,6 +96,8 @@ export class Verdant {
     if (this.boss && this.boss.state !== 'dead' && this.boss.state !== 'gone') {
       const e = this.boss, f = e.hp / e.D.hp;
       e.phaseN = f < REGENT.phases[1] ? 3 : f < REGENT.phases[0] ? 2 : 1;
+      if (e.phaseN >= 2 && !e.call2) { e.call2 = 1; G.toast && G.toast(REGENT_CALL[0], 3.2); }
+      if (e.phaseN >= 3 && !e.call3) { e.call3 = 1; G.toast && G.toast(REGENT_CALL[1], 3.2); }
       if (e.phaseN === 2) {   // rot-fog: Blight stacks outside the lit rim braziers' light
         const rims = (G.hollows.braziers || []).filter((b) => b.id.startsWith('rw_rim_') && found[b.id]);
         const safe = rims.some((b) => Math.hypot(p.x - b.pos[0], p.z - b.pos[1]) < 2.2);
@@ -139,7 +144,7 @@ export class Verdant {
     const mw = gm.moonwell;
     if (mw && !F.vh_thorn && !this.thorn && Math.abs(p.x - mw.pos[0]) < 4) {   // V4: the Thornmother rises from the well
       this.thorn = G.combat.spawnEnemy({ id: 'thornmother', role: 'thornmother', pos: [mw.pos[0] + 2.2, mw.pos[1] + 1.6], once: true }, true);
-      this.thorn.state = 'chase'; this.thorn.onKill = () => { F.vh_thorn = 1; this.thorn = null; G.toast && G.toast('The Thornmother sinks into violet moonpetals. The Moonwell stills.', 2.6); };
+      this.thorn.state = 'chase'; G.combat.firstAggro(this.thorn); this.thorn.onKill = () => { F.vh_thorn = 1; this.thorn = null; G.toast && G.toast('The Thornmother sinks into violet moonpetals. The Moonwell stills.', 2.6); };
     }
     const gl = gm.glade;
     if (gl && !F.vh_hjortur && !this.hj && p.x > gl.enter_x && (S.quests || {}).verdant >= 1) {

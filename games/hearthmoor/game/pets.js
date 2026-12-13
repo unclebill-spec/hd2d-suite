@@ -71,12 +71,26 @@ export const PETS = {
     names: ['Inkling', 'Button', 'Quill', 'Smudge', 'Sable', 'Nib', 'Soot', 'Vesper'],
   },
 };
+// [STORY 2026-12-12] one biscuit line per pet species: {name} is the pet's given name (feed() picks one at random)
+const PET_FEED = {
+  wispkit: ['{name} gulps the biscuit and flares bright blue. Hum!', '{name} spins in a circle, sparking with joy.', '{name} nibbles, flickers, and hums a tiny tune.'],
+  glowmoth: ['{name} flutters down and nibbles the biscuit. Violet glow.', '{name} dusts crumbs off its antennae, very dignified.', '{name} eats and glows like a lamp in a dream.'],
+  lanternfox: ['{name} crunches the biscuit and wags its glowing tail.', '{name} snaps it up and does a very proud hop.', '{name} gobbles it down and glows ember-bright.'],
+  mosspup: ['{name} wolfs the biscuit and sprouts a tiny mushroom.', '{name} rolls over in the moss, crumbs and all, glowing lime.', '{name} chews noisily and wags its toadstool hat.'],
+  tick: ['{name} swallows the biscuit. Click-click. Something whirs.', '{name} ticks happily and spins his head right round.', '{name} chimes once. A very small, very pleased chime.'],
+  inkling: ['{name} snatches the biscuit and hides it. Then eats it.', '{name} tilts its head, gives a pleased caw, and glows violet.', '{name} swaps you a shiny button for the biscuit. Fair trade.'],
+};
 export const PET_IDS = Object.keys(PETS);
 export const DEN = { biscuit: 6, adopt: 40, fedBond2: 3, fedBond3: 7, glowBoost: 60 };
 const DARK = (t) => t > 0.75 || t < 0.25;   // dusk into night to dawn (the Hollows brazier window)
 const DIM = { hollows: true, rift: true, ravenhold: true, bifrost: true };   // the Rift's gloom: pet light at every hour
 const HEL_HOME = { helheim: '({name} caws at the bridge lanterns: home.)', hh_shore: '({name} hops along the jetty, checking for buttons.)', hh_archive: '({name} perches on a ledger and pretends to read.)', ossuary: '({name} goes quiet and presses close. It sees them too.)', ossuary2: '({name} fluffs up, violet tips glowing, and stares into the dark.)' };
 const SECRET_SAY = { inkling: ['({name} caws once and taps the wall with its beak.)', '({name} drops a button by the wall. A gift? A hint?)'], tick: ['({name} clicks twice and points his whole head at the wall.)', 'Tick! Tick-tick!'], mosspup: ['({name} digs at the ground, ears up. Water down there?)', '({name} sits and stares at a wall. It hears fizzing.)'], glowmoth: ['({name} beats its wings at a blank wall. A hidden door?)', '({name} dusts the ground. Something fizzes below.)', '({name} hovers at a mushroom stem. Tiny door, tiny knock?)'] };
+
+// [STORY 2026-12-12] extra pool lines so a pet that keeps finding secrets does not repeat itself
+SECRET_SAY.inkling.push('({name} pecks twice at the wall and looks very pleased with itself.)', '({name} caws softly and tilts its head at a crack in the wall.)');
+SECRET_SAY.tick.push('({name} whirs and swivels his head toward a seam in the stone.)', 'Tick-tock-click! (He is very sure about this wall.)');
+SECRET_SAY.mosspup.push('({name} sniffs the air and its toadstool quivers. Something damp nearby.)', '({name} sits down hard. This is the spot, it says.)');
 
 // the active pet's aura mods (bond 3 uses the bigger numbers); folded into progress.mods() like gear
 export function petAura(S) {
@@ -183,7 +197,7 @@ export class Pets {
       const b = own.fed >= DEN.fedBond3 ? 3 : own.fed >= DEN.fedBond2 ? 2 : 1;
       if (b > (own.bond || 1)) { own.bond = b; p.bond = b; up = true; }
     }
-    G.toast && G.toast(up ? `${p.name}'s bond grows: ${'♥'.repeat(p.bond)}${'♡'.repeat(3 - p.bond)}` : `${p.name} crunches the biscuit and glows twice as bright.`, 2.4);
+    G.toast && G.toast(up ? `${p.name}'s bond grows: ${'♥'.repeat(p.bond)}${'♡'.repeat(3 - p.bond)}` : (PET_FEED[p.id] ? PET_FEED[p.id][Math.floor(Math.random() * PET_FEED[p.id].length)].replace('{name}', p.name) : `${p.name} crunches the biscuit and glows twice as bright.`), 2.4);
     G.audio && G.audio.sfx('pet_biscuit');
     return { ok: true, up, bond: p.bond, fed: own.fed };
   }

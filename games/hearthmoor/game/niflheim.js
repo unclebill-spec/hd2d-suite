@@ -234,6 +234,7 @@ export const HREFNA = { name: 'Hrefna Frostveil', scale: 1.0, follow: 1.8, hp: 1
 Object.assign(COMP, { hrefna: 'Hrefna Frostveil' });
 Object.assign(FOLLOW_KIT, { hrefna: { role: 'hrefna', dist: 1.8, speed: 2.8, scale: HREFNA.scale, brawl: { dmg: 12, reach: 1.5, cd: 1.8, knock: 0.4 }, mend: { below: 0.3, heal: 35 }, light: '#3fb8ff',
   follow: [HREFNA.say.first, HREFNA.say.stalker, HREFNA.say.veyra] } });
+FOLLOW_KIT.hrefna.follow.push('Walk softly. The ice listens, and it remembers.', 'Mist on the left. Keep to the lantern side.', 'If I go quiet, do not worry. I am listening to the ice.');   // [STORY 2026-12-12] 3 -> 6
 
 // ------------------------------------------------------------------ talk (TALK is keyed by the actor id in the area spec)
 const GUDRUN = 'Frost-Speaker Gudrun Hoarwick';
@@ -248,9 +249,9 @@ const FROST_OPTIONS = (S) => {   // Gudrun's choice (story 5.2): the befriend op
     then: (G) => { ally(G.S).niflheim = 'befriend'; lockRival(G.S, 'muspelheim');
       if (md) { flags(G.S).nl_skip = 1; G.setQuest('nf_lanterns', 3); G.S.found = { ...(G.S.found || {}), nl_p0: 1, nl_p1: 1, nl_p2: 1 }; flags(G.S).nf_trusted = 1; G.factions.add('embassy', MERIT.nf_lanterns, 'nf_lanterns'); G.setQuest('nf_cold', 1); }
       else G.setQuest('nf_lanterns', 1);
-      G.toast('Niflheim: befriended', 2.2); mark(G); } }) });
+      G.toast('Niflheim: befriended. The frost lets you pass, and keeps your name.', 3.0); mark(G); } }) });
   opts.push({ label: "Midgard's. Hand over the Spire Key.", pick: () => ({ pages: ['So Midgard is cold, too. Take it. We are used to it.'],
-    then: (G) => { ally(G.S).niflheim = 'conquer'; moodUp(G.S, 'muspelheim'); G.setQuest('nf_take', 1); G.toast('Niflheim: conquered', 2.2); mark(G); } }) });
+    then: (G) => { ally(G.S).niflheim = 'conquer'; moodUp(G.S, 'muspelheim'); G.setQuest('nf_take', 1); G.toast('Niflheim: conquered. The ice sets hard behind you.', 3.0); mark(G); } }) });
   return opts;
 };
 // ------------------------------------------------------------------ the Frostweave school (story 9.2, Niflheim-2): realm magic from Gudrun, drawn by combat.js (pack nf_fx rows in the
@@ -618,7 +619,7 @@ export class Niflheim {
       if (how === 'key' && q(S, 'nf_take') === 2) { G.setQuest('nf_take', 3); G.factions.add('gate', MERIT.rimetoll, 'rimetoll'); gold(G, 120); f.nf_hushed = 1; }
       if (!q(S, 'frozenspire') && how === 'key') G.setQuest('frozenspire', 1);
       G.save && G.save();
-      if (AREAS_NIFL.frozenspire) G.loadArea('frozenspire', how === 'key' ? 'from_mouth_key' : 'from_mouth'); else G.toast('(The Frozen Spire is not built yet.)', 2.4);
+      if (AREAS_NIFL.frozenspire) G.loadArea('frozenspire', how === 'key' ? 'from_mouth_key' : 'from_mouth'); else G.toast('The way up is still frozen shut.', 2.4);
     });
   }
   // ---- Hrefna (story 5.4): ice_lance (a bolt at the nearest foe, cd 8 s) and mist_veil (4 s, cd 20 s, when you are below 60 %)
@@ -675,13 +676,13 @@ export class Niflheim {
     this.bt -= dt; if (this.bt <= 0 && Math.hypot(e.a.x - p.x, e.a.z - p.z) < 14) { this.bt = ph === 1 ? 5.2 : 4.0; this.strike('ring', p.x, p.z, e.which === 'kael' ? 22 : 20, 1.0, 1.6); }
     if (ph >= 2 && !e.p2) {
       e.p2 = 1;
-      if (e.which === 'colossus') { G.toast('The core cracks open! Two ice golems climb out of the walls.', 3.0); [[-4.6, -4.0], [4.6, -4.0]].forEach(([x, z], i) => this.foe({ id: 'co_g' + i, role: 'ice_golem', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
-      else { G.toast('Kael splits into three bat-shaped mist forms! Hit them, or he mends.', 3.0); e.bats = 3; }
+      if (e.which === 'colossus') { G.toast('"THE HEART IS OPEN. THE COLD COMES OUT." The core cracks open and two ice golems climb out of the walls.', 3.4); [[-4.6, -4.0], [4.6, -4.0]].forEach(([x, z], i) => this.foe({ id: 'co_g' + i, role: 'ice_golem', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
+      else { G.toast('"Catch me, hearth-rat." Kael splits into three bat-shaped mist forms! Hit them, or he mends.', 3.4); e.bats = 3; }
     }
     if (ph >= 3 && !e.p3) {
       e.p3 = 1;
-      if (e.which === 'colossus') { G.toast('The runes dim. Frost spirits swarm out of the ice.', 3.0); [[-3.0, 3.0], [3.0, 3.0], [0, 5.0]].forEach(([x, z], i) => this.foe({ id: 'co_s' + i, role: 'frost_spirit', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
-      else { G.toast("Kael's plate frosts white. Two Ice Wardens answer his call.", 3.0); [[-4.0, 3.0], [4.0, 3.0]].forEach(([x, z], i) => this.foe({ id: 'ka_w' + i, role: 'ice_warden', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
+      if (e.which === 'colossus') { G.toast('"I REMEMBER EVERY WINTER." The runes dim and frost spirits swarm out of the ice.', 3.4); [[-3.0, 3.0], [3.0, 3.0], [0, 5.0]].forEach(([x, z], i) => this.foe({ id: 'co_s' + i, role: 'frost_spirit', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
+      else { G.toast('"She is watching. Do not shame me." Kael\'s plate frosts white and two Ice Wardens answer his call.', 3.4); [[-4.0, 3.0], [4.0, 3.0]].forEach(([x, z], i) => this.foe({ id: 'ka_w' + i, role: 'ice_warden', pos: [e.a.x + x, e.a.z + z] }, () => {})); }
     }
     if (e.which === 'kael' && ph === 2 && e.bats > 0) { e.healT = (e.healT || 0) + dt; if (e.healT > 2) { e.healT = 0; e.hp = Math.min(e.hp + e.D.hp * 0.012 * e.bats, e.D.hp * 0.6); } }   // ignoring the bats mends him (they die to any hit: qaBat)
   }
@@ -886,7 +887,7 @@ Object.assign(Niflheim.prototype, {
     if (!(f.fs_boss && coresBroken(S) >= 3)) return this.look('rd_shut', 'The door to the Rift', ['(A tall door of ice, black at the edges. Three cold threads still run into it. Something on the other side is holding it shut: Kael, and the cores.)']);
     this.look('rd_open', 'The door to the Rift', ['(The cores are broken and Kael is gone. The door opens on aurora and a long drop, and a round platform of ice floating in it.)'], () => {
       f.fs_open = 1; if (q(S, 'frozenspire') === 2) G.setQuest('frozenspire', 3); G.save && G.save();
-      if (AREAS_NIFL.frozen_rift) G.loadArea('frozen_rift', 'from_spire'); else G.toast('(The Crown of Ice is not built yet.)', 2.4);
+      if (AREAS_NIFL.frozen_rift) G.loadArea('frozen_rift', 'from_spire'); else G.toast('The ice will not let you through yet.', 2.4);
     });
   },
   spireTick(dt) {

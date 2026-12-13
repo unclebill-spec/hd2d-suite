@@ -174,7 +174,7 @@ export class Intro {
     if (!C.peace) { this.wraith.state = 'chase'; this.wraith.target = ctx.player; }
     this.chain(INTRO_LINES.wraith, () => {
       this.step = 'fight';
-      G.toast(G.hintFight ? G.hintFight() : 'Fight! Attack: R (controller X, ⚔ on the pad). Guard C, roll X.', 3.4);
+      G.toast(G.hintFight ? G.hintFight() : 'Fight! Attack: R (pad X, ⚔ on touch). Guard: hold C (pad LT). Roll: X (pad B).', 3.4);
     });
   }
   // sigil + the Lanterns Down flag. Idempotent: skip during the aftermath must not hand out a second seal.
@@ -200,7 +200,7 @@ export class Intro {
     const G = this.G, ctx = G.ctx;
     this.cleanup(how === 'skipped');
     G.S.flags.intro = how;
-    G.toast(how === 'done' ? 'Grandpa Alder wants a word (!).' : 'Intro skipped. Lantern Eve tasks are in your quest log (J).', 3.2);
+    G.toast(how === 'done' ? 'Grandpa Alder wants a word (!).' : 'Intro skipped. The Lantern Eve errands are in your quest log (J).', 3.2);
     G.refreshMarkers && G.refreshMarkers();
     if (ctx && G.factions) G.factions.attach(ctx, G.area);   // the Order's warden takes her post once the opening is over
     G.save();

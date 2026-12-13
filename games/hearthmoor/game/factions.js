@@ -28,6 +28,14 @@ export const FACTIONS = {
     reward: 'Realm favor: +10% XP in the realms (Vanaheim)', legend: "the realm's legendary weapon quest" },
 };
 export const IDS = Object.keys(FACTIONS);
+// rank-up quips (ranks 2-4; ranks 1 and 5 already carry the reward / legend line). Index = rank.
+export const RANK_QUIP = {
+  hearth:  ['', '', 'The Order trusts you with a flame.', 'The lamps burn a little brighter where you walk.', 'Midgard sleeps easier with you on the walls.', ''],
+  gate:    ['', '', 'The gates open a little faster for you.', 'The Guild hands over a key, and a nod.', 'Bifrost Crossing knows your footsteps.', ''],
+  gnome:   ['', '', 'Somewhere nearby, a tiny cap tips.', 'Gnome caps tip as you pass. Tip back.', 'Small secrets, big secrets: they trust you with both.', ''],
+  corsair: ['', '', 'Quiet hands, quiet profits.', 'The ledger has your name, in ink that does not smudge.', 'A black sail, and the wheel is yours.', ''],
+  embassy: ['', '', 'Messages that matter now travel through you.', 'The realms talk to each other by way of you.', 'Every realm sets a chair for you.', ''],
+};
 // the realm faction of each area: rifts, rares and mini-bosses there earn its merit
 export const REALM = { plaza: 'hearth', lane: 'hearth', mossglen: 'hearth', hollows: 'hearth', vanaheim: 'embassy', rift: 'gate', ravenhold: 'corsair', bifrost: 'gate', temple: 'hearth', forge: 'hearth',
                         rotwood: 'embassy', verdant: 'embassy', vh_village: 'embassy', vh_garden: 'embassy' };   // [VANAHEIM] Stage B   // 6.4 Vanaheim dungeons (areas not built yet)
@@ -85,7 +93,8 @@ export class Factions {
   }
   rankUp(id, r) {
     const G = this.G, F = FACTIONS[id], ctx = G.ctx;
-    const extra = r === 1 ? ` · unlocked: ${F.reward}` : r === 5 ? ` · ${F.legend} awaits` : '';
+    const q = ((RANK_QUIP[id] || [])[r]) || '';
+    const extra = r === 1 ? ` · unlocked: ${F.reward}` : r === 5 ? ` · ${F.legend} awaits` : q ? ` · ${q}` : '';
     G.toast && G.toast(`<span style="color:${F.col}">✦ ${F.name}: ${RANKS[r]}!</span> Title "${F.titles[r]}"${extra}`, 4.5, true, true);   // priority: later toasts queue behind it
     G.audio && G.audio.sfx('quest');
     let spark = false, glow = false;

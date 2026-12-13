@@ -190,7 +190,7 @@ G.learn = (spell) => {
   G.S.spells.push(spell);
   if (Array.isArray(G.S.slots)) { const i = G.S.slots.indexOf(null); if (i >= 0) G.S.slots[i] = spell; else if (G.S.slots.length < 4) G.S.slots.push(spell); }
   if (G.ctx) G.ctx.setSpellCycle(slots());
-  toast(`Learned a charm: ${SPELL_NAMES[spell] || spell} (F to cast, Q to switch)`, 3.2);
+  toast(`Learned a charm: ${SPELL_NAMES[spell] || spell}. Cast it with F (pad Y, ✦ on touch); Q or LB / RB switches spells.`, 3.4);
 };
 G.catFollow = () => {
   G.S.cat = 'follow';
@@ -235,8 +235,8 @@ function drawLog() {
   });
   el.innerHTML = rows.join('');
   const n = errandsDone(G.S);
-  $('logCount').textContent = `${n}/3 done`;
-  $('btnLog').textContent = `quests ${n}/3`;
+  $('logCount').textContent = n >= 3 ? 'Lantern Eve errands done' : `Lantern Eve errands ${n}/3`;
+  $('btnLog').textContent = n >= 3 ? 'quests' : `errands ${n}/3`;
   drawHunt();
   drawCodex();
   const sp = $('logSpells');
@@ -255,6 +255,9 @@ G.drawHunt = drawHunt;
 function drawCodex() {
   const el = $('codexList'); if (!el) return;
   const rows = unlockedEntries(G.S || {});
+  // new-lore toast: a slot's first draw only records what is already known; later draws announce new entries
+  const seen = (G.loreSeen = G.loreSeen || {})[G.slot] || (G.loreSeen[G.slot] = new Set(rows.map((r) => r.id)));
+  for (const r of rows) if (!seen.has(r.id)) { seen.add(r.id); toast(`New lore: ${r.title}`, 2.4); }
   el.replaceChildren();
   if (!rows.length) {
     const li = document.createElement('li');
@@ -1205,6 +1208,8 @@ G.gainXP = (n, src) => {
   if (up && p) levelUp();
   return up;
 };
+const LEVEL_QUIP = ['Stronger already.', 'Your boots feel lighter.', 'Something warm settles in your chest.', 'The lanterns seem a little brighter.', 'A good day\'s work.', 'You feel the hearth behind you.', 'Steady hands, steady heart.', 'The village would be proud.'];
+const LEVEL_MILE = { 5: 'Five already. The village is talking.', 10: 'Ten. Nobody calls you the new one anymore.', 20: 'Twenty. The Rift gives you a longer look.', 30: 'Thirty. The Nine Realms have started to listen.', 40: 'Forty. Old guards step aside, smiling.', 50: 'Fifty. Nothing left to prove, plenty left to do.' };
 function levelUp() {
   const ctx = G.ctx, p = ctx.player, C = G.combat;
   G.S.hp = C.maxHp(); C.st = C.maxSt();
@@ -1212,7 +1217,8 @@ function levelUp() {
   if (ctx.burst) for (let i = 0; i < 3; i++) setTimeout(() => ctx.burst('sparkle', p.x, p.y + 1.0, p.z + 0.1), i * 160);
   G.audio.sfx('levelup');
   const pts = G.S.autoLevel ? '' : ` ${G.S.free} stat point${G.S.free === 1 ? '' : 's'} to spend (I).`;
-  toast(`Level ${G.S.lv}!${pts}${G.S.sp ? ' A skill point is ready.' : ''}`, 3.0);
+  const tail = LEVEL_MILE[G.S.lv] || (!pts && !G.S.sp ? LEVEL_QUIP[Math.floor(Math.random() * LEVEL_QUIP.length)] : '');
+  toast(`Level ${G.S.lv}!${pts}${G.S.sp ? ' A skill point is ready.' : ''}${tail ? ' ' + tail : ''}`, tail ? 3.4 : 3.0);
   $('vitals').classList.add('lvup'); setTimeout(() => $('vitals').classList.remove('lvup'), 1600);
   save();
 }
@@ -1288,7 +1294,7 @@ function drawHero() {
     body.querySelectorAll('[data-sock]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); HUI.i = +b.dataset.sock; heroSocket(); }; });
     const gc = $('gemCycle'); if (gc) gc.onclick = (e) => { e.stopPropagation(); gemCycle(); };
     const pf = $('petFeed'); if (pf) pf.onclick = (e) => { e.stopPropagation(); petFeed(); };
-    body.querySelectorAll('[data-eq]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const it = S.bag[+b.dataset.eq]; if (it && !LO.canWear(S.cls, it)) { toast('Can\'t wear', 1.6); return; } if (LO.equip(S, +b.dataset.eq)) { G.audio.sfx('equip'); save(); drawHero(); } }; });   // gearfx: refuse the wear; the piece stays in the bag so it can still be scrapped
+    body.querySelectorAll('[data-eq]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); const it = S.bag[+b.dataset.eq]; if (it && !LO.canWear(S.cls, it)) { toast('Your class can\'t wear that piece.', 1.8); return; } if (LO.equip(S, +b.dataset.eq)) { G.audio.sfx('equip'); save(); drawHero(); } }; });   // gearfx: refuse the wear; the piece stays in the bag so it can still be scrapped
     body.querySelectorAll('[data-uneq]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (LO.unequip(S, b.dataset.uneq)) { save(); drawHero(); } }; });
     body.querySelectorAll('[data-scrap]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); HUI.i = LO.SLOTS.length + +b.dataset.scrap; heroScrap(); }; });
     const sel = body.querySelector('.row.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });

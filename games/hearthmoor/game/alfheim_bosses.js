@@ -170,7 +170,7 @@ export class AlfFoes {
     this.fx('drain_nova', a.x, a.y + 0.04, a.z); this.fx('beam_hit', a.x, a.y + 3, a.z + 0.1);
     if (n === 2) {
       e.shieldOn = true; this.alf.bossBeams(true);
-      this.G.toast('The Hall of Mirrors: Sylvaine splits into reflections behind a light shield. Only the real one casts a shadow.', 3.4);
+      this.G.toast('"Which of us is the lonely one?" Sylvaine splits into reflections behind a light shield. Only the real one casts a shadow.', 3.8);
       for (const [i, ox] of [[0, -4.2], [1, 4.2]]) {
         const ce = this.C.spawnEnemy({ id: `syl_mirror_${i}`, role: 'sylvaine', def: 'sylvaine_reflection', pos: [a.x + ox, a.z + 0.8], once: true, noLoot: true, noXp: true, clone: true }, true);
         if (ce) ce.clone = true;
@@ -178,7 +178,7 @@ export class AlfFoes {
     }
     if (n === 3) {
       e.shieldOn = false;
-      this.G.toast('Hunger: she drinks the arena\'s light. Stay in a light zone and relight the braziers with spells!', 3.4);
+      this.G.toast('"Give me your light." She drinks the arena\'s light. Stay in a light zone and relight the braziers with spells!', 3.8);
     }
   }
   sylBeam(e) {

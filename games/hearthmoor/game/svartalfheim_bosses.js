@@ -33,7 +33,7 @@ export class GorrakFight {
     } };
     e.tick = (en, dt, frozen) => this.tick(en, dt, frozen);
     e.onKill = () => this.sv.onGorrak(e);
-    this.G.toast('Gorrak Ironmaw, the Bound Forge-Tyrant', 2.6);
+    this.G.toast('Gorrak Ironmaw, the Bound Forge-Tyrant\n\n"WHO TOUCHES MY FORGE?"', 3.0);
     return e;
   }
   stagger(e, s) { const a = e.a; e.cd = Math.max(e.cd, s); a.act = null; if (e.state === 'attack') e.state = 'chase'; a.speed0 = a.speed0 || a.speed; a.speed = 0.01; e.stagEnd = this.t + s; }
@@ -94,8 +94,8 @@ export class GorrakFight {
   phase(e, n) {
     e.ph = n; const a = e.a;
     this.fx('rune_slam', a.x, a.y + 0.03, a.z); this.fx('ember_pop', a.x, a.y + 3, a.z + 0.1);
-    if (n === 2) { this.tell('Unbuckled: the chains snap. His plates overheat: open a quench valve into his path!', 3.4); a.speed0 = a.speed0 || a.speed; e.plateT = 4; }
-    if (n === 3) { this.tell('Forge-Tyrant: the flue roars. Strike all four rune-anvils to re-light the binding!', 3.4); this.sv.anvilsOn(true); }
+    if (n === 2) { this.tell('Gorrak: "THE CHAINS ARE GONE!" His plates overheat: open a quench valve into his path!', 3.6); a.speed0 = a.speed0 || a.speed; e.plateT = 4; }
+    if (n === 3) { this.tell('Gorrak: "FEED THE FIRE!" The flue roars. Strike all four rune-anvils to re-light the binding!', 3.6); this.sv.anvilsOn(true); }
   }
   slam(e) {
     const a = e.a, C = this.C, ctx = this.ctx;

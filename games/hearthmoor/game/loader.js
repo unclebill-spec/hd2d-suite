@@ -72,7 +72,23 @@ let expectBytes = 0, po = null;
 function pageBytes() {
   let n = 0; for (const r of performance.getEntriesByType('resource')) n += r.decodedBodySize || r.encodedBodySize || 0; return n;
 }
+// one tip under the boot bar (it is only up long enough to read on a first install or a slow boot)
+export const BOOT_TIPS = [
+  'Hold C to guard. Tap X to roll out of a big swing.',
+  'On a pad or phone, hold the spell button for the slow-time wheel.',
+  'Press U to drink a tonic. It lives in your bag.',
+  'Press J for the quest log: tasks, the hunt log and lore are all in there.',
+  'Stand in lamplight: you hit harder and wraiths keep their distance.',
+  'Gear is on G, spells on B, factions on H.',
+  'Save with K. The game also saves on its own every 20 seconds.',
+  'Rifts tear open now and then. Seal one for XP, spoils and Rift Marks.',
+  'Every realm has two ways in: befriend it or conquer it. Its people remember which.',
+  'Pets love Den biscuits. Signe sells them at the Stray Den.',
+  'Glow-fish only rise after dusk. Odo sells empty orbs and glow-fish.',
+  'Esc opens the pause menu. Its Controls tab lists every button.',
+];
 export function startBootProgress(expect = 25e6) {   // ~25 MB: measured plaza/title boot at b8bed2b (573 requests)
+  const tipEl = el('boottip'); if (tipEl) tipEl.textContent = BOOT_TIPS[Math.floor(Math.random() * BOOT_TIPS.length)];
   expectBytes = expect; drawBootProgress(0, 'loading Hearthmoor…');
   const tick = () => {
     if (bootGone()) { S.booted = true; return; }
