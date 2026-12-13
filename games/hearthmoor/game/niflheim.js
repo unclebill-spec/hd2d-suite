@@ -328,7 +328,7 @@ Object.assign(TALK, {
   },
   archivist() { return { pages: ['Vigdis Stillwater. The frost-witches kept their tablets in this room. Mind the ink; it is older than you.'] }; },
   nf_a() { return { pages: ['The aurora hums, if you stand still.'] }; },
-  nf_b() { return { pages: [['We lit the lanterns for her anyway.', "The lake sings at night. Don't answer."][(S.day || 0) % 2]] }; },
+  nf_b(S) { return { pages: [['We lit the lanterns for her anyway.', "The lake sings at night. Don't answer."][(S.day || 0) % 2]] }; },
   nf_shore() { return { pages: ['We never stopped missing her. We never said so.'] }; },
 });
 function hthCheck(G) {   // Hrefna's Thaw: three things in -> stage 2 (walk her to the Spire mouth)
