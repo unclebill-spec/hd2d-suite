@@ -563,7 +563,7 @@ The shared engine lives in `tools/runtime/web/`; change it there, then copy into
 | Zoom | wheel, + / − | LT / RT | pinch |
 | Quest log | J / L | Start | ☰ |
 | Save | K / Ctrl+S | — | save chip |
-| Pad / left hand | G / H | Select (pad) | chips |
+| Pad / left hand | Options buttons (G / H are Gear / Factions; engine pad keys off via noPadKeys) | Select (pad) | chips |
 | Other | M sound, T next time, P pause clock | | |
 
 Runtime API: `Actors.act(a, name, {hold, dur})` / `release(a, name)` in `engine/sprites.js`; QA: `window.__hd2d.act / release / actorState / actAdvance`.

@@ -108,6 +108,7 @@ function engineToast(msg, s = 2.4) {
 //                      onCast(name, ctx) -> false vetoes, onSummon(ctx), onDodge(ctx) -> false vetoes, onAct(name, ctx),
 //                      onPad(name, ctx), onPadRelease(name, ctx) }
 //   opts.castAdvance cast moves to the next spell (default true; a slot-based game passes false)
+//   opts.noPadKeys   the G / H keyboard toggles (on-screen pad, left-hand flip) are off; the pad buttons and the controller's Select still work
 export async function boot(opts = {}) {
   const base = opts.base ?? '';
   const R = (u) => (u && !/^(https?:|data:|blob:|\/)/.test(u) ? base + u : u);
@@ -389,8 +390,8 @@ export async function boot(opts = {}) {
     if (k === 'c' && !e.repeat) actorAct('defend', player, { hold: true });
     if (k === 'z' && !e.repeat) actorAct('jump');
     if (k === 'p' && !opts.noTimeKeys) togglePause();
-    if (k === 'g') togglePad();
-    if (k === 'h') toggleHand();
+    if (k === 'g' && !opts.noPadKeys) togglePad();   // a game that owns G / H (Hearthmoor: Gear / Factions) passes noPadKeys
+    if (k === 'h' && !opts.noPadKeys) toggleHand();
     if (e.key === '+' || e.key === '=') zoomBy(0.92);
     if (e.key === '-') zoomBy(1.08);
   }, sig);
