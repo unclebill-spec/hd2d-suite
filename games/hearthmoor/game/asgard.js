@@ -629,8 +629,8 @@ export class Asgard {
   }
   door(mode) {
     const G = this.G, S = G.S, f = flags(S);
-    if (mode === 'orla') return this.look('rq_orla', 'The undercroft door', ['(Orla lifts a lamp to a door nobody painted. "This way skips the Hall of Angels and the Chapel. Mind your head."'], () => { G.save && G.save(); G.loadArea('reliquary', 'undercroft'); });
-    if (q(S, 'as_sigrun') === 2) return this.look('sw_door', 'The Reliquary door', ['(Sigrun spreads her wings at the door, gold edged neon-blue. "I flew for Goldspire. Now I\'ll fly for you."'], () => {
+    if (mode === 'orla') return this.look('rq_orla', 'The undercroft door', ['(Orla lifts a lamp to a door nobody painted. "This way skips the Hall of Angels and the Chapel. Mind your head.")'], () => { G.save && G.save(); G.loadArea('reliquary', 'undercroft'); });
+    if (q(S, 'as_sigrun') === 2) return this.look('sw_door', 'The Reliquary door', ['(Sigrun spreads her wings at the door, gold edged neon-blue. "I flew for Goldspire. Now I\'ll fly for you.")'], () => {
       G.setQuest('as_sigrun', 3); G.factions.add('embassy', MERIT.as_sigrun, 'as_sigrun'); f.companions = { ...(f.companions || {}), sigrun: 1 }; compUnlock(G, 'sigrun'); compSwap(G, 'sigrun'); mark(G); });
     const how = befriend(S) && q(S, 'as_temple') >= 3 ? 'word' : conquer(S) && (S.inv || {}).reliquary_key ? 'key' : null;
     if (!how) return this.look('rq_shut', 'The Reliquary door', ['(A gold door with three rune-locks across it.)', "The Lord-Warden's word or the Reliquary Key: one of them has to be yours."]);
@@ -822,7 +822,7 @@ export class Asgard {
     if (e) { this.clearCopies(e); this.swapRole(e, 'aurelion_rest'); e.state = 'gone'; }
     this.boss = null; this.pend = [];
     f.gr_boss = 1; f.aurelion_rest = 1; G.give('oath_ring', 1); G.give('gilded_cape', 1); G.factions.add('embassy', 80, 'aurelion');
-    this.look('gr_rest', 'Aurelion', ['(He kneels, sets down his sword, and gives back the stolen light.)', '"Tell them... I held the gate as long as I could."', '(Sigrun closes his visor. Sunna\'s rite lays him to rest in the Crypt; in the Thunder Hall, his statue will stand.)']);
+    this.look('gr_rest', 'Aurelion', ['(He kneels, sets down his sword, and gives back the stolen light.)', '"Tell them... I held the gate as long as I could."', '(Sigrun closes Aurelion\'s visor. Sunna\'s rite lays him to rest in the Crypt; in the Thunder Hall, his statue will stand.)']);
     mark(G);
   }
   bossDown(which) {

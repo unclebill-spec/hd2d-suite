@@ -10,12 +10,12 @@ const SV = ['svartalfheim', 'forge_hall', 'glowmines', 'clockdeep', 'clockdeep2'
 const TOBBLE_VH = ['vanaheim', 'vh_village', 'vh_garden', 'rotwood', 'verdant'];   // [VANAHEIM] Tobble's own sheet where svart_art.py installed it (TOBBLE_AREAS)
 export const KIT = {   // [MUSPELHEIM] exported so a realm module can add its companion's kit (muspelheim.js: kindle)
   dagna: { role: 'dagna', dist: 1.2, speed: 2.8, brawl: { dmg: 10, reach: 1.2, cd: 1.6, knock: 0.6 }, mend: { below: 0.3, heal: 40 }, light: '#f2a63a',
-    follow: ['Walk where I walk. The floor here bites.', 'Your boots are Midgard-made. I can tell. They squeak.'] },
+    follow: ['Walk where I walk. The floor here bites.', 'Your boots are Midgard-made. I can tell. They squeak.', 'Hammer first, questions second. Tea third.', 'Copper Row hums if you listen. Listen.', 'Hands off anything glowing. Rule one.'] },
   // [JOTUNHEIM] Ulfar Mossback: story 5.4. combat_scale 2.4 (his sheet's meta; the engine draws one native-pixel size, so the scale shapes his reach and footprint), boulder-toss brawl,
   // shield_hug (stands over you: -50% damage for 4 s, 20 s cooldown), aura frostResist 0.5 (jotunheim.js halves the blizzard slow). Faint: he sits down and is back at the next waystone / area change.
   ulfar: { role: 'ulfar', dist: 2.0, speed: 3.0, scale: 2.4, brawl: { dmg: 20, reach: 2.6, cd: 2.4, knock: 0.9 }, hug: { below: 0.5, dur: 4, cd: 20, mul: 0.5 },
     follow: ["Small one, wait. I'll go first. I'm the big one.", 'That troll was rude.', 'Snow tastes like nothing. I eat it anyway.', '(He hums, a little flat.)'] },
-  tobble: { role: 'gnome', dist: 1.3, speed: 2.8, follow: ['Home is wherever the mushrooms are. Lead on!', 'Two of us means twice the gossip. Walk faster.'] },
+  tobble: { role: 'gnome', dist: 1.3, speed: 2.8, follow: ['Home is wherever the mushrooms are. Lead on!', 'Two of us means twice the gossip. Walk faster.', 'I brought snacks. Mostly lint. Some snacks.', 'Is that a puddle or a portal? I will not test it first.', 'Mother says to carry a spare pair of goggles. I carry four.'] },
 };
 
 export class Follow {

@@ -30,10 +30,10 @@ export class Crossing {
     const G = this.G, row = GATES[g.arch]; if (!row) return ['The gate is sealed.'];
     const [why, need] = row, out = [why];
     if (need === 'temple') { out.push('Key: relight the Old Temple\'s flame (Order of the Hearth). Ask Warden Hilde in Hearthmoor.'); return out; }
-    if (!need) { out.push('The Guild has no key for this one. Coming soon.'); return out; }
+    if (!need) { out.push('The Guild has no key for this one. Not yet.'); return out; }
     const [fid, r] = need, Fc = FACTIONS[fid], have = G.factions.rank(fid), m = (G.S.merit || {})[fid] || 0;
     out.push(`Key: ${Fc.name} at ${RANKS[r]} ("${Fc.titles[r]}", ${NEED[r]} ${Fc.cur}). You: ${RANKS[have]}, ${m} ${Fc.cur}.`);
-    out.push(have >= r ? 'You have the standing. The Guild is still cutting this key: coming soon.' : 'Not yet. Gatewright Halvard can tell you how merit is earned.');
+    out.push(have >= r ? 'You have the standing. The Guild is still cutting this key. Ask Gatewright Halvard.' : 'Not yet. Gatewright Halvard can tell you how merit is earned.');
     return out;
   }
   look(g) {

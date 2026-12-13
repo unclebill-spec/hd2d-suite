@@ -35,11 +35,11 @@ test('every realm pool, lines of 1 to 70 characters, bifrost lines unchanged, no
       }
     }
   }
-  assert.equal(n, 195);
+  assert.equal(n, 210);
   assert.deepEqual(ANY, [
     'Nine gates, nine colours. My eyes have never been so busy.',
-    "Gatewright Halvard says 'coming soon' like it's a blessing.",
-    "Vanaheim's gate is the only one open. Smells like moss and rain.",
+    "Gatewright Halvard says 'not yet' like it's a blessing.",
+    "Vanaheim's gate smells like moss and rain. Warm rain, mostly.",
     "Mind the frozen gate. Niflheim's seal bites back when you lean on it.",
     "Gatekeepers' Guild polishes the arches daily. Tidy lot.",
     'I came for the view, stayed because I lost my way. Again.',

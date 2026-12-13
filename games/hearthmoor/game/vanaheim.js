@@ -22,7 +22,7 @@ export const VH_ITEMS = {
   tithe_seal: { name: 'Tithe-seal', px: 'tithe_seal', about: 'Ravenhold wax, stamped with a spring. Clerk Pike apologised while handing it over.' },
   frost_bloom:{ name: 'Frost bloom', px: 'frost_bloom', about: 'A thorn-flower frozen blue at the heart. The same cold as the spike.' },
   nettle_circlet: { name: 'Nettlecrown\'s Bean-Circlet', px: 'alder_charm', accessory: true, unique: true, regen: 2, thorns: 5,
-                    about: 'A woven bean-vine crown with one blue bloom. +2 HP/s regen while resting; the first enemy that hits you each fight takes 5 thorn damage.' },
+                    about: 'A woven bean-vine crown with one blue bloom. +2 HP/s regen out of combat; the first enemy that hits you each fight takes 5 thorn damage.' },
   foresight_charm: { name: 'Foresight Charm', px: 'foresight_charm', accessory: true, unique: true,
     about: 'A star-shaped bead that blinks a moment before danger does. After a dodge, +5% crit chance for 60 s.' },
   bloom_token:{ name: 'Bloomtide token', px: 'bloom_token', about: 'A pressed glow-cap on a ribbon. Gnomes trade them like secrets.' },
@@ -487,6 +487,21 @@ export function growthLesson(S) {
   return null;
 }
 { const warden1 = TALK.warden; TALK.warden = (S, ...a) => growthLesson(S) || warden1(S, ...a); }
+
+// Burrowmoss, befriend: a state-aware idle line. Replaces the stale "The spring still tastes of violet" fall-through
+// once the spring is healed (vh_spring 3), and wires the growthWait lines staged in vanaheim_stage_c.md.
+export function wardenIdle(S) {
+  const f = F_(S), q = S.quests || {};
+  if (A(S) !== 'befriend' || (q.vh_spring || 0) < 3) return null;
+  if (q.vh_hex === 1) return { pages: ['Three knots, hissing in the toadstools. Burn them, then come and tell me what they whisper.'] };
+  if (q.vh_thorn === 1) return { pages: ['The Thorngarden is past the village. Cut the roots, and Nettlecrown will have to talk to you.'] };
+  if ((q.rotwood || 0) < 3) return null;   // the violet still runs from the Old Bough until the Regent is done
+  if (f.gr_iii) return { pages: ['Vine, moss and golem. That is the whole Growth school. Water it now and then.'] };
+  if (f.gr_ii) return { pages: [`The golem wants a level ${GR_LV[3]} friend of the Embassies. He is fussy. He is a hill.`] };
+  if (f.gr_i) return { pages: [`Come back at level ${GR_LV[2]}. Moss is patient. I am less patient, but I am old.`] };
+  return { pages: ['Friend of Mossbrook! The springs run clear, and the toadstools are insufferable about it. Sit, sit.'] };
+}
+{ const warden2 = TALK.warden; TALK.warden = (S, ...a) => { const e = warden2(S, ...a); return e && !e.then && !e.choice ? (wardenIdle(S) || e) : e; }; }
 
 // vanaheim_c.js evaluates first (it is a dependency). Re-wrap TALK now that VH_TALK and the warden school are live,
 // and point the night check at this realm's clock. Move the Stage C marker after vhMarker so story marks win.

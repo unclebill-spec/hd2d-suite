@@ -18,7 +18,7 @@ export const COMPANIONS = {
           about: 'A talking wisp, twice a wisp kit\'s size. Once the light of Sylvaine\'s nursery. Free now, and staying with you.' },
 };
 export const LUMI_BARKS = {
-  follow: ['Ting! Left, left, no, your other left.', 'I like your boots. They\'re very... stompy.'],
+  follow: ['Ting! Left, left, no, your other left.', 'I like your boots. They\'re very... stompy.', 'Ting-ting! Is that a frog? It is a frog. I love frogs.', 'Light goes where it likes. I go where you go. Mostly.', "Don't tell the other wisps I'm on a trip. They'll want souvenirs."],
   night: 'Night! Finally. Days are too bright. I can\'t see myself.',
   aurora: 'The sky\'s dancing. The old queen used to dance like that, before.',
   prismrain: 'Ooh, tickly rain. Everything\'s sparkling. Me most of all.',

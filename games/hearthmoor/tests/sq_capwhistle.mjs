@@ -68,21 +68,21 @@ installSideQuests(shell);
 globalThis.location.search = '?qa';
 shell.vana = new Vanaheim(shell);
 
-const SONG = 'My mother used to sing about a spring. "Past the three blue stones, under the singing water, where the moss is purple at noon."';
+const SONG = 'My mother sings a song about a spring. She is away with the Gnome Council, so I only have the words: "Past the three blue stones, under the singing water, where the moss is purple at noon."';
 const START_HELP = 'I always thought it was made up. Will you help me look anyway?';
 const START_WON = 'I would like to find it, if Hearthmoor allows us our own springs still.';
 const VERSE_TURN = 'Three blue stones, singing water... the waterfall! Behind it. It has to be behind it.';
 const PAY_WON = '(A hidden spring, glowing violet.) It is real. Thank you, Hearthmoor. Truly. Please take these, as is proper.';
 const PAY_SIT = [
   '(Tobble sits by the violet spring. He does not say anything for a long while.)',
-  'She used to hum the last verse wrong on purpose so I would correct her.',
+  'She hums the last verse wrong on purpose so I will correct her. I will tell her I found it.',
   'Take these. Petals and bells from her spring. She would like you.',
 ];
 const LAMP = "This is Mother's bubble-lamp. It went dark the night the spring went violet. I can fix it. Probably. Possibly.";
 const HIDE = '(Tobble hides behind a toadstool and does not come out.)';
 const MUSHROOM = "That mushroom is judging us. Don't look at it.";
 const COMEBACK = "You came back! The lamp's fine. I told it I'd be brave. Let's go.";
-const MONDAY = 'I come here on Mondays now. Mother liked Mondays.';
+const MONDAY = 'I come here on Mondays. Mother likes Mondays. I will tell her all about it.';
 
 test('quest text is the Story block and the herbs already exist', () => {
   assert.equal(QUESTS.sq_capwhistle.title, "Mother's Spring");

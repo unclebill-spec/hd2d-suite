@@ -483,7 +483,7 @@ const SEAL_SAY = {
 function sealedLook(ctx) {
   const g = sealedNear(ctx); if (!g) return false;
   if (g.district) {   // Ravenhold's district gates: their own text, "coming soon"; the Market gate is a story-quest step
-    openDialogue({ id: 'sealed_' + g.id, name: `The gate to ${g.name} (sealed)` }, { pages: g.say || ['Sealed. Coming soon.'] });
+    openDialogue({ id: 'sealed_' + g.id, name: `The gate to ${g.name} (sealed)` }, { pages: g.say || ['Sealed. The city is not opening this one yet.'] });
     G.harbor.onSealedLook(g); return true;
   }
   if (g.arch) return G.crossing.look(g);   // Bifrost Crossing's realm gates: the key each needs, and your standing
@@ -579,7 +579,7 @@ function onFrame(dt, ctx) {
   let prompt = '';
   const close = trig.find((e) => Math.max(e.rect[0] - p.x, p.x - e.rect[2], e.rect[1] - p.z, p.z - e.rect[3]) < 1.6);
   if (close) prompt = close.how === 'portal' ? `step into the swirl: ${canChoose(close) ? close.label_rift || close.label : close.label}` : close.label;
-  else { const sg = sealedNear(ctx); if (sg) prompt = sg.district ? `the gate to ${sg.name} is sealed: coming soon (E / A to look)` : `${sg.realm}'s gate is sealed (E / A to look)`; else prompt = G.temple.prompt() || G.verdant.prompt() || G.harbor.prompt(); }
+  else { const sg = sealedNear(ctx); if (sg) prompt = sg.district ? `the gate to ${sg.name} is sealed (E / A to look)` : `${sg.realm}'s gate is sealed (E / A to look)`; else prompt = G.temple.prompt() || G.verdant.prompt() || G.harbor.prompt(); }
   const pe = $('prompt'); if (pe.textContent !== prompt) { pe.textContent = prompt; pe.hidden = !prompt; }
   G.audio.setNight(ctx.clock.grade ? (ctx.clock.grade().bugs ?? 0) : 0);
   G.autosave -= dt; if (G.autosave <= 0) { G.autosave = 20; save(); }

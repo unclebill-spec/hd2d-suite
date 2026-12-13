@@ -17,7 +17,7 @@ export const HEROES = [
     blurb: 'Moss in the hair, flowers in the footsteps. Heals with blooms and spores; mushroom folk are friends.',
     hp: 95, melee: { dmg: 10, reach: 1.4 }, spell: 'bloom', summon: 'sapling' },
   { id: 'cinderknight', cls: 'Cinderknight', origin: 'Ember-born', kind: 'demigod', style: 'brawler',
-    blurb: 'Heavy dark plate with an ember seam. A greatsword that flings fire. Fire spirits answer the call.',
+    blurb: 'Heavy dark armour with an ember seam. A greatsword that flings fire. Fire spirits answer the call.',
     hp: 130, melee: { dmg: 18, reach: 1.65 }, spell: 'ember_slash', summon: 'emberimp' },
 ];
 export const HERO = Object.fromEntries(HEROES.map((h) => [h.id, h]));

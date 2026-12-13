@@ -12,7 +12,7 @@ export const FACTIONS = {
     reward: 'Hearthmoor prices: 10% off at Odo\'s Wares', legend: 'Hearthstone Mantle' },
   gate: { name: "Gatekeepers' Guild", short: 'the Guild', cur: 'Rift Marks', col: '#6cc8ff', base: 'Bifrost Crossing',
     earn: 'sealing rifts (every tier), escorts, portal repairs',
-    titles: ['', 'Rift Warden', 'Gate Runner', 'Keybearer', 'Bridge Champion', 'Keyless Legend'],
+    titles: ['', 'Rift Walker', 'Gate Runner', 'Keybearer', 'Bridge Champion', 'Keyless Legend'],
     reward: 'Rift bounty: +25% gold from every rift you seal', legend: 'Keyless Rune' },
   gnome: { name: 'Gnome Council', short: 'the Council', cur: 'Gilded Acorns', col: '#7ccf5a', base: 'hidden',
     earn: 'hidden springs, secrets, gnome riddles',

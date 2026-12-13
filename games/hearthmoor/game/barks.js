@@ -61,7 +61,9 @@ export const BARKS = {
       "The canopy's quiet. The glowfrogs still try, bless them."
     ],
     "redeemed": [
-      "The aurora looks gentler lately. Even the frost seems sorry."
+      "The aurora looks gentler lately. Even the frost seems sorry.",
+      "The wisps sing a new verse. It's about frost. Rude, but catchy.",
+      "Lumi says the Rift sounds like a lullaby now. She'd know."
     ]
   },
   "svartalfheim": {
@@ -92,7 +94,9 @@ export const BARKS = {
       "We hammer softer now. Habit, mostly."
     ],
     "redeemed": [
-      "Word is the frost-witch mended the Rift. Odd. Good, though."
+      "Word is the frost-witch mended the Rift. Odd. Good, though.",
+      "The Great Forge hums at the Rift's pitch now. Good anvil music.",
+      "Dagna says the frost-witch can visit, if she wipes her boots."
     ]
   },
   "jotunheim": {
@@ -123,7 +127,9 @@ export const BARKS = {
       "The lake's still frozen. So are our smiles, for now."
     ],
     "redeemed": [
-      "The snow falls softer. Even the Barrow seems to sigh."
+      "The snow falls softer. Even the Barrow seems to sigh.",
+      "Ulfar waved at the aurora. It waved back. Slowly, like a giant.",
+      "The Rift is warm at the edges. Our goats noticed first."
     ]
   },
   "muspelheim": {
@@ -140,7 +146,7 @@ export const BARKS = {
       "Guard says: no juggling embers on the terraces. Again.",
       "That crackle? The song of a happy home.",
       "Emberfall's dancing gets wild. Wear sensible shoes.",
-      "Welcome to the glow, traveler. Stay a while."
+      "Welcome to the glow, traveller. Stay a while."
     ],
     "befriended": [
       "Kindle's flame is back! Look at that little red scarf!",
@@ -154,7 +160,9 @@ export const BARKS = {
       "The terraces glow. Not as bright as they used to."
     ],
     "redeemed": [
-      "Frost and fire shook hands? I'll believe it when I see tea."
+      "Frost and fire shook hands? I'll believe it when I see tea.",
+      "A cold lantern came to our gate. We let it warm its hands.",
+      "Kindle says the ice-lady laughed. Kindle is very proud."
     ]
   },
   "niflheim": {
@@ -216,7 +224,9 @@ export const BARKS = {
       "We'll forgive you in a century or two. Asgard is slow."
     ],
     "redeemed": [
-      "Fire and frost made peace. Maybe we owe an apology too."
+      "Fire and frost made peace. Maybe we owe an apology too.",
+      "The Dawn-Flame flickers when the Rift hums. Like it's listening.",
+      "Sigrun says the Rift-Warden nodded to her. She's insufferable."
     ]
   },
   "vanaheim": {
@@ -231,7 +241,7 @@ export const BARKS = {
       "Warm rain again. Moss loves it. Socks do not.",
       "Gnome Council? Never heard of it. Wink.",
       "Guard says: no pranking visitors before supper.",
-      "Bloomtide's soon. Mushroom harvest, spring dances, riddles!",
+      "Gnome rule one: never trust a mushroom that smiles first.",
       "Orb lanterns have glowing fish. Don't tap the glass.",
       "Elf-runes in the moss, they said. Hmm. Crooked runes."
     ],
@@ -239,15 +249,18 @@ export const BARKS = {
       "Springs run clear again! I had a bubble bath to celebrate.",
       "Tobble says you're nearly as clever as a gnome. Nearly.",
       "Bloomtide's on! Dance with a nymph. Mind her feet.",
-      "Mossbrook pays its tithe of spring water. Gladly, for you."
+      "Bloomtide's soon. Mushroom harvest, spring dances, riddles!",
+      "Mossbrook's gates are open to you, friend. The springs insisted."
     ],
     "conquered": [
       "The tithe's paid. The giggles are rationed.",
       "Rift Marks don't fizz, friend. Springs do.",
-      "We still riddle. You just won't hear the good ones."
+      "We still riddle, friend. Just not at strangers."
     ],
     "redeemed": [
-      "Foresight says sunny days. Well, glowing dusk. Close enough."
+      "Foresight says sunny days. Well, glowing dusk. Close enough.",
+      "The springs hum a new tune. It's cold at the edges, and kind.",
+      "Hollis says even frost-blooms get a second spring."
     ]
   },
   "helheim": {
@@ -276,14 +289,16 @@ export const BARKS = {
       "You forced the Bone Gate. The willows whisper about it."
     ],
     "redeemed": [
-      "A girl with a lantern said her piece. Her sister listened."
+      "A girl with a lantern said her piece. Her sister listened.",
+      "The Ledger has a new line in a careful hand. It says 'Eira.'",
+      "Hel smiled at the lake this morning. The lake smiled back."
     ]
   },
   "bifrost": {
     "any": [
       "Nine gates, nine colours. My eyes have never been so busy.",
-      "Gatewright Halvard says 'coming soon' like it's a blessing.",
-      "Vanaheim's gate is the only one open. Smells like moss and rain.",
+      "Gatewright Halvard says 'not yet' like it's a blessing.",
+      "Vanaheim's gate smells like moss and rain. Warm rain, mostly.",
       "Mind the frozen gate. Niflheim's seal bites back when you lean on it.",
       "Gatekeepers' Guild polishes the arches daily. Tidy lot.",
       "I came for the view, stayed because I lost my way. Again.",

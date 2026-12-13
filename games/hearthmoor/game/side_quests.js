@@ -201,7 +201,7 @@ export function ulfar_hill(S) {
 // The hidden spring is this talk (no waterfall in the Vanaheim kit), same as Lullaby for a Hill.
 export function tobble_spring(S) {
   const q = (S.quests || {}).sq_capwhistle || 0;
-  if (!q) return { pages: ['My mother used to sing about a spring. "Past the three blue stones, under the singing water, where the moss is purple at noon."',
+  if (!q) return { pages: ['My mother sings a song about a spring. She is away with the Gnome Council, so I only have the words: "Past the three blue stones, under the singing water, where the moss is purple at noon."',
                            _won(S, 'vanaheim') ? 'I would like to find it, if Hearthmoor allows us our own springs still.' : 'I always thought it was made up. Will you help me look anyway?'],
                    then: (G) => G.setQuest('sq_capwhistle', 1) };
   if (q === 1 && _cnt(S, 'sq_verse', 3) >= 3) return { pages: ['Three blue stones, singing water... the waterfall! Behind it. It has to be behind it.'],
@@ -209,10 +209,10 @@ export function tobble_spring(S) {
   if (q === 2) return {
     pages: _won(S, 'vanaheim')
       ? ['(A hidden spring, glowing violet.) It is real. Thank you, Hearthmoor. Truly. Please take these, as is proper.']
-      : ['(Tobble sits by the violet spring. He does not say anything for a long while.)', 'She used to hum the last verse wrong on purpose so I would correct her.', 'Take these. Petals and bells from her spring. She would like you.'],
+      : ['(Tobble sits by the violet spring. He does not say anything for a long while.)', 'She hums the last verse wrong on purpose so I will correct her. I will tell her I found it.', 'Take these. Petals and bells from her spring. She would like you.'],
     then: (G) => { G.give('coldpetal', 3); G.give('glowbell', 3); G.give('springwater', 2); G.setQuest('sq_capwhistle', 3); },
   };
-  return { pages: ['I come here on Mondays now. Mother liked Mondays.'] };
+  return { pages: ['I come here on Mondays. Mother likes Mondays. I will tell her all about it.'] };
 }
 
 // Same night window as alfheim.js / glow.js / alfheim_lumi.js. Day check-scene (no quest) shows nothing.
@@ -364,9 +364,9 @@ export function kindle_snow(S) {
 }
 export function ember_kids(S) {   // the three kids, as one talk actor, at the frost border
   const q = (S.quests || {}).sq_ember_kids || 0;
-  if (q === 1) return { pages: ['PIP: Is that it? Is the white stuff snow?', 'SIZZLE: (touches it) IT HISSED AT ME.', 'WICK: Do it again! Do it again!'],
+  if (q === 1) return { pages: ['Pip: Is that it? Is the white stuff snow?', 'Sizzle: (touches it) IT HISSED AT ME.', 'Wick: Do it again! Do it again!'],
                         then: (G) => G.setQuest('sq_ember_kids', 2) };
-  return { pages: ['PIP: Hi!'] };
+  return { pages: ['Pip: Hi!'] };
 }
 
 // Goldspire plaza, south of the start spawn [-3.4, 1.6]. Captain Ragna [3.2, -1.6] faces

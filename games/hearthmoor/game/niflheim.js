@@ -563,7 +563,7 @@ export class Niflheim {
   }
   mouth() {   // three rune-locks: befriend: Hrefna's runes open them (also ends Hrefna's Thaw); conquer: the Spire Key forces them. The Frozen Spire areas come with the Spire build.
     const G = this.G, S = G.S, f = F(S);
-    if (q(S, 'nf_hrefna') === 2) return this.look('ht_walk', 'The Spire mouth', ['(Hrefna lays her palm on the first rune-lock and the cold light climbs her arm. "I will not go in first," she says. "But I will go in."', '(She falls in beside you.)'], () => {
+    if (q(S, 'nf_hrefna') === 2) return this.look('ht_walk', 'The Spire mouth', ['(Hrefna lays her palm on the first rune-lock and the cold light climbs her arm. "I will not go in first," she says. "But I will go in.")', '(She falls in beside you.)'], () => {
       G.setQuest('nf_hrefna', 3); G.factions.add('embassy', MERIT.nf_hrefna, 'nf_hrefna'); compUnlock(G, 'hrefna'); compSwap(G, 'hrefna'); mark(G);
     });
     const how = befriend(S) && q(S, 'nf_hrefna') >= 3 ? 'runes' : conquer(S) && (S.inv || {}).spire_key ? 'key' : null;

@@ -122,9 +122,9 @@ const START_WON = [
   'Mind them near the border. Wraiths like little lights.',
 ];
 const KIDS = [
-  'PIP: Is that it? Is the white stuff snow?',
-  'SIZZLE: (touches it) IT HISSED AT ME.',
-  'WICK: Do it again! Do it again!',
+  'Pip: Is that it? Is the white stuff snow?',
+  'Sizzle: (touches it) IT HISSED AT ME.',
+  'Wick: Do it again! Do it again!',
 ];
 const PAY = ['They came back steaming and giggling. I have not heard Cinderhold this loud in years. Here. A rift shard and some cold-fire petals. Ironic, I know.'];
 const LEFTOVER = ['Pip wants to go again. Pip will always want to go again.'];
@@ -185,7 +185,7 @@ test('start talk has no choice and sets stage 1; kids talk sets stage 2', () => 
   assert.equal(kids.choice, undefined);
   kids.then(G);
   assert.equal(S.quests.sq_ember_kids, 2);
-  assert.deepEqual(ember_kids(S).pages, ['PIP: Hi!']);
+  assert.deepEqual(ember_kids(S).pages, ['Pip: Hi!']);
 });
 
 test('reward is one rift shard and two coldpetal, then the leftover line', () => {
@@ -200,7 +200,7 @@ test('reward is one rift shard and two coldpetal, then the leftover line', () =>
   assert.equal(S.quests.sq_ember_kids, 3);
   assert.deepEqual(kindle_snow(S).pages, LEFTOVER);
   assert.equal(kindle_snow(S).then, undefined);
-  assert.deepEqual(ember_kids(S).pages, ['PIP: Hi!']);
+  assert.deepEqual(ember_kids(S).pages, ['Pip: Hi!']);
 
   const empty = fresh({ quests: { sq_ember_kids: 2 } });
   const g2 = mock(empty);

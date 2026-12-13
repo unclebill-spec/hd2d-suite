@@ -1673,7 +1673,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 T.btn(13); pg.wait_for_timeout(200); T.btn(0); pg.wait_for_timeout(300)
                 head = T.ev("document.getElementById('heroHead').innerText")
                 T.step("controller: Start, Y, LB to Factions, d-pad + A wears the Guild title (shown in the hero header)", T.ev("window.__hm.hui.tab") == 4 and T.ev("window.__hm.S.title") == "gate:1"
-                       and T.ev("window.__hm.factions.title()") == "Rift Warden" and "Rift Warden" in head, title=T.ev("window.__hm.S.title"), head=head[:80])
+                       and T.ev("window.__hm.factions.title()") == "Rift Walker" and "Rift Walker" in head, title=T.ev("window.__hm.S.title"), head=head[:80])
                 rep["shots"]["factions_panel"] = T.shot("factions_panel")
                 T.btn(1); pg.wait_for_timeout(250)
                 # save migration: a pre-factions save is seeded from finished errands, sealed rifts, the hunt log and the riddle; reload keeps merit
@@ -1851,14 +1851,14 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 c1 = T.ev("window.__hm.S.merit.corsair")
                 T.step("controller: A with Quartermaster Sable of the Rift Corsairs: +20 Corsair merit for meeting her; the quest moves on to the Market Terraces gate",
                        c1 - c0 == 20 and T.ev("window.__hm.S.quests.harbor") == 2, merit=[c0, c1])
-                # keys: up the harbor stair; the Market Terraces gate is sealed, coming soon (E looks, the quest notes it)
+                # keys: up the harbor stair; the Market Terraces gate is sealed (E looks, the quest notes it)
                 T.walk(0.5, -10.2)
                 pr = T.ev("document.getElementById('prompt').textContent")
                 pg.keyboard.press("e"); T.until("!!window.__hm.dlg", 5)
                 who = T.ev("window.__hm.dlg ? window.__hm.dlg.npc.id : null"); txt = T.ev("window.__hm.dlg ? window.__hm.dlg.pages.join(' ') : ''")
                 T.read_all()
-                T.step("keys: up the harbor stair onto the 3 m terrace, E at the Market Terraces gate: sealed, coming soon; the quest notes it",
-                       T.ev("window.__hm.ctx.player.y") > 2.9 and "Market Terraces" in pr and "coming soon" in pr and who == "sealed_market" and "Coming soon" in txt
+                T.step("keys: up the harbor stair onto the 3 m terrace, E at the Market Terraces gate: sealed; the quest notes it",
+                       T.ev("window.__hm.ctx.player.y") > 2.9 and "Market Terraces" in pr and "is sealed (E / A to look)" in pr and who == "sealed_market" and "The city is not opening this one yet." in txt
                        and T.ev("window.__hm.S.flags.rh_gate") == 1, prompt=pr, who=who, y=T.ev("window.__hm.ctx.player.y"))
                 # back to Brannoc: the Market Terraces stay sealed, so he pays (Corsair merit + gold) and sends you the other way, by
                 # Sable's rift-skiff up to Bifrost Crossing (Stage 6 part 1); the quest moves to its skiff step

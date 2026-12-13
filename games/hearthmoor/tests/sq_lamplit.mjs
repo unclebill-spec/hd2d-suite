@@ -240,7 +240,7 @@ test('Lumi companion barks, joined, and the follower sprite stay as they are', (
   assert.equal(src.includes('.say'), false);
   assert.deepEqual(LUMI_BARKS, BARKS_AT_IMPORT);
   assert.equal(LUMI_BARKS.night, 'Night! Finally. Days are too bright. I can\'t see myself.');
-  assert.deepEqual(LUMI_BARKS.follow, ['Ting! Left, left, no, your other left.', 'I like your boots. They\'re very... stompy.']);
+  assert.deepEqual(LUMI_BARKS.follow, ['Ting! Left, left, no, your other left.', 'I like your boots. They\'re very... stompy.', 'Ting-ting! Is that a frog? It is a frog. I love frogs.', 'Light goes where it likes. I go where you go. Mostly.', "Don't tell the other wisps I'm on a trip. They'll want souvenirs."]);
   assert.equal(LUMI_BARKS.pond, 'Hello, frogs! (The frogs sing back. Lumi glows a little brighter.)');
   assert.equal(LUMI_BARKS.combat, 'Bright and sharp! I\'ll light them up for you!');
   assert.equal(COMPANIONS.lumi.role, 'companion_lumi');

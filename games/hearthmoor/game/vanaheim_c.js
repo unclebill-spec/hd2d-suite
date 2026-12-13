@@ -45,7 +45,7 @@ export function growthMark(S) {
 // ---------------------------------------------------------------- Bloomtide riddles (harvest + dance stay in the live Liss talk)
 export const BLOOM_RIDDLES = [
   { ask: 'I have a cap but no head, a stem but no flower. What am I?', right: 'A mushroom', wrong: ['A gnome', 'A bad hat'] },
-  { ask: 'The more of me you take, the more you leave behind. What am I?', right: 'Footsteps', wrong: ['Beans', 'Second helpings'] },
+  { ask: 'I am full of holes, but I still hold water. What am I?', right: 'A sponge', wrong: ['A bucket', 'A gnome after supper'] },
   { ask: 'What runs but never walks, sings but never talks?', right: 'A spring', wrong: ['Tobble', 'Tobble, but louder'] },
 ];
 export function bloomRiddle(G, i = 0) {
@@ -106,17 +106,17 @@ function capseller(S) {
 }
 function riddlestump(S) {
   if (F_(S).vh_stump) return { pages: ['(The stump is asleep. It snores in riddles.)'] };
-  return { pages: ['STUMP: "I stand all day, I never walk, I have a ring for every year. What am I?"'], choice: { id: 'vh_stump', options: [
-    { label: 'A tree stump', pick: (G) => { F_(G.S).vh_stump = 1; G.factions.onRiddle(); return { pages: ['STUMP: "Rude. Correct. Pass."'] }; } },
-    { label: 'A very old gnome', pick: () => ({ pages: ['STUMP: "Tempting. No."'] }) },
-    { label: 'Leave', cancel: true, pick: () => ({ pages: ['STUMP: "Coward. Come back."'] }) }] } };
+  return { pages: ['Stump: "I stand all day, I never walk, I have a ring for every year. What am I?"'], choice: { id: 'vh_stump', options: [
+    { label: 'A tree stump', pick: (G) => { F_(G.S).vh_stump = 1; G.factions.onRiddle(); return { pages: ['Stump: "Rude. Correct. Pass."'] }; } },
+    { label: 'A very old gnome', pick: () => ({ pages: ['Stump: "Tempting. No."'] }) },
+    { label: 'Leave', cancel: true, pick: () => ({ pages: ['Stump: "Coward. Come back."'] }) }] } };
 }
 
 // ---------------------------------------------------------------- Prince Hollis (night only, on the village spring)
 export const HOLLIS = { pos: [-1.2, 1.4], r: 1.1, night: true, flag: 'vh_hollis' };
 function hollis(S) {
   if (F_(S).vh_hollis) return { pages: ['Hollis: "Still not cursed. Still a prince. Still fabulous."'] };
-  return { pages: ['(A frog in a tiny silver crown climbs onto the spring rim at midnight.)', 'Hollis: "Are you here to break my curse?"'],
+  return { pages: ['(A frog in a tiny silver crown climbs onto the spring rim after dark.)', 'Hollis: "Are you here to break my curse?"'],
     choice: { id: 'vh_hollis', options: [
       { label: 'Yes! How?', pick: (G) => { F_(G.S).vh_hollis = 1; G.factions.onSecret(); return { pages: ['Hollis: "Ha! There is no curse. I just like the crown. Do not tell my mother."', '(He gives you a tiny bow, and a tiny wink.)'] }; } },
       { label: 'Is that crown real silver?', pick: (G) => { F_(G.S).vh_hollis = 1; G.factions.onSecret(); return { pages: ['Hollis: "Finally, someone with taste."'] }; } },
