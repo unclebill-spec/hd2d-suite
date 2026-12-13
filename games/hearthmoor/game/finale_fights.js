@@ -7,7 +7,7 @@ import {
   BREAKER_ENEMIES, TURN_LINES, VEYRA_BETRAYED_PHASES, breakerEpilogue, scriptStep, resolveEncounter, isBreaker,
 } from './riftbreaker.js';
 import {
-  ENCOUNTER_ART, roleFor, loadSheets, setBossPhase, epilogueArtSlide, showEpilogueSlide,
+  ENCOUNTER_ART, roleFor, loadSheets, setBossPhase, epilogueArtSlide, showEpilogueSlide, showBreakerEpilogueSlide,
 } from './finale_art.js';
 import { fsfx, fsfxLoop } from './finale_sfx.js';
 
@@ -173,15 +173,24 @@ function showTextPage(doc, text, onClose, G) {
 function showBreakerEpilogue(G, S, opts) {
   const o = opts || {};
   const doc = docOf(o);
-  const texts = breakerEpilogue(S);
+  const texts = breakerEpilogue(S).map((text) => ({ kind: 'text', text }));
+  const plate = { kind: 'plate' };
+  const pages = PLATE_FIRST ? [plate, ...texts] : [...texts, plate];
   let i = 0;
   function advance() {
-    if (i >= texts.length) {
+    if (i >= pages.length) {
       finishEnding(G);
       if (typeof o.onDone === 'function') o.onDone();
       return;
     }
-    const opened = showTextPage(doc, texts[i++], advance, G);
+    const page = pages[i++];
+    if (page.kind === 'plate') {
+      const opened = showBreakerEpilogueSlide(S, { doc, onClose: advance });
+      if (opened && opened.el) fsfx(G, 'finale_epilogue_plate_reveal');
+      if (!opened) advance();
+      return;
+    }
+    const opened = showTextPage(doc, page.text, advance, G);
     if (!opened) advance();
   }
   advance();

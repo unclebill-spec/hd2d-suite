@@ -42,8 +42,9 @@ const { installFinale } = await import('../game/finale_install.js');
 
 const {
   ART_BASE, SHEETS, ENCOUNTER_ART, FX, FX_FILES, EPILOGUE_ART,
-  roleFor, artForStep, normalizeFxMeta, epilogueArtSlide,
-  loadSheets, spawnBoss, setBossPhase, loadFx, spawnFx, showEpilogueSlide,
+  EPILOGUE_ART_DEFEATED_PLATE, BREAKER_EPILOGUE_ART, EPILOGUE_CAPTION_DEFEATED,
+  roleFor, artForStep, normalizeFxMeta, epilogueArtSlide, breakerEpilogueArtSlide,
+  loadSheets, spawnBoss, setBossPhase, loadFx, spawnFx, showEpilogueSlide, showBreakerEpilogueSlide,
 } = art;
 
 function pngSize(buf) {
@@ -230,7 +231,7 @@ function fakeDoc(w, h) {
       set src(v) { this._src = v; }, get src() { return this._src; },
       set width(v) { this._w = v; }, get width() { return this._w; },
       set height(v) { this._h = v; }, get height() { return this._h; },
-      set alt(v) { this._alt = v; },
+      set alt(v) { this._alt = v; }, get alt() { return this._alt; },
       set textContent(v) { this._text = v; }, get textContent() { return this._text; },
     };
   }
@@ -322,6 +323,115 @@ test('the Saver plate caption fits the ending: the defeated (united realms) endi
   assert.equal(cap({ veyra_defeated: 1 }), 'The realms rebuilt it together, one colour each.');
   assert.equal(cap({ veyra_redeemed: 1 }), 'The Rift burns again, band by band.');
   assert.equal(EPILOGUE_ART.caption, 'The Rift burns again, band by band.');
+});
+
+test('approved epilogue plates exist on disk as 320x180 PNGs', () => {
+  assert.equal(EPILOGUE_ART_DEFEATED_PLATE.caption, EPILOGUE_CAPTION_DEFEATED);
+  const plates = [EPILOGUE_ART_DEFEATED_PLATE, BREAKER_EPILOGUE_ART.crown, BREAKER_EPILOGUE_ART.betray];
+  for (const plate of plates) {
+    assert.equal(plate.w, 320);
+    assert.equal(plate.h, 180);
+    assert.equal(plate.scale, 6);
+    const buf = readFileSync(artPath(plate.image));
+    const px = pngSize(buf);
+    assert.equal(px.w, 320, plate.image);
+    assert.equal(px.h, 180, plate.image);
+  }
+});
+
+test('breakerEpilogueArtSlide is only crown and betray', () => {
+  assert.equal(breakerEpilogueArtSlide({ flags: { breaker_end: 'crown' } }), BREAKER_EPILOGUE_ART.crown);
+  assert.equal(breakerEpilogueArtSlide({ flags: { breaker_end: 'betray' } }), BREAKER_EPILOGUE_ART.betray);
+  assert.equal(breakerEpilogueArtSlide({ flags: { breaker_end: 'none' } }), null);
+  assert.equal(breakerEpilogueArtSlide({ flags: {} }), null);
+  assert.equal(breakerEpilogueArtSlide({ flags: { veyra_redeemed: 1 } }), null);
+  assert.equal(breakerEpilogueArtSlide({ flags: { veyra_defeated: 1 } }), null);
+  assert.equal(breakerEpilogueArtSlide({ flags: { rift_breaker: 1 } }), null);
+  assert.equal(breakerEpilogueArtSlide({}), null);
+  assert.equal(breakerEpilogueArtSlide(null), null);
+  assert.equal(breakerEpilogueArtSlide(undefined), null);
+  assert.equal(breakerEpilogueArtSlide('nope'), null);
+  assert.equal(breakerEpilogueArtSlide({ flags: null }), null);
+  assert.equal(breakerEpilogueArtSlide({ flags: 'crown' }), null);
+});
+
+test('showEpilogueSlide uses the broken bridge when defeated and the rift plate when redeemed', () => {
+  const defeated = showEpilogueSlide({ flags: { veyra_defeated: 1 } }, { doc: fakeDoc(800, 600) });
+  assert.equal(defeated.el.children[0].tag, 'img');
+  assert.equal(defeated.el.children[0].src, EPILOGUE_ART_DEFEATED_PLATE.image);
+  assert.equal(defeated.el.children[0].alt, EPILOGUE_CAPTION_DEFEATED);
+  assert.equal(defeated.el.children[1]._text, EPILOGUE_CAPTION_DEFEATED);
+  assert.equal(epilogueArtSlide({ flags: { veyra_defeated: 1 } }), EPILOGUE_ART);
+
+  const redeemed = showEpilogueSlide({ flags: { veyra_redeemed: 1 } }, { doc: fakeDoc(800, 600) });
+  assert.equal(redeemed.el.children[0].src, 'art/finale/epilogue/epilogue_rift.png');
+  assert.equal(redeemed.el.children[0].alt, EPILOGUE_ART.caption);
+  assert.equal(redeemed.el.children[1]._text, EPILOGUE_ART.caption);
+  assert.equal(epilogueArtSlide({ flags: { veyra_redeemed: 1 } }), EPILOGUE_ART);
+
+  const both = showEpilogueSlide({ flags: { veyra_defeated: 1, veyra_redeemed: 1 } }, { doc: fakeDoc(800, 600) });
+  assert.equal(both.el.children[0].src, EPILOGUE_ART.image);
+  assert.equal(both.el.children[1]._text, EPILOGUE_ART.caption);
+});
+
+test('showBreakerEpilogueSlide renders the crown and betray plates', () => {
+  function open(end) {
+    const doc = fakeDoc(800, 600);
+    let closed = 0;
+    const opened = showBreakerEpilogueSlide({ flags: { breaker_end: end } }, { doc, onClose() { closed += 1; } });
+    const img = opened.el.children[0];
+    const caption = opened.el.children[1];
+    const plate = BREAKER_EPILOGUE_ART[end];
+    assert.equal(opened.el.children.length, 2);
+    assert.equal(img.tag, 'img');
+    assert.equal(caption.tag, 'p');
+    assert.equal(img.src, plate.image);
+    assert.equal(img.alt, plate.caption);
+    assert.equal(caption._text, plate.caption);
+    assert.equal(opened.el.style.position, 'fixed');
+    assert.equal(opened.el.style.inset, '0');
+    assert.equal(opened.el.style.background, '#000');
+    assert.equal(opened.el.style.zIndex, '1000');
+    assert.equal(opened.el.style.display, 'flex');
+    assert.equal(opened.el.style.flexDirection, 'column');
+    assert.equal(opened.el.style.alignItems, 'center');
+    assert.equal(opened.el.style.justifyContent, 'center');
+    assert.equal(img.style.imageRendering, 'pixelated');
+    assert.equal(img.style.flexShrink, '0');
+    assert.equal(caption.style.color, '#f4ead0');
+    assert.equal(caption.style.textAlign, 'center');
+    assert.equal(caption.style.margin, '12px 16px 0');
+    assert.equal(caption.style.font, '16px sans-serif');
+    assert.equal(opened.el.parentNode, doc.body);
+    opened.el._on.click();
+    assert.equal(closed, 1);
+    assert.equal(opened.el.parentNode, null);
+    assert.equal(doc.listeners.keydown.length, 0);
+    return doc;
+  }
+  open('crown');
+  open('betray');
+  for (const key of ['Escape', 'Esc', 'Enter']) {
+    const doc = fakeDoc(800, 600);
+    let n = 0;
+    const opened = showBreakerEpilogueSlide({ flags: { breaker_end: 'crown' } }, { doc, onClose() { n += 1; } });
+    doc.listeners.keydown[0]({ key });
+    assert.equal(n, 1);
+    assert.equal(opened.el.parentNode, null);
+    assert.equal(doc.listeners.keydown.length, 0);
+  }
+  const tap = showBreakerEpilogueSlide({ flags: { breaker_end: 'betray' } }, { doc: fakeDoc(800, 600) });
+  tap.el._on.touchend();
+  assert.equal(tap.el.parentNode, null);
+
+  const quiet = fakeDoc(800, 600);
+  let made = 0;
+  const orig = quiet.createElement;
+  quiet.createElement = (tag) => { made += 1; return orig(tag); };
+  assert.equal(showBreakerEpilogueSlide({ flags: { breaker_end: 'none' } }, { doc: quiet }), null);
+  assert.equal(showBreakerEpilogueSlide({ flags: { veyra_redeemed: 1 } }, { doc: quiet }), null);
+  assert.equal(showBreakerEpilogueSlide(null, { doc: quiet }), null);
+  assert.equal(made, 0);
 });
 
 test('loadSheets, spawnBoss, setBossPhase, loadFx and spawnFx use the ctx stubs once', async () => {

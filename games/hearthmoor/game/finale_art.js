@@ -61,11 +61,30 @@ export const EPILOGUE_ART = {
   caption: 'The Rift burns again, band by band.',
 };
 
+// Approved epilogue plates (Will, Dec 9 2026, 11:47 PM ET). Captions checked by Hearthmoor Story, Dec 12.
+export const EPILOGUE_ART_DEFEATED_PLATE = {
+  image: 'art/finale/epilogue/epilogue_plate_defeated_broken_bridge.png',
+  w: 320, h: 180, scale: 6,
+  caption: 'The realms rebuilt it together, one colour each.',
+};
+export const BREAKER_EPILOGUE_ART = {
+  crown: { image: 'art/finale/epilogue/epilogue_plate_breaker_crown_frozen_kingdom.png', w: 320, h: 180, scale: 6, caption: 'The Nine Realms freeze in neon blue.' },
+  betray: { image: 'art/finale/epilogue/epilogue_plate_breaker_betray_rule_the_rift.png', w: 320, h: 180, scale: 6, caption: 'The realms obey. None of them sing.' },
+};
+
 export function epilogueArtSlide(S) {
   const flags = S && typeof S === 'object' ? S.flags : null;
   if (!flags || typeof flags !== 'object') return null;
   if (flags.veyra_redeemed || flags.veyra_defeated) return EPILOGUE_ART;
   return null;
+}
+
+export function breakerEpilogueArtSlide(S) {
+  const flags = S && typeof S === 'object' ? S.flags : null;
+  if (!flags || typeof flags !== 'object') return null;
+  const end = flags.breaker_end;
+  if (end !== 'crown' && end !== 'betray') return null;
+  return BREAKER_EPILOGUE_ART[end];
 }
 
 const sheetsByActors = new WeakMap();
@@ -205,11 +224,7 @@ function fitScale(doc, slide) {
 
 export const EPILOGUE_CAPTION_DEFEATED = 'The realms rebuilt it together, one colour each.';   // Story Dec 9: the defeated (united realms) ending's next page says the Rift shattered
 
-export function showEpilogueSlide(S, opts) {
-  const base = epilogueArtSlide(S);
-  if (!base) return null;
-  const fl = S.flags;
-  const slide = fl.veyra_defeated && !fl.veyra_redeemed ? { ...base, caption: EPILOGUE_CAPTION_DEFEATED } : base;
+function showPlate(slide, opts) {
   const o = opts || {};
   const doc = o.doc || document;
   const onClose = o.onClose;
@@ -257,4 +272,18 @@ export function showEpilogueSlide(S, opts) {
   el.addEventListener('touchend', close);
   if (doc.addEventListener) doc.addEventListener('keydown', onKey);
   return { el, close };
+}
+
+export function showEpilogueSlide(S, opts) {
+  const base = epilogueArtSlide(S);
+  if (!base) return null;
+  const fl = S.flags;
+  const slide = fl.veyra_defeated && !fl.veyra_redeemed ? EPILOGUE_ART_DEFEATED_PLATE : base;
+  return showPlate(slide, opts);
+}
+
+export function showBreakerEpilogueSlide(S, opts) {
+  const slide = breakerEpilogueArtSlide(S);
+  if (!slide) return null;
+  return showPlate(slide, opts);
 }

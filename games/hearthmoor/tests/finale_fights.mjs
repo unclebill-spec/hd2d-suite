@@ -834,7 +834,7 @@ test('Veyra Betrayed steps behind you, freezes portals, and is shielded only whi
   for (const g of w.ctx.glows) assert.equal(g.kill, true);
 });
 
-test('the Breaker epilogue is text only, plays once, and still unlocks Riftborn', () => {
+test('the Breaker epilogue shows its plate first, then text, plays once, and still unlocks Riftborn', () => {
   function play(flags) {
     const doc = fakeDoc(900, 700);
     globalThis.document = doc;
@@ -851,6 +851,12 @@ test('the Breaker epilogue is text only, plays once, and still unlocks Riftborn'
     fights.tick(1, ctx);
     assert.equal(S.flags.finale_epilogue_seen, 1);
     assert.equal(G.saves, 1);
+    const plateName = flags.breaker_end === 'crown'
+      ? 'epilogue_plate_breaker_crown_frozen_kingdom.png'
+      : 'epilogue_plate_breaker_betray_rule_the_rift.png';
+    assert.equal(doc.body.children[0].children[0].tag, 'img');
+    assert.equal(doc.body.children[0].children[0].src, 'art/finale/epilogue/' + plateName);
+    closeTop(doc);
     assert.equal(doc.body.children[0].children[0].tag, 'p');
     assert.equal(doc.body.children[0].children[0].textContent, pages[0]);
     assert.equal(doc.body.children[0].style.background, '#000');
@@ -883,6 +889,9 @@ test('the Breaker epilogue is text only, plays once, and still unlocks Riftborn'
   host.dlg = null;
   hold.tick(3, { player: { z: 0 } });
   assert.equal(waited.flags.finale_epilogue_seen, 1);
+  assert.equal(doc.body.children[0].children[0].tag, 'img');
+  assert.equal(doc.body.children[0].children[0].src, 'art/finale/epilogue/epilogue_plate_breaker_crown_frozen_kingdom.png');
+  closeTop(doc);
   assert.equal(doc.body.children[0].children[0].tag, 'p');
 });
 
