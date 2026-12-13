@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const staging = '/workspace/hearthmoor-staging/art/burn-20261207';
+const staging = '/workspace/hearthmoor-staging/art/burn-v3';   // v3 (HA-8 readability, Dec 12) replaces v2 burn-20261207
 const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
 
 const pairs = [
