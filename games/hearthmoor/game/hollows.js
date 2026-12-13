@@ -108,7 +108,7 @@ export class Hollows {
                                               : `Stair brazier lit (${n}/3). The charm's flame leans toward it, then grows.`, 2.8);
           if (n === 1) this.templeWraiths();
           this.G.refreshMarkers && this.G.refreshMarkers(); this.G.drawLog && this.G.drawLog();
-          this.G.audio && this.G.audio.sfx('spell');
+          this.G.audio && this.G.audio.sfx('ember_pop'); this.G.audio && this.G.audio.sfx('spell');
           continue;
         }
         if (q.den) {   // the Stray Den's yard lanterns ('Strays of the Rift'): they stay lit at every hour
@@ -118,7 +118,7 @@ export class Hollows {
           this.G.refreshMarkers && this.G.refreshMarkers(); this.G.drawLog && this.G.drawLog();
         } else
         this.G.toast && this.G.toast('The cold-fire brazier catches! It will burn through the dark hours.', 2.6);
-        this.G.audio && this.G.audio.sfx('spell');
+        this.G.audio && this.G.audio.sfx('ember_pop'); this.G.audio && this.G.audio.sfx('spell');
       }
     }
   }

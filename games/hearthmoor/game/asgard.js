@@ -778,6 +778,7 @@ export class Asgard {
     this.pend = this.pend.filter((s) => {
       s.t -= dt; if (s.t > 0) return true;
       this.fxAt(c, s.kind === 'beam' ? 'rune_beam' : s.kind === 'chain' ? 'chain_lightning' : s.boss === 'sentinelprime' ? 'sentinel_slam' : s.boss === 'aurelion' ? 'light_bolt' : 'strike_bolt', s.x, c.heightAt(s.x, s.z), s.z, { duration: 0.7, fadeIn: 0 });
+      if (s.kind === 'storm') this.G.audio && this.G.audio.sfx('thunder_crack');
       if (Math.hypot(p.x - s.x, p.z - s.z) < s.r && this.G.combat && this.G.combat.hurtPlayer) this.G.combat.hurtPlayer(s.dmg, { x: s.x, z: s.z, lightning: s.kind !== 'ring' }, 0.5);
       return false;
     });

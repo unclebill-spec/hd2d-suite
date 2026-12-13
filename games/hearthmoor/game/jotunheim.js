@@ -505,6 +505,7 @@ export class Jotunheim {
       t += dt;
       const warm = JT_FX.jotunheim.some(([n, [x, z]]) => n === 'cold_flame' && Math.hypot(p.x - x, p.z - z) < 3.2);
       if (warm) t = Math.max(0, t - dt * 12);
+      if ((this.gustT = (this.gustT == null ? 8 + Math.random() * 6 : this.gustT) - dt) <= 0) { this.gustT = 8 + Math.random() * 6; G.audio && G.audio.sfx('wind_gust'); }
     } else t = Math.max(0, t - dt * 2);
     this.frostT = t;
     const slow = Math.min(FROST_MAX, t / 5 * 0.01) * (compActive(this.G.S) === 'ulfar' ? 0.5 : 1);   // Ulfar's aura: frostResist 0.5

@@ -89,7 +89,7 @@ export class HelBoss {
       return;
     }
     if (e.which === 'mordrath') {
-      if (e.ph0 !== ph) { e.ph0 = ph; this.swapRole(e, MORDRATH_ROLES[ph - 1]); if (ph > 1 && MORDRATH_CALL[ph - 2]) G.toast(MORDRATH_CALL[ph - 2], 3.6); }
+      if (e.ph0 !== ph) { if (e.ph0) G.audio && G.audio.sfx('boss_phase_surge'); e.ph0 = ph; this.swapRole(e, MORDRATH_ROLES[ph - 1]); if (ph > 1 && MORDRATH_CALL[ph - 2]) G.toast(MORDRATH_CALL[ph - 2], 3.6); }
       if (this.bt <= 0 && near) { this.bt = ph === 1 ? 4.6 : 3.8; this.strike('sweep', p.x, p.z, 26, 1.0, 2.0); }
       if (ph === 1 && this.bt2 <= 0 && near) { this.bt2 = 6.5; const [x, z] = O9_CHAINS[Math.floor(Math.random() * O9_CHAINS.length)]; this.strike('chain', (x + p.x) / 2, (z + p.z) / 2, 20, 1.5, 1.6); }
       if (ph >= 2 && !e.p2) { e.p2 = 1; [[-4.0, 3.0, 'shade'], [4.0, 3.0, 'shade'], [0.0, 5.0, 'soul_wraith']].forEach(([x, z, r], i) => this.h.foe({ id: 'md_m' + i, role: r, pos: [e.a.x + x, e.a.z + z] }, () => {})); }

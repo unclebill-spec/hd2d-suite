@@ -671,7 +671,7 @@ export class Niflheim {
   tickBoss(dt) {
     const e = this.boss, c = this.ctx, G = this.G; if (!e || e.state === 'dead' || e.state === 'gone') return;
     const p = c.player, ph = this.phaseOf(e); e.phaseN = ph;
-    if (e.ph0 !== ph) { e.ph0 = ph; const r = PHASE_ROLE[e.which]; if (r && r[ph - 1]) this.swapRole(e, r[ph - 1]); }   // each phase is its own role in the boss sheet (decision 1)
+    if (e.ph0 !== ph) { if (e.ph0) G.audio && G.audio.sfx('boss_phase_surge'); e.ph0 = ph; const r = PHASE_ROLE[e.which]; if (r && r[ph - 1]) this.swapRole(e, r[ph - 1]); }   // each phase is its own role in the boss sheet (decision 1)
     if (e.which === 'veyra') return this.tickVeyra(e, ph, dt);
     this.bt -= dt; if (this.bt <= 0 && Math.hypot(e.a.x - p.x, e.a.z - p.z) < 14) { this.bt = ph === 1 ? 5.2 : 4.0; this.strike('ring', p.x, p.z, e.which === 'kael' ? 22 : 20, 1.0, 1.6); }
     if (ph >= 2 && !e.p2) {

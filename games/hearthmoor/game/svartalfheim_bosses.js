@@ -92,6 +92,7 @@ export class GorrakFight {
     if (e.plateOpen > 0) this.fx('coldfire_motes', a.x + 0.4, a.y + 0.55 * k * 0.8, a.z + 0.05);
   }
   phase(e, n) {
+    if (e.ph) this.G.audio && this.G.audio.sfx('boss_phase_surge');
     e.ph = n; const a = e.a;
     this.fx('rune_slam', a.x, a.y + 0.03, a.z); this.fx('ember_pop', a.x, a.y + 3, a.z + 0.1);
     if (n === 2) { this.tell('Gorrak: "THE CHAINS ARE GONE!" His plates overheat: open a quench valve into his path!', 3.6); a.speed0 = a.speed0 || a.speed; e.plateT = 4; }

@@ -166,6 +166,7 @@ export class AlfFoes {
     if (e.phase === 3) this.hunger(e, dt, d);
   }
   sylPhase(e, n) {
+    if (e.phase) this.G.audio && this.G.audio.sfx('boss_phase_surge');
     e.phase = n; const a = e.a;
     this.fx('drain_nova', a.x, a.y + 0.04, a.z); this.fx('beam_hit', a.x, a.y + 3, a.z + 0.1);
     if (n === 2) {

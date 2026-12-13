@@ -661,7 +661,7 @@ function drawVitals(ctx) {
     const top = bag.offsetTop + bag.offsetHeight + 4;
     if (last.vtop !== top) { last.vtop = top; v.style.top = top + 'px'; }
   }
-  if (v) { const low = hp / max < 0.3; if (last.low !== low) { last.low = low; v.classList.toggle('low', low); } }
+  if (v) { const low = hp / max < 0.3; if (last.low !== low) { if (low) G.audio.sfx('low_hp'); last.low = low; v.classList.toggle('low', low); } }
   const near = $('mainGlyph') && $('mainGlyph').textContent === '💬';
   if (last.talk !== near) { last.talk = near; $('padMain').classList.toggle('talk', near); }
 }

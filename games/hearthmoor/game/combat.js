@@ -412,7 +412,7 @@ export class Combat {
     a.flashT = this.flashOK() ? 0.12 : 0;
     this.number(dmg, a.x, a.y + (e.D.float ? 2.1 : 1.9), a.z, color);
     if (ctx.effects) ctx.effects.spawn('hit_spark', a.x, a.y + (e.a.lift || 0), a.z + 0.1);
-    this.G.audio.sfx('hit');
+    this.G.audio.sfx(this._procHit && this.lastCrit ? 'crit_hit' : 'hit');
     if (push && src) this.shove(a, a.x - src.x, a.z - src.z, push * (e.a.role === 'golem' || e.D.heavy ? (e.D.boss ? 0.15 : 0.35) : 1));
     if (!this.peace && (e.state === 'idle' || e.state === 'home')) e.state = 'chase';
     this.firstAggro(e);   // [STORY 2026-12-12] a hit from range wakes a silent boss too
@@ -433,7 +433,7 @@ export class Combat {
     const ctx = this.ctx, a = e.a;
     e.state = 'dead'; e.t = 0; a.act = null;
     if (!quiet) {
-      this.G.audio.sfx('defeat');
+      this.G.audio.sfx(e.D.boss ? 'boss_defeat' : 'defeat');
       if (ctx.effects) ctx.effects.spawn(a.role === 'wraith' ? 'glyph_burst' : 'impact', a.x, a.y, a.z + 0.05);
       if (!e.sp.once) this.defeated[this.area + ':' + e.id] = e.D.respawn || RESPAWN;   // rift waves and rares don't wander back
       if (e.D.boss) { this.G.toast && this.G.toast(`${e.D.name} falls! Heart-light spills out as a Legendary.`, 3.2); this.G.S.bosses = { ...(this.G.S.bosses || {}), [e.id]: (this.G.S.bosses?.[e.id] || 0) + 1 }; }
@@ -548,6 +548,7 @@ export class Combat {
   hurtPlayer(dmg, src, push = 0.3) {
     const ctx = this.ctx, p = ctx.player, G = this.G;
     if (p.iframes > 0 && p.roll && !G.downed && this.hasForesight()) this.foreUntil = performance.now() + 60000;   // [VANAHEIM] Foresight Charm: a dodged hit -> +5% crit 60 s
+    if (p.iframes > 0 && p.roll && !G.downed) { this.G.audio.sfx('dodge_graze'); return false; }   // a hit dodged by the roll
     if (G.downed || this.godT > 0 || p.iframes > 0) return false;
     dmg *= (MODES[G.S.mode] || MODES.adventurer).hurt;   // Story / Adventurer / Hero
     if (this.skin) dmg = Math.max(1, Math.round(dmg * this.skin.take));   // Stone Skin: -40 % damage taken
@@ -587,7 +588,7 @@ export class Combat {
       this.st -= (6 + dmg * 1.5) * M.guardSt; this.stT = PLAYER.regenDelay;
       if (ctx.effects) ctx.effects.spawn('hit_spark', p.x + fv[0] * 0.3, p.y, p.z + fv[1] * 0.3 + 0.1);
       G.audio.sfx('guard');
-      if (this.st <= 0) { this.st = 0; ctx.release('defend'); G.toast('Guard broken!', 1.2); }
+      if (this.st <= 0) { this.st = 0; ctx.release('defend'); G.toast('Guard broken!', 1.2); G.audio.sfx('guard_break'); }
     } else { G.audio.sfx('hurt'); dmg = Math.max(CAPS.minHit, Math.round(dmg)); }   // gearfx: a hit that connects deals at least 1
     G.S.hp = Math.max(0, G.S.hp - dmg);
     if (this.ward && this.ward.refl > 0 && foe && foe.state !== 'dead' && foe.state !== 'gone') this.ignite(foe, Math.max(1, Math.round(raw * this.ward.refl)));   // Flame Ward: 10 % of the blow comes back as a burn (Moss Ward has no refl)

@@ -37,7 +37,7 @@ const v = (b, n) => [b, ...Array.from({ length: n - 1 }, (_, i) => b.replace(/(\
 const SFX = {
   swing: [['melee_swing'], 0.5, 0], hit: [[...v('melee_hit', 3), 'hit_juice_1', 'hit_juice_2', 'hit_juice_3'], 0.6, 60], hurt: [['hurt'], 0.6, 150],
   guard: [['guard'], 0.55, 0], dodge: [['dodge'], 0.45, 0], defeat: [['defeat'], 0.55, 100], down: [['down'], 0.65, 0],
-  rumble: [['rumble', 'thunder_far'], 0.5, 3000], spell: [['spell_coldfire'], 0.5, 0],
+  rumble: [['rumble', 'thunder_far', 'thunder_roll_far'], 0.5, 3000], spell: [['spell_coldfire'], 0.5, 0],
   spell_light: [['spell_light'], 0.5, 0, 'spell'], spell_dark: [['spell_dark'], 0.5, 0, 'spell'], spell_nature: [['spell_nature'], 0.5, 0, 'spell'],
   heal: [['heal'], 0.45, 400, 'save'], pickup: [['loot_pickup', 'pickup_juice_1', 'pickup_juice_2', 'pickup_juice_3'], 0.5, 80],
   coin: [['coin_pickup', 'coin_juice_1', 'coin_juice_2'], 0.5, 80, 'pickup'], chest: [['chest_open'], 0.6, 0, 'pickup'],
@@ -62,6 +62,11 @@ const SFX = {
   secret: [['secret_found_chime'], 0.5, 400, 'quest'], pet_biscuit: [['pet_biscuit_chirp'], 0.45, 0, 'pickup'],
   bifrost_gate: [['bifrost_gate_whoosh'], 0.55, 0, 'portal'], rest: [['inn_rest_chime'], 0.5, 0, 'quest'],
   hollis_ribbit: [['vanaheim_hollis_ribbit'], 0.4, 1500, null],
+  crit_hit: [['crit_hit'], 0.6, 60, 'hit'], guard_break: [['guard_break'], 0.6, 0, 'guard'],
+  dodge_graze: [['dodge_graze'], 0.45, 150, 'dodge'], low_hp: [['low_hp_pulse'], 0.45, 4000, null],
+  boss_defeat: [['boss_defeat'], 0.65, 0, 'defeat'], boss_phase_surge: [['boss_phase_surge'], 0.6, 0, 'boss_phase'],
+  thunder_crack: [['thunder_crack'], 0.55, 1500, 'rumble'], thunder_roll_far: [['thunder_roll_far'], 0.45, 3000, 'rumble'],
+  wind_gust: [['wind_gust'], 0.35, 6000, null], ember_pop: [['hearth_ember_pop'], 0.4, 200, 'spell'],
 };
 // area -> ambience bed (looped on the ambient bus, so music ducks it like the plucks); Asgard exteriors per pack3/README
 const BEDS = { asgard: 'amb_asgard_loop', gs_hall: 'amb_asgard_loop', gs_temple: 'amb_asgard_loop', reliquary: 'amb_asgard_loop', reliquary2: 'amb_asgard_loop',
