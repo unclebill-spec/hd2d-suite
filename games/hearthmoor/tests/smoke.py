@@ -3245,7 +3245,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                   // gear14: Tova's root menu is still 5 services (not 3 slots). The 3 old slots are temperMenu's group picker.
                   return { rr: w.rr, k0, k1: Object.keys(w.mods), kept: kept.pages[0], again, opts: G.forge.tova().choice.options.length, groups: G.forge.temperMenu().choice.options.map((o) => o.label) }; })()""")
                 T.step("Orri: a rune-stone rerolls one stat (keep new), no stone = no reroll; Tova offers 5 services, temper groups into Weapons / Armour / Jewellery",
-                       rr["rr"] == 1 and len(rr["k1"]) == len(rr["k0"]) and set(rr["k1"]) != set(rr["k0"]) and "stone likes you" in rr["kept"] and "No stone" in rr["again"] and rr["opts"] == 5 and rr["groups"][:3] == ["Weapons", "Armour", "Jewellery"], orri=rr)
+                       rr["rr"] == 1 and len(rr["k1"]) == len(rr["k0"]) and set(rr["k1"]) != set(rr["k0"]) and rr["kept"] in ("Ha! The stone likes you. Don't let it go to your head. Or do. It's your head.", "There! A better stat, and I didn't even have to shout.", "Hm. It chose well. Don't tell it I said so.") and "No stone" in rr["again"] and rr["opts"] == 5 and rr["groups"][:3] == ["Weapons", "Armour", "Jewellery"], orri=rr)
                 sk = T.ev("""(() => { const G = window.__hm, S = G.S, F = G.forge, LO = G.LO;
                   // gear14: slotPick shows Weapons / Armour / Jewellery before the piece. Match the piece by its slot label (main hand / neck).
                   const opt = (menu, label) => menu.choice.options.find((o) => o.label === label || o.label.includes(label));
