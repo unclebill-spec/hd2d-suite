@@ -182,7 +182,7 @@ export class Hollows {
       p.x = q.to[0]; p.z = q.to[1]; p.y = b.y1; p.lift = 0; this.b = null;
       if (ctx.effects) ctx.effects.spawn('glitter', p.x, p.y + 0.1, p.z + 0.05, { duration: 0.7 });
       const S = this.G.S; S.found = S.found || {};
-      if (q.secret && !S.found[q.id || 'bounce']) { S.found[q.id || 'bounce'] = 1; this.G.toast && this.G.toast(q.secret, 2.6); this.G.audio && this.G.audio.sfx('quest'); this.G.factions && this.G.factions.onSecret(); }
+      if (q.secret && !S.found[q.id || 'bounce']) { S.found[q.id || 'bounce'] = 1; this.G.toast && this.G.toast(q.secret, 2.6); this.G.factions && this.G.factions.onSecret(); }
     }
   }
 }

@@ -110,7 +110,7 @@ export class Factions {
   }
   onRare(R) { this.add(this.realm(), MERIT.rare + MERIT.rareTrait * Math.max(0, (R.traits || []).length - 1), 'rare'); }
   onBoss() { this.add(this.realm(), MERIT.boss, 'boss'); }
-  onSecret() { this.add('gnome', MERIT.secret, 'secret'); }
+  onSecret() { this.G.audio && this.G.audio.sfx('secret'); this.add('gnome', MERIT.secret, 'secret'); }
   onRiddle() { this.add('gnome', MERIT.riddle, 'riddle'); }
   onSmuggle() { this.add('corsair', MERIT.smuggle, 'smuggle'); this.add('hearth', -MERIT.rival, 'rival'); }
   // rewards usable now (Friend rank)

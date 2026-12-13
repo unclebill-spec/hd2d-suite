@@ -495,7 +495,7 @@ async function go(to, spawnKey, how) {
   if (G.busy) return; G.busy = true;
   const f = $('fade'); f.className = how === 'portal' ? 'portal on' : 'on';
   if (how !== 'portal') G.audio.sfx('door');
-  if (how === 'portal') { G.audio.sfx('portal'); const p = G.ctx.player; G.ctx.effects && G.ctx.effects.spawn('sparkle_burst', p.x, p.y, p.z); }
+  if (how === 'portal') { G.audio.sfx(to === 'bifrost' || spawnKey === 'from_bifrost' ? 'bifrost_gate' : 'portal'); const p = G.ctx.player; G.ctx.effects && G.ctx.effects.spawn('sparkle_burst', p.x, p.y, p.z); }
   await new Promise((r) => setTimeout(r, how === 'portal' ? 620 : 380));
   G.S.pos = null;
   try { await loadArea(to, spawnKey); } catch (e) { console.error(e); }

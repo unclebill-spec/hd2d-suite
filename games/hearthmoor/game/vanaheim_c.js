@@ -195,7 +195,7 @@ export function wireStageC(vh, G, area) {
     STARS.forEach((p, i) => vh.spot({ pos: p, r: 0.9, label: 'Read the stars', show: () => night() && mood(G.S) >= 0 && !((f.vh_stars_seen || {})[i]) && !f.vh_stars_done,
       act: () => { const before = f.vh_stars || 0, n = readStar(G.S, i); if (n > before && G.toast) G.toast(`Stars read: ${n}/3`, 2); } }));
     // Same centre as the fizzing spring. Unshifted so at night, inside his radius, he wins the tie; the coin toss stays reachable farther out.
-    vh.spots.unshift({ pos: HOLLIS.pos, r: HOLLIS.r, label: 'A frog in a crown?', show: () => night() && !f.vh_hollis, act: () => vh.talk('hollis', 'Hollis') });
+    vh.spots.unshift({ pos: HOLLIS.pos, r: HOLLIS.r, label: 'A frog in a crown?', show: () => night() && !f.vh_hollis, act: () => { G.audio && G.audio.sfx('hollis_ribbit'); vh.talk('hollis', 'Hollis'); } });
     if (HUSHED(G.S) && G.toast) G.toast(hushedBark(G.S), 3);
   }
   if (area === 'vh_garden') {

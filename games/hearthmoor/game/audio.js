@@ -54,6 +54,14 @@ const SFX = {
   thunder_rune: [['thunder_rune', 'thunder_rune_juice_1', 'thunder_rune_juice_2'], 0.55, 200, 'rumble'], raven: [v('raven_caw', 3), 0.35, 1500, null],
   bloom_hit: [['harvest', 'pickup_juice_1', 'pickup_juice_2', 'pickup_juice_3'], 0.5, 0, 'lampchime'], bloom_perfect: [['bloom_perfect'], 0.55, 0, 'pickup'],
   bloom_miss: [['bloom_miss'], 0.45, 0, 'blip'], bloom_win: [['stinger_quest_complete'], 0.55, 0, 'quest'], bloom_lose: [['bloom_lose'], 0.5, 0, 'blip'],
+  moss_ward_cast: [['moss_ward_cast'], 0.5, 0, 'spell'], moss_ward_hit: [['moss_ward_hit'], 0.5, 120, null], moss_ward_break: [['moss_ward_break'], 0.55, 0, null],
+  spell_frost: [['spell_frost'], 0.5, 0, 'spell'], frost_nova_burst: [['frost_nova_burst'], 0.55, 0, null], spell_fire: [['spell_fire'], 0.5, 0, 'spell'],
+  rune_trap_burst: [['rune_trap_burst'], 0.55, 0, null], bloom_heal: [['bloom_heal'], 0.45, 400, 'heal'],
+  enemy_windup: [['enemy_windup'], 0.3, 250, null], enemy_bolt_frost: [['enemy_bolt_frost'], 0.45, 150, null], shard_hound_snap: [['shard_hound_snap'], 0.5, 0, null],
+  enemy_slam: [['enemy_slam'], 0.55, 0, null], ui_cooldown: [['ui_cooldown'], 0.35, 250, null],
+  secret: [['secret_found_chime'], 0.5, 400, 'quest'], pet_biscuit: [['pet_biscuit_chirp'], 0.45, 0, 'pickup'],
+  bifrost_gate: [['bifrost_gate_whoosh'], 0.55, 0, 'portal'], rest: [['inn_rest_chime'], 0.5, 0, 'quest'],
+  hollis_ribbit: [['vanaheim_hollis_ribbit'], 0.4, 1500, null],
 };
 // area -> ambience bed (looped on the ambient bus, so music ducks it like the plucks); Asgard exteriors per pack3/README
 const BEDS = { asgard: 'amb_asgard_loop', gs_hall: 'amb_asgard_loop', gs_temple: 'amb_asgard_loop', reliquary: 'amb_asgard_loop', reliquary2: 'amb_asgard_loop',

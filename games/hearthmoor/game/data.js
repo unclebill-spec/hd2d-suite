@@ -724,7 +724,7 @@ const OT = {
                 'Cold fire burns truest in the dark. Set the charm on the altar at dusk or after. I\'ll ring the old bell.'],
         choice: { id: 'tm_rite', options: [
           ...(dark(S) ? [{ label: 'It\'s dark. I\'m ready.', pick: (G) => { go(G); return { pages: ['Then go. I\'ll be right behind you.'] }; } }] : []),
-          { label: 'Rest on a refugee cot until dusk.', pick: (G) => { go(G); if (G.ctx) G.ctx.clock.set(0.76); G.S.t = G.ctx ? G.ctx.clock.t : 0.76;
+          { label: 'Rest on a refugee cot until dusk.', pick: (G) => { go(G); G.audio && G.audio.sfx('rest'); if (G.ctx) G.ctx.clock.set(0.76); G.S.t = G.ctx ? G.ctx.clock.t : 0.76;
               return { pages: ['The cot is lumpy, the blanket smells of goats, and you sleep like a stone. Dusk comes blue.'] }; } },
           { label: 'Not yet.', cancel: true, pick: () => ({ pages: ['The altar will wait. It\'s had practice.'] }) },
         ] },

@@ -184,7 +184,7 @@ export class Pets {
       if (b > (own.bond || 1)) { own.bond = b; p.bond = b; up = true; }
     }
     G.toast && G.toast(up ? `${p.name}'s bond grows: ${'♥'.repeat(p.bond)}${'♡'.repeat(3 - p.bond)}` : `${p.name} crunches the biscuit and glows twice as bright.`, 2.4);
-    G.audio && G.audio.sfx('pickup');
+    G.audio && G.audio.sfx('pet_biscuit');
     return { ok: true, up, bond: p.bond, fed: own.fed };
   }
   // ---------------------------------------------------------------- aura effects that need the world

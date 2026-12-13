@@ -20,8 +20,8 @@ const GOLEM_ROLES = ['golem', 'eldergolem', 'icegolem', 'mushgolem'];   // first
 const LAVA = '#ff7a1a', HOT = '#ffd27a';
 const HOUND = { name: 'Magma hound', hp: 110, dmg: 13, reach: 1.4, speed: 2.6 };
 const HOUND_ROLES = ['magma_hound'];
-const SCHOOL_KIND = { root: 'nature', golem: 'nature', skin: 'nature', hound: 'nature', nova: 'light', chain: 'light', ward: 'light', spirits: 'dark', veil: 'dark', swarm: 'dark' };
-const spellSfx = (S) => { const sc = S.school || SCHOOL_KIND[S.kind]; return sc ? 'spell_' + sc : 'spell'; };
+const SCHOOL_KIND = { root: 'nature', golem: 'nature', skin: 'nature', hound: 'nature', nova: 'light', chain: 'light', ward: 'light', swarm: 'dark', lance: 'frost', fnova: 'frost', veil: 'frost', spirits: 'frost', igolem: 'frost', firewave: 'fire', magma: 'fire', pierce: 'fire' };
+const spellSfx = (S) => { if (S.absorb != null) return 'moss_ward_cast'; const sc = S.school || SCHOOL_KIND[S.kind]; return sc ? 'spell_' + sc : 'spell'; };
 // [HMFX48] cast flourishes from the shared hm_fx48 atlas, GD order: blue -> violet -> flame_blue (names matched to the Frostweave / Cold Fire spells)
 const HMFX_CAST = { lance: 'spell_cast_blue', fnova: 'impact_blue', igolem: 'portal_blue',   // blue
   veil: 'buff_aura_violet', spirits: 'wisps_violet',                                          // violet
@@ -348,6 +348,7 @@ export class Combat {
     a.act = null;
     this.ctx.actors.act(a, 'attack', { dur: e.D.windup / 0.42 });
     e.state = 'attack'; e.t = 0; e.fired = false;
+    if (dist(a, p) <= 8) this.G.audio && this.G.audio.sfx('enemy_windup');
     const W = e.D.wave;   // the boss: every Nth slam is a rune shockwave, telegraphed by a rune circle under it
     e.waveNow = !!W && ((e.swings = (e.swings || 0) + 1) % W.every === 0);
     if (e.waveNow && this.ctx.effects) {
@@ -365,6 +366,7 @@ export class Combat {
       const tx = from[0] + ddx / L * reach, tz = from[2] + ddz / L * reach;
       const f = ctx.effects && ctx.effects.spawn(D.bolt || 'coldfire_bolt', from[0], from[1], from[2], { to: [tx, ctx.heightAt(tx, tz), tz] });
       if (f) this.projs.push({ f, owner: 'enemy', dmg: D.dmg, r: 0.55, src: a });
+      if (f && (D.bolt == null || D.bolt === 'coldfire_bolt')) this.G.audio && this.G.audio.sfx('enemy_bolt_frost');
       return;
     }
     const fv = FV[a.facing] || [0, 1];
@@ -373,13 +375,16 @@ export class Combat {
       const k = D.scale || 1, sx = a.x + fv[0] * 0.9 * k, sz = a.z + fv[1] * 0.9 * k;
       for (let i = 0; i < 3 * k; i++) ctx.burst('footstep_dust', sx + (i - 1) * 0.3 * k / 1.5, a.y + 0.05, sz + 0.05);
     }
+    if ((e.a.role === 'golem' || D.slam) && !e.waveNow) this.G.audio && this.G.audio.sfx('enemy_slam');
     if (e.waveNow) {   // rune shockwave: a ring all round the boss (dodge-roll through it, or be out of range)
       const W = D.wave;
       if (ctx.effects) { ctx.effects.spawn('rune_slam', a.x, a.y + 0.03, a.z); ctx.effects.spawn('earth_burst', a.x, a.y, a.z + 0.05); }
+      this.G.audio && this.G.audio.sfx('enemy_slam');
       if (this.G.glow) this.G.glow.pool(a.x, a.z, D.glow || '#f2a63a', 1.4);
       if (d <= W.r && Math.abs(p.y - a.y) < 1.0) this.hurtPlayer(W.dmg, a, 0.6);
       return;
     }
+    if (d <= D.reach + 0.3 && (fv[0] * dx + fv[1] * dz) / d > 0.25 && (e.a.role === 'mini_shard_hound' || e.id === 'mini_shard_hound' || (D.name || '').endsWith('Crystal-Shard Hound'))) this.G.audio && this.G.audio.sfx('shard_hound_snap');
     if (d <= D.reach + 0.3 && (fv[0] * dx + fv[1] * dz) / d > 0.25 && this.hurtPlayer(D.dmg, a, D.push) && D.chill) {
       this.st = Math.max(0, this.st - D.chill); this.stT = PLAYER.regenDelay;   // frost golem: the cold saps your stamina
       if (ctx.effects) ctx.effects.spawn('frost_puff', p.x, p.y + 0.4, p.z + 0.05);
@@ -555,6 +560,7 @@ export class Combat {
     if (this.ward && this.ward.absorb > 0 && dmg > 0) {   // Moss Ward: soak the next absorb points; a fully eaten hit pops 'Absorbed' and does not connect
       const had = this.ward.absorb, soaked = mossAbsorb(this.ward, dmg);
       if (this.ward.absorb < had) this.mossFx('moss_ward_hit', this.ward.f);   // art: optional rim flash on an absorbed hit
+      if (this.ward.absorb < had) this.G.audio && this.G.audio.sfx('moss_ward_hit');
       dmg = soaked.dmg;
       if (soaked.ended) this.endWard();
       if (soaked.absorbedAll) { this.number('Absorbed', p.x, p.y + 2.0, p.z, PAL.white); return true; }
@@ -638,7 +644,7 @@ export class Combat {
     this.G.audio.sfx('dodge');
     return true;
   }
-  tired() { const v = document.getElementById('vitals'); if (v) { v.classList.remove('tired'); void v.offsetWidth; v.classList.add('tired'); } }
+  tired() { const v = document.getElementById('vitals'); if (v) { v.classList.remove('tired'); void v.offsetWidth; v.classList.add('tired'); } this.G.audio && this.G.audio.sfx('ui_cooldown'); }
   nearestEnemy(from, maxd, skip = []) {
     let best = null, bd = maxd;
     for (const e of this.alive()) { if (skip.includes(e)) continue; const d = dist(e.a, from); if (d < bd) { bd = d; best = e; } }
@@ -728,6 +734,7 @@ export class Combat {
       fx.spawn('bloom_ring', p.x, p.y, p.z + 0.05); fx.spawn('healing_petals', p.x, p.y, p.z + 0.06);
       { const hx = ctx.hmfx, hn = HMFX_HEAL.heal, hm = hx && hn && hx.meta.effects[hn]; if (hm) hx.spawn(hn, p.x, p.y, p.z + 0.06, hm.loop ? { duration: 1.2 } : {}); } // [HMFX48] heal spell
       { const b = this.G.burn; if (b) b.heal(p); } // [BURN] healing_sparkle over the player
+      this.G.audio && this.G.audio.sfx('bloom_heal');
       if (this.G.glow) this.G.glow.pool(p.x, p.z, this.G.glow.colorOf('bloom_ring'));
       this.heal(S.heal);
       if (this.summon) this.summon.hp = Math.min(this.summon.D.hp, this.summon.hp + S.heal);
@@ -785,6 +792,7 @@ export class Combat {
         fxo.remove(tr.armed);
         (T && T.burst ? T.g : ctx.effects).spawn(T && T.burst ? T.burst : 'glyph_burst', tr.x, tr.y, tr.z + 0.04);
         { const b = this.G.burn; if (b) b.burst(tr); } // [BURN] arcane_burst_violet when the trap triggers
+        this.G.audio && this.G.audio.sfx('rune_trap_burst');
         if (near) for (const e of this.alive()) if (Math.hypot(e.a.x - tr.x, e.a.z - tr.z) < tr.S.radius * (T ? T.rad : 1) * this.M.trapRadius + e.D.r) { this.hitFoe(e, this.out('spell', tr.S.dmg * (T ? T.mul : 1)), tr, 0.3, PAL.gold); e.cd = Math.max(e.cd, 1.6); }   // gearfx: trap
         tr.done = true;
       }
@@ -951,6 +959,7 @@ export class Combat {
     const w = this.ward; if (!w) return;
     if (w.f) {
       if (w.absorb != null) this.mossFx('moss_ward_end', w.f);   // Moss Ward breaks / expires: the shell cracks (art: moss_ward_end)
+      if (w.absorb != null) this.G.audio && this.G.audio.sfx('moss_ward_break');
       w.f[0].remove(w.f[1]);
     }
     if (w.light) w.light.kill = true;
@@ -1090,6 +1099,7 @@ export class Combat {
     const ctx = this.ctx, p = ctx.player;
     if (this.calFx('frost_nova')) this.frostFx('frost_nova', 'frost_puff', p.x, p.y, p.z + 0.05, { duration: 0.9, fadeIn: 0 });   // Niflheim's pack row stays first
     else if (!(this.G.burn && this.G.burn.nova(p.x, p.y, p.z + 0.05))) this.frostFx('frost_nova', 'frost_puff', p.x, p.y, p.z + 0.05, { duration: 0.9, fadeIn: 0 }); // [BURN] frost_nova decal, else the stock frost_puff
+    this.G.audio && this.G.audio.sfx('frost_nova_burst');
     if (ctx.addGlow) ctx.addGlow(p.x, p.y, p.z, { color: FROST, intensity: 8, range: 4.6, life: 0.7, fadeIn: 0.05, lift: 0.4 });
     const hit = [];
     for (const e of this.alive()) {

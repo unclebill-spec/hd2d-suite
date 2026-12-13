@@ -52,7 +52,7 @@ Pack 1 (39 files): Kenney CC0 1.0 and originals, per the rows below. Packs 2, 3 
 | sfx/guard.ogg | Kenney impact-sounds / impactMetal_medium_000.ogg (https://kenney.nl/assets/impact-sounds) | Kenney (kenney.nl) | CC0 1.0 |
 | sfx/heal.ogg | Kenney digital-audio / powerUp2.ogg (https://kenney.nl/assets/digital-audio) | Kenney (kenney.nl) | CC0 1.0 |
 | sfx/hurt.ogg | Kenney impact-sounds / impactPunch_heavy_000.ogg (https://kenney.nl/assets/impact-sounds) | Kenney (kenney.nl) | CC0 1.0 |
-| sfx/levelup_chime.ogg | Kenney digital-audio / zapThreeToneUp.ogg (https://kenney.nl/assets/digital-audio) | Kenney (kenney.nl) | CC0 1.0 |
+| sfx/levelup_chime.ogg | procedural: `hearthmoor-staging/sound-1212-ui-moments/gen_ui_moments_1212.py` (numpy/scipy additive synthesis, no samples) | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
 | sfx/loot_pickup.ogg | Kenney rpg-audio / handleSmallLeather.ogg (https://kenney.nl/assets/rpg-audio) | Kenney (kenney.nl) | CC0 1.0 |
 | sfx/melee_hit.ogg | Kenney impact-sounds / impactPunch_medium_000.ogg (https://kenney.nl/assets/impact-sounds) | Kenney (kenney.nl) | CC0 1.0 |
 | sfx/melee_hit_2.ogg | Kenney impact-sounds / impactPunch_medium_001.ogg (https://kenney.nl/assets/impact-sounds) | Kenney (kenney.nl) | CC0 1.0 |
@@ -140,3 +140,21 @@ Pack 1 (39 files): Kenney CC0 1.0 and originals, per the rows below. Packs 2, 3 
 | sfx/finale_warden_seam_crack.ogg | procedural: hearthmoor-staging/sound-1207/finale/hs-sound-alt/gen_finale_sfx.py | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
 | sfx/finale_warden_shard_throw.ogg | procedural: hearthmoor-staging/sound-1207/finale/hs-sound-alt/gen_finale_sfx.py | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
 | sfx/finale_warden_slow_field_loop.ogg | procedural: hearthmoor-staging/sound-1207/finale/hs-sound-alt/gen_finale_sfx.py | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
+| sfx/moss_ward_cast.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/moss_ward_hit.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/moss_ward_break.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/spell_frost.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/frost_nova_burst.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/spell_fire.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/rune_trap_burst.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/bloom_heal.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/enemy_windup.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/enemy_bolt_frost.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/shard_hound_snap.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/enemy_slam.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/ui_cooldown.ogg | procedural: Hearthmoor Sound `gen_gaps_1212.py` (staging sound-1212-gaps, 2026-12-12) | Hearthmoor Sound (Grok Bot) for Burning Bush Productions | CC0 1.0 (original work) |
+| sfx/secret_found_chime.ogg | procedural: `hearthmoor-staging/sound-1212-ui-moments/gen_ui_moments_1212.py` (numpy/scipy additive synthesis, no samples) | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
+| sfx/pet_biscuit_chirp.ogg | procedural: `hearthmoor-staging/sound-1212-ui-moments/gen_ui_moments_1212.py` (numpy/scipy additive synthesis, no samples) | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
+| sfx/bifrost_gate_whoosh.ogg | procedural: `hearthmoor-staging/sound-1212-ui-moments/gen_ui_moments_1212.py` (numpy/scipy additive synthesis, no samples) | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
+| sfx/inn_rest_chime.ogg | procedural: `hearthmoor-staging/sound-1212-ui-moments/gen_ui_moments_1212.py` (numpy/scipy additive synthesis, no samples) | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
+| sfx/vanaheim_hollis_ribbit.ogg | procedural: `hearthmoor-staging/sound-1212-ui-moments/gen_ui_moments_1212.py` (numpy/scipy additive synthesis, no samples) | Hearthmoor Sound (Grok Bot) for Will Weathersbee | original, made for Hearthmoor, (c) Burning Bush Productions |
