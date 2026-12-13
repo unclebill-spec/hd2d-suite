@@ -2,6 +2,15 @@
 
 Dates are America/New_York. Newest first. Keep this current with every change you push.
 
+## 2026-12-12 (America/New_York): Hearthmoor bundle-1213 (branch hearthmoor-bundle-1213, off bundle-1212 80199d90, not live)
+
+- Art: burn v3 (HA-8 readability) drop-in, byte-identical to hearthmoor-staging/art/burn-v3: art/burn/burn_fx.png, burn_props.png, burn_minis.png (+ the Niflheim burn_minis copy). Pixels only, JSON unchanged. tests/burn_art.mjs now compares against burn-v3. check_palette.py 0 failing.
+- Audio (byte-identical): Sound's 24 de-clipped SFX + 3 seamless loops (amb_helheim_loop, finale_aud_shield_lane_loop, coldfire_crackle_loop; the loops version of coldfire supersedes the de-clip one). 13 gaps SFX (Moss Ward cast/hit/break, frost + fire spell schools, frost nova, rune trap, bloom heal, enemy windup / frost bolt / shard-hound snap / slam, cooldown tick), 6 UI/realm-moment SFX (levelup_chime replaced; secret, pet biscuit, Bifrost gate, cot rest, Hollis ribbit), 10 combat-weather SFX (crit, guard break, dodge graze, low HP, boss defeat, boss phase surge, thunder crack/roll, blizzard wind gust, brazier ember pop), all wired with one-line hooks; ledger rows added (all original CC0).
+- Story (outside ?finale), packs 3-12 of INDEX_AND_APPLY_ORDER_1212.md: systems flavor polish (CODEX_NEW and SQ_REMIND held for later), nine-realms canon fixes + befriend reactions, conquer reactions, side-quest host reactions, heroes/companions/bosses + follow-up, systemic UI text polish (quest-log retitle, boot tips, weather/dawn toasts), rumours + relics, landmarks + bestiary (FIELD_NOTE_AT = 3, B1 data-only, B2 skipped, no-promise Ravenhold gate lines), town + shop chatter (+ tests/town_chatter.mjs).
+- Tests: pinned strings updated to the approved text only (INDEX section 4); smoke.py now asserts NO Ravenhold gate says "coming soon" (GD 9:51 PM) and pins the Market gate's "Sorry about the queue".
+- Controls: the engine's G / H pad toggles are off in Hearthmoor (opts.noPadKeys), so G = Gear and H = Factions with no hidden overlap; pad and left-hand flip stay in Options and on the controller's Select. tests/keys_gh.mjs.
+- sw.js regenerated with build.write_pwa().
+
 ## 2026-12-12 (America/New_York): Hearthmoor bundle-1212 (branch hearthmoor-bundle-1212, off bundle-1210 a6abbd5f, not live)
 
 - Tests (game unchanged): smoke.py segment D phone action buttons record the hero's action once per drawn frame in the page, so a jump that starts and ends between two Playwright reads at ?simscale=4 is still seen (same strict check). smoke_sw.py keeps polling the new document after the upgrade reload (activate -> client.navigate) instead of crashing on "Execution context was destroyed".
