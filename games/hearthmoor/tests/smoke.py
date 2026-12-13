@@ -1867,9 +1867,10 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 pr = T.ev("document.getElementById('prompt').textContent")
                 pg.keyboard.press("e"); T.until("!!window.__hm.dlg", 5)
                 who = T.ev("window.__hm.dlg ? window.__hm.dlg.npc.id : null"); txt = T.ev("window.__hm.dlg ? window.__hm.dlg.pages.join(' ') : ''")
+                pages = T.ev("window.__hm.dlg ? window.__hm.dlg.pages : null")   # read before read_all() closes the dialogue
                 T.read_all()
                 T.step("keys: up the harbor stair onto the 3 m terrace, E at the Market Terraces gate: sealed; the quest notes it",
-                       T.ev("window.__hm.ctx.player.y") > 2.9 and "Market Terraces" in pr and "is sealed (E / A to look)" in pr and who == "sealed_market" and "Sorry about the queue" in txt and T.ev("window.__hm.dlg ? window.__hm.dlg.pages : null") == RH_GATE_SAY["market"]
+                       T.ev("window.__hm.ctx.player.y") > 2.9 and "Market Terraces" in pr and "is sealed (E / A to look)" in pr and who == "sealed_market" and "Sorry about the queue" in txt and pages == RH_GATE_SAY["market"]
                        and T.ev("window.__hm.S.flags.rh_gate") == 1, prompt=pr, who=who, y=T.ev("window.__hm.ctx.player.y"))
                 # back to Brannoc: the Market Terraces stay sealed, so he pays (Corsair merit + gold) and sends you the other way, by
                 # Sable's rift-skiff up to Bifrost Crossing (Stage 6 part 1); the quest moves to its skiff step
