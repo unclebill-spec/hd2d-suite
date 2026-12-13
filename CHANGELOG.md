@@ -2,6 +2,16 @@
 
 Dates are America/New_York. Newest first. Keep this current with every change you push.
 
+## 2026-12-12 (America/New_York): Hearthmoor bundle-1212 (branch hearthmoor-bundle-1212, off bundle-1210 a6abbd5f, not live)
+
+- Tests (game unchanged): smoke.py segment D phone action buttons record the hero's action once per drawn frame in the page, so a jump that starts and ends between two Playwright reads at ?simscale=4 is still seen (same strict check). smoke_sw.py keeps polling the new document after the upgrade reload (activate -> client.navigate) instead of crashing on "Execution context was destroyed".
+- Niflheim: Mistmere townsperson nf_b no longer throws (missing S parameter; Story nine_realms_canon_reactions_1212.md 1.4).
+- ?finale, Will's 3 approved epilogue plates (Dec 9): defeated Saver ending uses broken_bridge with the in-game caption "The realms rebuilt it together, one colour each."; Breaker crown -> frozen_kingdom "The Nine Realms freeze in neon blue."; Breaker betray -> rule_the_rift "The realms obey. None of them sing." The Breaker epilogue now opens with its plate (same drawing code as the Saver plate). PNGs byte-identical to staging.
+- ?finale, Story's held lines: VEYRA_ENTRY once when the Saver Veyra fight starts; the active follower's FINALE_CALLOUTS line once per phase (Hrefna's stay in niflheim); VEYRA_BARKS as idle toasts on the Breaker walk; Hrefna's "We were one word short." on Ending B (Muspelheim friend without The Ember Witness, Hrefna joined) through niflheim.js DEFEATED_HOOKS, empty with the flag off.
+- Text polish outside ?finale (Story non_finale_polish_1212.md, GD calls Dec 12): 22 string fixes (Tobble's mother alive, unclosed parentheses, "Coming soon" gate text, barks B1-B6, "Rift Walker" rank, Cinderknight "Heavy dark armour", title-case speaker tags), sponge riddle, Burrowmoss state-aware idle, +14 redeemed barks, +9 companion follow lines. loot.js untouched.
+- Audio (byte-identical): Sound's re-leveled melee_swing, loot_pickup, dodge, spell_nature; ?finale ghost-light warble fix finale_veyra_eira_ghost_light.
+- sw.js regenerated with build.write_pwa().
+
 ## 2026-12-10 (America/New_York): Hearthmoor bundle-1210 (branch `hearthmoor-bundle-1210`, off hearthmoor-next-1209 3f4ff74a, not live)
 
 - Burn art (Will's yes Dec 7, all 22): the polished v2 set from hearthmoor-staging/art/burn-20261207 is wired byte-identical (sha256 equal): `art/burn/burn_fx`, `burn_props`, `burn_minis`. New `game/burn.js` loads the fx + props as one shared layer per area boot (`ctx.addFxLayer`); a missing file never breaks an area. Ambient props/FX in the dark realms: hollows, rift, ravenhold, helheim, glowmines, rimecaves, niflheim (4-8 each; orb lanterns get their shimmer + glow pool, crystals their pool). Spell hooks: Bloom -> healing_sparkle; Rune Trap trigger -> arcane_burst_violet; Frostweave casts -> rune_circle_blue (0.6 s); Frost Nova outside Niflheim -> burn frost_nova decal (Niflheim's own pack row stays first). Frost minis (Frost Lantern Moth 2.2x, Crystal-Shard Hound 2.4x) are rare spawns in Mistmere (niflheim) only, forced Frostfire; iceglow / rimecaves keep their own rares. `build.py install_burn_minis` keeps the sheet on rebuild. Node test `tests/burn_art.mjs`.
