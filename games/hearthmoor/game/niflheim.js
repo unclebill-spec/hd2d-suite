@@ -66,6 +66,15 @@ export const redeemable = (S) => {   // story 8.2: befriend, Eira's Lanterns don
   const f = F(S), cw = (S.evidence || {}).cinderhold ? 1 : 0;
   return (f.alliance || {}).niflheim === 'befriend' && !lockedBy(S) && (f.nf_vigil || 0) === 3 && evidenceCount(S) - cw >= 3 && cinderProof(S) && !f.rift_breaker && !f.switched_to_saver;
 };
+// Ending B pages. ?finale adds extra pages through DEFEATED_HOOKS (finale_install.js pushes them); the list stays empty with the flag off.
+export const DEFEATED_HOOKS = [];
+export function defeatedPages(S) {
+  const fire = fireFriend(S) && !cinderProof(S);
+  const pages = ['(Her rime-plate cracks into white dust. The platform shakes.)', '"Then ask them first. Next time."'];
+  if (fire) pages.push('"You stood with the fire. Did anyone ask them about me? No."');
+  for (const hook of DEFEATED_HOOKS) { const more = hook(S, { fire }); if (Array.isArray(more)) pages.push(...more); }
+  return pages;
+}
 const conquer = (S) => (F(S).alliance || {}).niflheim === 'conquer';
 const befriend = (S) => (F(S).alliance || {}).niflheim === 'befriend';
 
@@ -650,7 +659,7 @@ export class Niflheim {
     const G = this.G, S = G.S, rd = redeemable(S), opts = [];
     this.pend = [];
     if (rd) opts.push({ label: 'Ask first.', pick: () => ({ pages: ['(You lower your weapon. Hrefna lifts Eira\'s lantern; the cold fire turns violet, then white.)', '"You asked. At every realm. I counted."', '"Eira said \'ask first.\' I thought she meant \'don\'t ask\'."', '"Hold the Rift with me. Not alone."'], then: () => this.ending('redeemed') }) });
-    opts.push({ label: 'End it.', pick: () => ({ pages: ['(Her rime-plate cracks into white dust. The platform shakes.)', '"Then ask them first. Next time."', ...(fireFriend(S) && !cinderProof(S) ? ['"You stood with the fire. Did anyone ask them about me? No."'] : [])], then: () => this.ending('defeated') }) });
+    opts.push({ label: 'End it.', pick: () => ({ pages: defeatedPages(S), then: () => this.ending('defeated') }) });
     this.G.openDialogue({ id: 'veyra', name: 'Veyra Ashmantle' }, { pages: ['(She has stopped. The aurora dims. Her lantern flickers.)', '"Ask me why. You never did."'], choice: { id: 'nf_p4', options: opts } });
   }
   ending(kind) {

@@ -2,7 +2,7 @@
 // finale_install.js is the only importer, and game.js loads that only under ?finale.
 import { ENEMIES } from './heroes.js';
 import { PORTALS } from './niflheim.js';
-import { COMPANION_NAME, FINALE_ENEMIES, epilogueSlides, finishEnding } from './finale.js';
+import { COMPANION_NAME, FINALE_ENEMIES, VEYRA_ENTRY, epilogueSlides, finishEnding, phaseCallouts } from './finale.js';
 import {
   BREAKER_ENEMIES, TURN_LINES, VEYRA_BETRAYED_PHASES, breakerEpilogue, scriptStep, resolveEncounter, isBreaker,
 } from './riftbreaker.js';
@@ -230,6 +230,8 @@ export function installFights(G) {
   let cool = 0;
   let latestCtx = null;
   let epiT = 0;
+  let seenVeyra = null;
+  let barkedPhase = new Set();
   const finished = new Set();
 
   function toast(msg, t) {
@@ -996,6 +998,57 @@ export function installFights(G) {
     return true;
   }
 
+  function onBreakerPath(S) {
+    if (isBreaker(S)) return true;
+    const step = scriptStep(S || {});
+    return !!(step && step.path === 'breaker');
+  }
+
+  function liveSaverVeyra() {
+    if (!inFrozenRift(game)) return null;
+    const e = game.nifl && game.nifl.boss;
+    if (!e || e.which !== 'veyra') return null;
+    if (e.state === 'dead' || e.state === 'gone' || !(e.hp > 0)) return null;
+    const S = game.S || {};
+    const f = S.flags || {};
+    if (f.nf_resolved || onBreakerPath(S)) return null;
+    return e;
+  }
+
+  // Saver Crown fight only: VEYRA_ENTRY once per save, ally callouts once per phase. Hrefna's lines stay in niflheim.
+  function showVeyraEntry() {
+    const S = game.S || (game.S = {});
+    const f = S.flags || (S.flags = {});
+    if (f.fs_veyra_entry) return;
+    f.fs_veyra_entry = 1;
+    if (typeof game.save === 'function') game.save();
+    if (typeof game.openDialogue !== 'function') return;
+    game.openDialogue({ id: 'veyra', name: 'Veyra Ashmantle' }, { pages: VEYRA_ENTRY(S) });
+  }
+
+  function barkPhase(phase) {
+    const follow = game.svart && game.svart.follow;
+    if (!follow || !follow.on || !follow.id || follow.id === 'hrefna' || typeof follow.bark !== 'function') return;
+    const row = phaseCallouts(game.S || {}, phase).find((r) => r.id === follow.id);
+    if (!row || !row.line) return;
+    follow.bark(row.line);
+  }
+
+  function tickSaverVeyra() {
+    const e = liveSaverVeyra();
+    if (e !== seenVeyra) {
+      seenVeyra = e;
+      barkedPhase = new Set();
+      if (e) showVeyraEntry();
+    }
+    if (!e) return;
+    for (const phase of ['p1', 'p2', 'p3']) {
+      if (!e[phase] || barkedPhase.has(phase)) continue;
+      barkedPhase.add(phase);
+      barkPhase(phase);
+    }
+  }
+
   function driveEpilogue(dt) {
     const saver = saverEpilogueReady();
     const breaker = !saver && breakerEpilogueReady();
@@ -1033,6 +1086,7 @@ export function installFights(G) {
     drive(dt, ctx || latestCtx);
     maybeStart();
     driveEpilogue(dt);
+    tickSaverVeyra();
   }
 
   return { start, active, holdArena, tick, done };

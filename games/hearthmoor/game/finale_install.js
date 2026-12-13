@@ -1,7 +1,8 @@
 // Registers Saver + Breaker quests, talk and markers. Importing this file does nothing until installFinale(G).
 import { QUESTS, TALK, MARKER_HOOKS } from './data.js';
+import { DEFEATED_HOOKS } from './niflheim.js';
 import {
-  FINALE_QUESTS, FINALE_TALK, climbPlan, climbWaves, epilogueSlides, finishEnding, fallTheAlly, finaleAllies, finaleFoes, saverStep,
+  FINALE_QUESTS, FINALE_TALK, hrefnaDefeatedPages, climbPlan, climbWaves, epilogueSlides, finishEnding, fallTheAlly, finaleAllies, finaleFoes, saverStep,
 } from './finale.js';
 import {
   BREAKER_QUESTS, BREAKER_TALK, breakerEpilogue, defenceWaves, breakerAllies, lumiGlow, lumiDim, learnLesson, turnAlly,
@@ -106,6 +107,7 @@ export function installFinale(G) {
       return prev(S);
     };
     MARKER_HOOKS.push(finaleMarker);
+    DEFEATED_HOOKS.push(hrefnaDefeatedPages);   // Hrefna's "We were one word short." on Ending B (?finale only)
     try {   // first install only: ask the active worker to cache the finale set so ?finale works offline. No-op under node (no navigator).
       if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
         const ask = (w) => { try { if (w) w.postMessage({ type: 'hm-finale' }); } catch (e) { /* worker gone: online play still works */ } };

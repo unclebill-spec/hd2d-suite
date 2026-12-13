@@ -85,6 +85,9 @@ export const FINALE_CALLOUTS = {
   dagna: { p2: 'Hammer the ice!' }, tobble: { p1: 'Spore-light! Look for the shadow!' },
 };
 export const FOE_STALKER_BARK = 'They followed you up here. Not to help.';
+// finale.md 4b.4 / niflheim.md:581: on Ending B, after Veyra's fire line, Hrefna (if she joined) adds her word. Registered on niflheim.js DEFEATED_HOOKS by finale_install.js.
+export const HREFNA_DEFEATED_LINE = 'Hrefna: "We were one word short."';
+export const hrefnaDefeatedPages = (S, ctx) => (ctx && ctx.fire && (flagsOf(S).companions || {}).hrefna ? [HREFNA_DEFEATED_LINE] : []);
 export const phaseCallouts = (S, phase) => {
   const f = flagsOf(S), comp = f.companions || {}, out = [];
   for (const id of Object.keys(FINALE_CALLOUTS)) {

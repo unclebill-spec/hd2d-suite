@@ -3,8 +3,9 @@
 import { TALK } from './data.js';
 import { ENEMIES } from './heroes.js';
 import { CLIMB_DETAIL, FALL_LINES, advanceSaver, fallenId } from './finale.js';
+import { NIFL_AREAS } from './niflheim.js';
 import {
-  FROST_SHADOW, MILITIA_BARK, TURN_LINES, advance, learnLesson, lessonsKnown, nextLesson, scriptStep,
+  FROST_SHADOW, MILITIA_BARK, TURN_LINES, VEYRA_BARKS, advance, learnLesson, lessonsKnown, nextLesson, scriptStep,
 } from './riftbreaker.js';
 
 const STORY_NPC = {
@@ -59,6 +60,45 @@ export function installSteps(G) {
   let ringT = 0;
   let departing = false;
   let seq = 1;
+  let veyraIdle = 60 + Math.random() * 50;
+
+  // Veyra is a story NPC, not a follower. Idle lines while rift_breaker is still step 1 or 2
+  // (walk with her / the keys and the eve), in Niflheim or on the Bifrost, and not in a fight.
+  const WALK_AREAS = new Set([...NIFL_AREAS, 'bifrost']);
+  function bossLive() {
+    const b = game.nifl && game.nifl.boss;
+    if (b && b.state !== 'dead' && b.state !== 'gone' && b.hp > 0) return true;
+    const C = game.combat;
+    const list = C && typeof C.alive === 'function' ? C.alive() : [];
+    return list.some((e) => e && e.D && e.D.boss && e.hp > 0 && e.state !== 'dead' && e.state !== 'gone');
+  }
+  function foesNear(ctx) {
+    const C = game.combat;
+    const p = ctx && ctx.player;
+    if (!C || !p || typeof C.alive !== 'function') return false;
+    return C.alive().some((e) => e && e.a && Math.hypot(e.a.x - p.x, e.a.z - p.z) < 6 && (e.state === 'chase' || e.state === 'attack'));
+  }
+  function veyraWalking(ctx) {
+    const S = game.S || {};
+    const step = scriptStep(S);
+    if (!step || step.path !== 'breaker') return false;
+    const f = S.flags || {};
+    if (f.breaker_end) return false;
+    const q = (S.quests || {}).rift_breaker;
+    if (q !== 1 && q !== 2) return false;
+    if (step.beat === 'defence' || step.beat === 'aud' || step.beat === 'fight') return false;
+    if (!WALK_AREAS.has(area())) return false;
+    if (bossLive() || foesNear(ctx)) return false;
+    return true;
+  }
+  function tickVeyraWalk(dt, ctx) {
+    if (!veyraWalking(ctx)) return;
+    veyraIdle -= dt;
+    if (veyraIdle > 0) return;
+    veyraIdle = 60 + Math.random() * 50;
+    const line = VEYRA_BARKS[Math.floor(Math.random() * VEYRA_BARKS.length)];
+    if (line) toast(`Veyra: "${line}"`, 3);
+  }
 
   function area() {
     if (game.area) return game.area;
@@ -542,6 +582,7 @@ export function installSteps(G) {
       tickClimb(stepDt, ctx);
       tickDefence(stepDt, ctx);
     }
+    tickVeyraWalk(stepDt, ctx);
   }
 
   return { tick, holdArena, state };
