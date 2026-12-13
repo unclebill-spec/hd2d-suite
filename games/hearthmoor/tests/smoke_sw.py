@@ -68,8 +68,16 @@ def main():
             t0 = time.time(); fr = []
             pg.goto(base + ("index.html?noattract&fillgap=3000" if mode != "upgrade" else "index.html?noattract&nofill"))
             for _ in range(400):
-                if pg.evaluate(READY): break
-                fr.append(pg.evaluate("(() => { const $ = (i) => document.getElementById(i); return [!!($('bootart') && !$('bootart').hidden) || !!($('bootbar') && !$('bootbar').hidden), $('bootpct') && $('bootpct').textContent]; })()"))
+                try:
+                    if pg.evaluate(READY): break
+                except Exception as e:   # an upgrade reload (sw.js activate -> client.navigate) replaces the document mid-poll: keep polling the new one
+                    if "Execution context was destroyed" not in str(e): raise
+                    pg.wait_for_load_state("domcontentloaded"); continue
+                try:
+                    fr.append(pg.evaluate("(() => { const $ = (i) => document.getElementById(i); return [!!($('bootart') && !$('bootart').hidden) || !!($('bootbar') && !$('bootbar').hidden), $('bootpct') && $('bootpct').textContent]; })()"))
+                except Exception as e:
+                    if "Execution context was destroyed" not in str(e): raise
+                    pg.wait_for_load_state("domcontentloaded"); continue
                 if shots and mode == "main" and len(fr) == 3: pg.screenshot(path=str(shots / "boot_bar.png"))
                 time.sleep(0.05)
             pg.wait_for_function(READY, timeout=180000); tp = time.time() - t0

@@ -2144,6 +2144,14 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 def bc(sel):
                     return T.ev(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }})()")
                 acts = {}
+                # Record every action the hero shows, from inside the page once per drawn frame: a tap's action can start and
+                # finish while the touch events are still being delivered (at ?simscale=4 a slow frame advances up to 0.4 s of
+                # game time, and the 0.68 s jump can be over before the next read), so sampling actorState().act afterwards can
+                # miss an action that really happened. MAIN swings on release through actorAct directly, so the record reads the
+                # hero's action state rather than one call path (same strict check below).
+                T.ev("(() => { if (window.__smokeActs) return; window.__smokeActs = [];"
+                     " const rec = () => { const a = window.__hd2d && window.__hd2d.actorState ? window.__hd2d.actorState().act : null;"
+                     " const r = window.__smokeActs; if (a && r[r.length - 1] !== a) r.push(a); requestAnimationFrame(rec); }; rec(); })()")
                 def idle_act():
                     try:
                         T.wait("!window.__hd2d.actorState().act", 8)   # let the last action finish (slow, capped game time)
@@ -2152,10 +2160,12 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 for name, sel, want in (("main", "#padMain", "attack"), ("jump", "#padJump", "jump")):
                     idle_act()
                     x, y, _w = bc(sel); q.wait_for_timeout(300)
+                    T.ev("window.__smokeActs = []")
                     TS[0] = max(TS[0], time.time()); touch("touchStart", [(x, y)]); touch("touchEnd", [])
                     # the action starts on a game frame (slow, capped game time on a busy box): wait for it instead of sampling at a fixed 60 / 120 ms
-                    T.until(f"window.__hd2d.actorState().act === '{want}'", 20)
-                    acts[name] = T.ev("window.__hd2d.actorState().act")
+                    T.until(f"(window.__smokeActs || []).includes('{want}') || window.__hd2d.actorState().act === '{want}'", 20)
+                    seen = T.ev("window.__smokeActs || []")
+                    acts[name] = want if want in seen else T.ev("window.__hd2d.actorState().act")
                     q.wait_for_timeout(700)
                 idle_act()
                 x, y, _w = bc("#padGuard"); TS[0] = max(TS[0], time.time()); touch("touchStart", [(x, y)]); q.wait_for_timeout(500)
