@@ -12,10 +12,14 @@ export const WAYS = {   // where each attuned waystone sends you (area -> [label
   temple: ['the Old Temple, Ravenhold', 'temple', 'from_waystone'],   // Stage 6.3
 };
 export const WAY_SAY = {
-  ravenhold: 'Cold-fire runes glow along the waystone. Its twin stands at the west end of Bakery Lane.',
-  lane: 'Cold-fire runes glow along the waystone. The west road runs from here to Ravenhold, at the foot of the Rainbow Rift.',
-  temple: 'Cold-fire runes glow along the waystone. The Temple\'s old stones remember every pilgrim.',
-  bifrost: 'Cold-fire runes glow along the Guild\'s waystone. Its stones link the Crossing to Midgard\'s roads, no skiff needed.',
+  ravenhold: 'Salt spray has polished the waystone\'s runes to a bright, wet blue. Its twin stands at the west end of Bakery Lane, and somebody always leaves a crust at its foot.',
+  lane: 'The waystone hums like a kettle just off the boil, its runes a steady blue. The west road beyond it runs down to Ravenhold, at the foot of the Rainbow Rift.',
+  temple: 'The Old Temple\'s waystone is the oldest in Ravenhold. A century of pilgrims\' thumbs has worn a shallow dish in the stone, and the runes warm to that exact spot.',
+  bifrost: 'The Guild\'s waystone hums in the Crossing\'s rainbow light, every rune a little too bright, like a lamp in a lobby. It links the Crossing to Midgard\'s roads, no skiff needed.',
+  alfheim: 'The waystone is a pillar of clear glass, and its runes swim inside it like light in a pool. Every pulse throws a small rainbow on the nearest leaf.',
+  svartalfheim: 'The waystone is strapped to the rock with brass, and its runes tick softly, like a clock thinking. Soot lies in every groove, and a bell-metal collar rings once when you touch it.',
+  caldera2: 'The waystone sits on a basalt shelf, its runes the dull red of a banked fire. It is as warm as a loaf from the oven, and the rock under your boots is warmer.',
+  frozenspire2: 'The waystone stands in a ring of its own frost, every rune as sharp as a snowflake under glass. When you breathe on it, the cold answers with one thin, clear chime.',
 };
 // the ferry may sail once Brannoc has pointed you at it (or the harbor quest was finished before the Crossing existed)
 export const ferryOpen = (S) => !!((S.flags || {}).rh_road || (S.quests || {}).harbor === 3);

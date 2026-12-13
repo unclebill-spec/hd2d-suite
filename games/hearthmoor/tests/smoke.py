@@ -1827,12 +1827,12 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 rh = T.ev("""(() => { const c = window.__hm.ctx, sc = c.scene, glb = (n) => sc.objects.filter((o) => o.glb.endsWith('/' + n + '.glb')).length;
                   return { water: glb('harbor_water'), piers: glb('pier'), boats: glb('skiff') + glb('rowboat'), lanterns: glb('quay_lantern') + glb('pier_lantern'),
                            cold: sc.lamps.filter((l) => l.color === '#5ab4f0').length, toads: glb('toadstool_cluster') + glb('toadstool_big'), spring: glb('spring_basin'),
-                           gates: sc.game.sealed.filter((g) => g.district).map((g) => g.id), soon: sc.game.sealed.every((g) => g.say.join(' ').includes('oming soon')),
+                           gates: sc.game.sealed.filter((g) => g.district).map((g) => g.id), nosoon: sc.game.sealed.every((g) => !/coming soon/i.test(g.say.join(' '))),
                            npcs: ['harbormaster', 'quartermaster', 'chandler', 'dockkid'].filter((i) => c.npc(i)), realm: window.__hm.factions.realm(),
                            orbs: glb('fish_orb'), floats: glb('float_lantern_violet') + glb('float_lantern_red'), pools: window.__hm.glow.fixed.map((f) => f.kind) }; })()""")
                 T.step("Bakery Lane's west road (by its new waystone) -> Ravenhold Harbor: piers, boats, dark water, cold-fire lanterns + light pools, violet / red floats, fish orbs, toadstools, a spring, 4 sealed gates, 4 NPCs",
                        area == "lane" and ln["ex"] == ["plaza", "ravenhold"] and ln["way"] and ln["glb"] and a3 == "ravenhold" and rh["water"] == 1 and rh["piers"] == 2 and rh["boats"] >= 4
-                       and rh["lanterns"] >= 5 and rh["cold"] >= 6 and rh["toads"] >= 4 and rh["spring"] == 1 and rh["gates"] == ["market", "temple", "forge", "undercity"] and rh["soon"]
+                       and rh["lanterns"] >= 5 and rh["cold"] >= 6 and rh["toads"] >= 4 and rh["spring"] == 1 and rh["gates"] == ["market", "temple", "forge", "undercity"] and rh["nosoon"]
                        and len(rh["npcs"]) == 4 and rh["realm"] == "corsair" and rh["orbs"] == 3 and rh["floats"] == 3
                        and rh["pools"].count("cold") >= 8 and "violet" in rh["pools"] and "red" in rh["pools"], lane=ln, rh=rh)
                 T.ev("window.__hd2d.setTime('night')"); pg.wait_for_timeout(900)
@@ -1858,7 +1858,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 who = T.ev("window.__hm.dlg ? window.__hm.dlg.npc.id : null"); txt = T.ev("window.__hm.dlg ? window.__hm.dlg.pages.join(' ') : ''")
                 T.read_all()
                 T.step("keys: up the harbor stair onto the 3 m terrace, E at the Market Terraces gate: sealed; the quest notes it",
-                       T.ev("window.__hm.ctx.player.y") > 2.9 and "Market Terraces" in pr and "is sealed (E / A to look)" in pr and who == "sealed_market" and "The city is not opening this one yet." in txt
+                       T.ev("window.__hm.ctx.player.y") > 2.9 and "Market Terraces" in pr and "is sealed (E / A to look)" in pr and who == "sealed_market" and "Sorry about the queue" in txt
                        and T.ev("window.__hm.S.flags.rh_gate") == 1, prompt=pr, who=who, y=T.ev("window.__hm.ctx.player.y"))
                 # back to Brannoc: the Market Terraces stay sealed, so he pays (Corsair merit + gold) and sends you the other way, by
                 # Sable's rift-skiff up to Bifrost Crossing (Stage 6 part 1); the quest moves to its skiff step

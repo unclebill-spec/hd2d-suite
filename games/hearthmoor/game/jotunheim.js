@@ -610,8 +610,8 @@ export class Jotunheim {
     SPOTS.lifts.forEach((pos, i) => this.spot({ pos, r: 1.3, label: () => this.liftLabel(i), show: () => this.liftLive(i), act: () => this.tryLift(i) }));
     this.spot({ pos: [0, 4.0], r: 0.1, show: () => false, act: () => {}, label: '' });   // the ring's centre (story 2.3), for the QA / markers
     // look-spots (story 2.3 / 4.2): the Hall door, the cave path and the frost prints (entry points for the Giant Footprints clues)
-    this.spot({ pos: SPOTS.hall, r: 1.8, label: 'the Hall of Hearthstones (E / A)', show: () => !AREAS_JOT.jt_hall, act: () => this.look('jt_hall_door', 'The Hall door', ["The great doors of the Hall of Hearthstones, barred by a beam as thick as a tree. The Jarl's fire glows under them.", '(The Hall opens in the next chapter of the build.)']) });
-    this.spot({ pos: SPOTS.caves, r: 1.8, label: 'the path to the Rime Caves (E / A)', show: () => !AREAS_JOT.rimecaves, act: () => this.look('jt_caves_stair', 'The cave path', ['A stair of piled stone climbs toward a crack in the cliff. Cold blue light breathes out of it.', '(The Rime Caves open in a later chapter of the build.)']) });
+    this.spot({ pos: SPOTS.hall, r: 1.8, label: 'the Hall of Hearthstones (E / A)', show: () => !AREAS_JOT.jt_hall, act: () => this.look('jt_hall_door', 'The Hall door', ["The great doors of the Hall of Hearthstones, barred by a beam as thick as a tree. The Jarl's fire glows under them.", '(Warm light leaks out under the doors. Whoever barred them is expecting company.)']) });
+    this.spot({ pos: SPOTS.caves, r: 1.8, label: 'the path to the Rime Caves (E / A)', show: () => !AREAS_JOT.rimecaves, act: () => this.look('jt_caves_stair', 'The cave path', ['A stair of piled stone climbs toward a crack in the cliff. Cold blue light breathes out of it.', '(The cold light breathes slowly, in and out, as if the cave were asleep.)']) });
     this.penGoats(ctx);
     this.ulfarWalk(ctx);
     this.spot({ pos: SPOTS.prints, r: 1.8, label: 'giant frost prints (E / A)', act: () => this.prints() });
@@ -790,7 +790,7 @@ export class Jotunheim {
     HI.filter(([, a]) => a === this.area).forEach(([k, , pos]) => {
       const live = () => q(S, 'jt_axe') === 1 && !(S.found || {})[k];
       if (live() && ctx.gamefx && ctx.gamefx.meta.effects.ice_sparkles) this.fx.push(ctx.gamefx.spawn('ice_sparkles', pos[0], ctx.heightAt(pos[0], pos[1]) + 0.5, pos[1], { duration: Infinity, fadeIn: this.G.qaStill ? 0 : 0.6 }));
-      this.spot({ id: k, pos, r: 1.6, label: 'a shard of heart-ice (E / A)', show: live, act: () => this.look(k, 'Heart-ice', ['A shard of heart-ice, humming in the cold. It is not melting.'], () => {
+      this.spot({ id: k, pos, r: 1.6, label: 'a shard of heart-ice (E / A)', show: live, act: () => this.look(k, 'Heart-ice', ['A shard of heart-ice the blue of deep lake-water, humming low, like a giant singing to a sleeping child. The frost curls away from it, and it does not melt.'], () => {
         S.found = { ...(S.found || {}), [k]: 1 }; this.G.give('heart_ice', 1);
         if (HI.every(([kk]) => S.found[kk])) { this.G.setQuest('jt_axe', 2); this.G.toast('Three heart-ice. Take them to Solvi in the Hall.', 2.8); }
         this.G.refreshMarkers && this.G.refreshMarkers(); this.G.save && this.G.save();
@@ -821,8 +821,8 @@ export class Jotunheim {
   }
   springLook() {
     const S = this.G.S;
-    if (!(S.found || {}).rc_spring) this.look('rc_waterfall', 'The frozen waterfall', ['A waterfall frozen mid-fall, thick as a tree. Something blue glints behind it.', '(Any fire spell cast close by would melt it.)']);
-    else this.look('rc_spring', 'The hidden spring', ['The thaw has uncovered a hidden spring behind the waterfall. The water is cold and very clear.']);
+    if (!(S.found || {}).rc_spring) this.look('rc_waterfall', 'The frozen waterfall', ['A waterfall frozen mid-fall, thick as a tree and clear as window-glass. Behind the ice, something blue glints, patient as a held breath.', '(Any fire spell cast close by would melt it.)']);
+    else this.look('rc_spring', 'The hidden spring', ['The thaw has opened a hidden spring behind the waterfall. The water is wind-cold, and so clear you can count the pebbles.']);
   }
   onCast() {   // a spell cast within 2.6 m of the frozen waterfall (rimecaves) or the Throne Barrow's ice wall melts it (the Hollows brazier / flue rule)
     const c = this.ctx, S = this.G.S, T = { rimecaves: [9.0, -7.4, 'rc_spring'], barrow2: [8.0, -38.6, 'tb_spring'] }[this.area]; if (!c || !T || (S.found || {})[T[2]]) return;
@@ -857,7 +857,7 @@ export class Jotunheim {
     this.spot({ id: 'echo', pos: [0, 0.8], r: 2.0, label: 'a wall of black ice (E / A)', act: () => this.echo() });
     this.spot({ id: 'tablet1', pos: [-6.6, -38.0], r: 1.6, label: 'a rune tablet (E / A)', act: () => this.look('tb_t1', 'Rune tablet', ['"HRIMGARD STONEBROW, FIRST JARL. HE BUILT THE HALL WITH HIS HANDS AND HELD THE PASS WITH HIS BACK."', '"LET HIM SLEEP. A KING WHO WAKES IS HUNGRY."']) });
     this.spot({ id: 'tablet2', pos: [6.6, -38.0], r: 1.6, label: 'a rune tablet (E / A)', act: () => this.look('tb_t2', 'Rune tablet', ['"THREE FIRES LIT BY STRANGERS. THREE FIRES TO PUT OUT. THEN THE HALL IS QUIET AGAIN."', '(Someone has scratched a small bird beneath it. Veyra\'s mark.)']) });
-    this.spot({ id: 'tbspring', pos: [8.0, -38.6], r: 2.0, label: 'the ice wall (E / A)', act: () => ((S.found || {}).tb_spring ? this.look('tb_spring', 'The hidden spring', ['A spring of clear, cold water behind the thawed wall.']) : this.look('tb_wall', 'The ice wall', ['A wall of old ice, a dark hollow behind it.', '(Any fire spell cast close by would melt it.)'])) });
+    this.spot({ id: 'tbspring', pos: [8.0, -38.6], r: 2.0, label: 'the ice wall (E / A)', act: () => ((S.found || {}).tb_spring ? this.look('tb_spring', 'The hidden spring', ['A spring of clear, cold water behind the thawed wall, wind-quiet and very still.']) : this.look('tb_wall', 'The ice wall', ['A wall of old ice, grey-blue and scored by wind. A dark hollow lies behind it, and something drips in the quiet.', '(Any fire spell cast close by would melt it.)'])) });
   }
   echo() {
     const f = flags(this.G.S);

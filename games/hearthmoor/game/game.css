@@ -344,6 +344,7 @@ body.tv #dlg { width: min(900px, 80vw); } body.tv #dlg p { font-size: 20px; }
 #heroBody .gear14 .row.gear .bb .wbtn { padding: 1px 6px; font-size: 11px; white-space: nowrap; }
 #heroBody .gear14 .row.none { opacity: .62; }
 #heroBody .row.gear small.cmp { display: block; font-size: 11px; opacity: .92; }
+#heroBody .row.gear small.lore { display: block; font-size: 11px; font-style: italic; opacity: .85; }   /* [STORY] inscription line */
 #heroBody .row.gear small.cmp b.up { color: #2f8a3a; } #heroBody .row.gear small.cmp b.dn { color: #b04a1c; }
 /* gearfx: Defense strip on the gear screen only. Chips wrap; nothing widens the phone card. */
 #heroBody .pts.def { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; max-width: 100%; min-width: 0; color: #3a2a1c; }

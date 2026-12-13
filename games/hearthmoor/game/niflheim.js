@@ -152,15 +152,15 @@ Object.assign(ITEMS, {
   frostmoss_cake: { name: 'Frost-moss cake', px: 'denbiscuit', about: "Ketil's frost-moss cake, elk-sized. One a day, from the same hand, and a young elk starts to trust it." },
   warm_tea: { name: 'Warm tea', px: 'tonic', about: "Tove's tea. Clears frost slow, and stops a shiver halfway." },
   cold_lamp: { name: 'Cold-fire lamp', px: 'glowseed', about: 'A lamp with a pinch of cold fire in it. Light radius +2. It burns without heat.' },
-  fur_mantle: { name: 'Fur mantle', px: 'glowseed', about: 'A grey fur mantle. Cosmetic, and very warm.' },
+  fur_mantle: { name: 'Fur mantle', px: 'glowseed', about: 'Grey fur and a deep hood, warm as a stubborn grandmother. Cosmetic.' },
   kael_fang: { name: "Kael's fang", px: 'glowseed', about: 'A fang of black iron, frost-white at the root. A socket item.' },
   colossus_core: { name: 'Golem core', px: 'glowseed', about: "The Glacier Colossus's cold-fire core, dimmed. A socket item for Frostweave." },
   hoarfrost_crown: { name: 'Hoarfrost Crown', px: 'glowseed', about: "Veyra's crown of rime, cold now. A trophy. Mistmere will not forget who took it." },
 });
 Object.assign(GOODS, {
   warm_tea: { name: 'Warm tea', about: 'Clears frost slow. Smoky-sweet, nothing like moonpetal.', price: 14 },
-  cold_lamp: { name: 'Cold-fire lamp', about: 'Burns without heat. Light radius +2.', price: 60 },
-  fur_mantle: { name: 'Fur mantle', about: 'Cosmetic, and warm.', price: 90 },
+  cold_lamp: { name: 'Cold-fire lamp', about: 'A pinch of Mistmere cold-fire under glass. It lights the path and never the fingers. Light radius +2.', price: 60 },
+  fur_mantle: { name: 'Fur mantle', about: 'Grey fur and a deep hood, warm as a stubborn grandmother. Cosmetic.', price: 90 },
 });
 SHOPS.nf_trader = { name: "Tove's Fish-Stall", keeper: 'Tove Lanternwright', goods: ['warm_tea', 'cold_lamp', 'fur_mantle', 'tonic'], gear: { n: 3, rar: [0, 0, 0] }, sellMul: 1 };   // +25 % in Hushed Mistmere (flags.nf_hushed, with the build)
 // the Coldflame Lantern (story 9.1): Eira's lantern relit, a legendary staff (ice-bolt slow + freeze 1.5 s, charged frost nova, reveals clones / stalkers). Granted when nf_staff completes.
@@ -872,7 +872,7 @@ Object.assign(Niflheim.prototype, {
   },
   heartSpots(area) {
     const G = this.G, S = G.S, got = (k) => !!(S.found || {})[k];
-    for (const [k, , pos] of hiAt(area)) this.spot({ id: k, pos, r: 1.6, label: 'warm ice (E / A)', show: () => !got(k) && (k !== 'hi_1' || !!F(S).fs_f4) && (k !== 'hi_3' || got('fs_bridge')), act: () => this.look(k, 'Heart-ice', ['(A lump of ice, warm as a hand. You take it. It does not melt.)'], () => { this.find(k); G.give('heart_ice', 1); G.toast('Heart-ice', 1.8); mark(G); }) });
+    for (const [k, , pos] of hiAt(area)) this.spot({ id: k, pos, r: 1.6, label: 'warm ice (E / A)', show: () => !got(k) && (k !== 'hi_1' || !!F(S).fs_f4) && (k !== 'hi_3' || got('fs_bridge')), act: () => this.look(k, 'Heart-ice', ['(A lump of ice in the frost, warm as a held hand. You take it, and the cold goes quiet around your fingers. It does not melt.)'], () => { this.find(k); G.give('heart_ice', 1); G.toast('Heart-ice', 1.8); mark(G); }) });
   },
   pane(i) {   // F4: the Mirror Stairs. A clone's door shows only you (a mist stalker steps out); the real one breathes cold air and opens the seam (heart-ice)
     const G = this.G, S = G.S, f = flags(S), [x, z] = PANES[i];

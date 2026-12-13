@@ -601,10 +601,10 @@ export class Alfheim {
     if (door && !S.inv.spirekey && !this.qs().has('alfvault')) { this.spire = door; gm.portals = gm.portals.filter((p) => p !== door); }
     if (!door && this.spire && S.inv.spirekey) gm.portals.push(this.spire);
     if (al.door) this.spot({ pos: al.door.pos, r: 1.8, label: 'the Prism Spire door is sealed (E / A to look)', show: () => !S.inv.spirekey,
-      act: () => this.look('spire', 'The Prism Spire door', ['A tall door of violet glass, sealed by the Regent\'s key. Cold air seeps under it, and a faint sound, like someone humming.']) });
+      act: () => this.look('spire', 'The Prism Spire door', ['A tall door of violet glass, sealed by the Regent\'s key. Cold air curls under it in slow ribbons, and somewhere past the glass someone is humming, very softly, to no one.']) });
     if (this.spots.length && !this.courtOnce) this.courtOnce = true;
     if (al.lens) this.spot({ pos: al.lens.pos, r: 1.8, label: 'the lens table (E / A)', act: () => this.G.openDialogue({ id: 'librarian', name: 'Mirelle Glasswing' }, this.lensScene()) });
-    if (al.throne) this.spot({ pos: al.throne, r: 1.6, label: 'the Empty Throne (E / A to look)', act: () => this.look('throne', 'The Empty Throne', ['Violet glass under a dust sheet. Four hundred years, and nobody has sat in it.']) });
+    if (al.throne) this.spot({ pos: al.throne, r: 1.6, label: 'the Empty Throne (E / A to look)', act: () => this.look('throne', 'The Empty Throne', ['A throne of violet glass under a pale dust sheet. Light slides across it and finds nothing to hold. Four hundred years, and nobody has sat in it.']) });
     if (al.pool) this.spot({ pos: al.pool.pos, r: 1.6, label: 'the moon-pool (E / A to look)', act: () => this.look('moonpool', 'The moon-pool', ['Still water, black as a mirror. The aurora moves in it even when the sky is clear.']) });
     if (A(S) === 'conquer' && (S.quests.alf_take || 0) === 1) setTimeout(() => this.ctx === ctx && this.rangerPosts(ctx, al), 200);
   }

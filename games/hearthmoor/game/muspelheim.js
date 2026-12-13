@@ -181,8 +181,8 @@ Object.assign(ITEMS, {
 });
 Object.assign(GOODS, {
   cinder_tea: { name: 'Cinder-tea', about: 'Clears an ember storm for 60 s. Smoky, and nothing like moonpetal.', price: 16 },
-  fire_ward: { name: 'Fire-ward charm', about: 'Fire resist +20%.', price: 85 },
-  brazier_lamp: { name: 'Brazier-lamp', about: 'Burns like a little brazier. Light radius +2.', price: 55 },
+  fire_ward: { name: 'Fire-ward charm', about: 'Copper wire and a pinch of Svala\'s ash. The flames know it. Fire resist +20%.', price: 85 },
+  brazier_lamp: { name: 'Brazier-lamp', about: 'A tiny brazier in a lamp\'s coat: warm hands, bright path. Light radius +2.', price: 55 },
 });
 SHOPS.mp_trader = { name: "Svala's Spice Braziers", keeper: 'Svala, spice trader', goods: ['cinder_tea', 'fire_ward', 'brazier_lamp', 'tonic'], gear: { n: 3, rar: [0, 0, 0] }, sellMul: 1 };
 // Emberfang (story 9.1): the legendary red-flame greatsword. Heavy hits ignite (burn 3 s), a charged slash throws a flame wave: the ignite rides on the combat hook that comes with
@@ -698,7 +698,7 @@ export class Muspelheim {
     HC.filter(([, a]) => a === this.area).forEach(([k, , pos]) => {
       const live = () => q(S, 'mp_sword') === 1 && !(S.found || {})[k];
       if (live()) this.fxAt(ctx, 'neon_embers', pos[0], ctx.heightAt(pos[0], pos[1]) + 0.4, pos[1]);
-      this.spot({ id: k, pos, r: 1.7, label: 'a heart-coal (E / A)', show: live, act: () => this.look(k, 'Heart-coal', ['A coal from the Caldera\'s deep vents. It is hotter than the room, and it does not go out.'], () => {
+      this.spot({ id: k, pos, r: 1.7, label: 'a heart-coal (E / A)', show: live, act: () => this.look(k, 'Heart-coal', ['A coal from the Caldera\'s deep vents, black crust over a slow orange pulse, like a sleeping heart. It is hotter than the room, and it does not go out.'], () => {
         this.find(k); G.give('heart_coal', 1);
         if (HC.every(([kk]) => (S.found || {})[kk])) { G.setQuest('mp_sword', 2); G.toast('Three heart-coals. Take them to Torka.', 2.8); }
         mark(G);

@@ -4,6 +4,7 @@
 import { mods as progMods, XP, addXP, MODES, summonTier } from './progress.js';
 import { HERO, SPELLS, CHARM_DMG, CHARM_CD, SUMMONS, SUMMON_LIFE, SUMMON_CD, ENEMIES, RESPAWN, LEASH, SPAWNS, PLAYER } from './heroes.js';
 import { CAPS, PROCS, SCHOOL_OF } from './loot.js';   // gearfx: caps, proc table, element -> school
+import { FIELD_NOTES, FIELD_NOTE_AT } from './codex.js';   // creature field notes (a toast on the 3rd kill of a foe type)
 
 // summon tiers (Part 4): I base, II glows (a following light + sparkles), III radiant form (lit rim, crown of light,
 // sparkles; '<role>_r' sprite) + a rune circle on arrival, IV (capstone) brighter and wider light + a sparkle burst.
@@ -441,6 +442,7 @@ export class Combat {
       if (!e.sp.noXp && this.G.gainXP) {
         const seen = (this.G.S.bestiary = this.G.S.bestiary || {});
         const first = !seen[a.role]; seen[a.role] = (seen[a.role] || 0) + 1;
+        if (seen[a.role] === FIELD_NOTE_AT && !e.D.boss && !e.D.rare && FIELD_NOTES[e.D.name] && this.G.toast) this.G.toast(`Field note, ${e.D.name}: ${FIELD_NOTES[e.D.name]}`, 4.2);
         this.G.gainXP(Math.round((e.D.xp || XP[a.role] || 25) * (first ? 1 + XP.firstKill : 1)), a);
       }
       if (this.G.loot && !e.sp.noLoot) this.G.loot.onKill(a, this.G.S.lv || 1, { legendary: !!e.D.legendary, gold: e.D.boss ? 30 : e.D.rare ? 20 : 0, minRar: e.D.minRar });

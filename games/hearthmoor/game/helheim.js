@@ -77,18 +77,18 @@ export const hhWx = (day, t) => { const r = wxHash(day * 4 + Math.floor(t * 4) +
 WX_HOOK.helheim = hhWx; WX_HOOK.hh_shore = hhWx;
 
 Object.assign(ITEMS, {
-  living_lamp: { name: 'Living-lamp', px: 'glowseed', about: 'A lamp that burns only for the living.' },
+  living_lamp: { name: 'Living-lamp', px: 'glowseed', about: 'A lamp that burns only for the living. Hold it close; it likes to be reminded.' },
   ossuary_key: { name: 'Ossuary key', px: 'tonic', about: 'A bone-white key with violet runes.' },
   ledger_page: { name: 'Ledger page', px: 'glowseed', about: 'A torn page of the Ledger of Names, with a red claw-mark and a rime fingerprint.' },
   button: { name: 'Bright button', px: 'glowseed', about: 'Ravens like bright things.' },
   flour: { name: "Hettie's flour", px: 'denbiscuit', about: 'Flour for one last loaf.' },
   soul_glass: { name: 'Soul-glass', px: 'glowseed', about: 'Violet glass with a soft voice in it.' },
-  demon_heart: { name: 'Demon-heart', px: 'glowseed', about: "Mordrath's heart. A socket item." },
-  pale_crown: { name: 'The Pale Crown', px: 'glowseed', about: 'A trophy.' },
+  demon_heart: { name: 'Demon-heart', px: 'glowseed', about: "Mordrath's heart, burnt out and quiet at last. A socket item." },
+  pale_crown: { name: 'The Pale Crown', px: 'glowseed', about: 'A crown that has finally stopped being heavy. Helheim will not forget who took it. A trophy.' },
   eira_thread: { name: "Eira's thread", px: 'glowseed', about: 'A violet lantern-thread for her sister.' },
-  gloamreaver: { name: 'Gloamreaver', px: 'glowseed', about: 'A violet soul scythe.' },
-  violet_shawl: { name: 'Violet shawl', px: 'glowseed', about: 'Cosmetic.' },
-  ghost_lantern: { name: 'Ghost-lantern', px: 'glowseed', about: 'Cosmetic.' },
+  gloamreaver: { name: 'Gloamreaver', px: 'glowseed', about: 'A violet soul scythe, bound at last with Quillon\'s careful thread. Not indoors.' },
+  violet_shawl: { name: 'Violet shawl', px: 'glowseed', about: 'Violet wool, soft as a lullaby heard through a wall. Cosmetic.' },
+  ghost_lantern: { name: 'Ghost-lantern', px: 'glowseed', about: 'A lantern a ghost lent you, with a promise attached. Cosmetic.' },
 });
 Object.assign(GOODS, { violet_shawl: { name: 'Violet shawl', about: 'Cosmetic.', price: 30 }, button: { name: 'Bright button', about: 'Ravens like bright things.', price: 2 } });
 SHOPS.innghost = { name: 'The Last Hearth Inn', keeper: 'Hettie Tallow', goods: ['tonic', 'button', 'violet_shawl'], gear: { n: 2, rar: [0, 0] }, sellMul: 1 };
@@ -363,13 +363,13 @@ export class Helheim {
     const G = this.G, S = G.S;
     for (const [k, [a, pos]] of Object.entries(PAGES)) {
       if (a !== area) continue;
-      this.spot({ id: k, pos, r: 1.5, label: 'a torn Ledger page (E / A)', show: () => q(S, 'hh_ledger') === 1 && !(S.found || {})[k], act: () => this.look(k, 'A Ledger page', ['(A torn page of names, a red claw-mark across it.)'], () => {
+      this.spot({ id: k, pos, r: 1.5, label: 'a torn Ledger page (E / A)', show: () => q(S, 'hh_ledger') === 1 && !(S.found || {})[k], act: () => this.look(k, 'A Ledger page', ['(A torn page of the Ledger, the names set down in careful ink, and a red claw-mark dragged across them. Someone will want this back.)'], () => {
         this.find(k); G.give('ledger_page', 1); if (found(S, 'lg_p1', 'lg_p2', 'lg_p3') >= 3) G.setQuest('hh_ledger', 2); mark(G); }) });
     }
   }
   lightLantern(i) {
     const G = this.G, f = flags(G.S);
-    this.look('lb' + i, 'The Lantern Bridge', ['(Cold fire catches, blue and steady.)'], () => {
+    this.look('lb' + i, 'The Lantern Bridge', ['(Cold fire catches on the lantern, and the glow spills out across the water, blue and steady and very quiet.)'], () => {
       f.lb_on = { ...(f.lb_on || {}), [i]: 1 }; f.lb_lit = Object.keys(f.lb_on).length;
       if (f.lb_lit >= 3) G.setQuest('hh_bridge', 2); mark(G);
     });
@@ -411,8 +411,8 @@ export class Helheim {
   door() {
     const G = this.G, S = G.S, inv = S.inv || {};
     const how = kind(S) && q(S, 'hh_ledger') >= 3 && inv.ossuary_key ? 'key' : defiant(S) && inv.ossuary_key ? 'force' : this.qs().has('hhq') ? 'key' : null;
-    if (!how) return this.look('os_shut', 'The Ossuary door', ["Hel's key, or force. Neither is yours yet."]);
-    this.look('os_open', 'The Ossuary door', [how === 'key' ? "(Hel's key turns.)" : '(You force the door.)'], () => {
+    if (!how) return this.look('os_shut', 'The Ossuary door', ["A black door banded in pale iron. It will open for Hel's key, or for force. Neither is yours yet."]);
+    this.look('os_open', 'The Ossuary door', [how === 'key' ? "(Hel's key turns with a soft, ancient click, and the door breathes out cool, dry air.)" : '(You force the door. The old iron groans, then gives, like a long breath let go.)'], () => {
       if (how === 'force' && q(S, 'hh_take') === 2) { G.setQuest('hh_take', 3); G.factions.add('gate', MERIT.paletoll, 'paletoll'); gold(G, 120); }
       if (!q(S, 'ossuary')) G.setQuest('ossuary', 1);
       G.save && G.save(); G.loadArea('ossuary', 'from_archive');
@@ -453,8 +453,8 @@ export class Helheim {
   }
   boat() {
     const G = this.G, S = G.S, f = flags(S);
-    if ((S.day || 0) <= (f.hg_day ?? -1) && !this.qs().has('hhq') && !f.hg_rift) return this.look('hg_wait', 'The arch', ['(No boat yet. Come back tomorrow.)']);
-    this.look('hg_boat', 'The arch', ['(A lantern-boat brings a lamp that burns only for the living.)'], () => { f.hg_boat = 1; G.give('living_lamp', 1); this.gate.reopen(); mark(G); });
+    if ((S.day || 0) <= (f.hg_day ?? -1) && !this.qs().has('hhq') && !f.hg_rift) return this.look('hg_wait', 'The arch', ['(The water is still and the lanterns are low. No boat tonight. Come back tomorrow.)']);
+    this.look('hg_boat', 'The arch', ['(A lantern-boat noses out of the dark, slow and patient, and brings you a lamp that burns only for the living.)'], () => { f.hg_boat = 1; G.give('living_lamp', 1); this.gate.reopen(); mark(G); });
   }
   update(dt) {
     if (!this.ctx) return;

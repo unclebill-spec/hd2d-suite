@@ -6,6 +6,28 @@
 // a spell landing near one lights it; lit braziers burn through the dark hours as light zones wraiths avoid).
 const DARK = (t) => t > 0.75 || t < 0.25;              // dusk-into-night to dawn
 const HMFX_SPRING = { ambient: 'wisps_green', drink: 'heal_aura_green' }; // [HMFX48] spring motes and the drink
+const SPRING_LEAD = {   // per-area lead-in for the drink toast (text only); any area not listed keeps "The spring fizzes through you"
+  ravenhold: 'Cold harbor water, sweet underneath, runs through you',
+  alfheim: 'The spring rings through you like a struck glass',
+  wispwood: 'Wisp-lit water, light as a held breath, runs through you',
+  prismvault: 'The spring splits into colours as it goes down',
+  svartalfheim: 'The spring is cold as a quenched blade, and as bright',
+  glowmines: 'Cool spring-water, faintly violet, steadies you',
+  iceglow: 'The glowpool spring tingles all the way to your toes',
+  lavafalls: 'A cool spring hisses softly through you',
+  muspelheim: 'A cool spring in all that heat: bliss runs through you',
+  caldera2: 'The fire forgives you, and the cold spring runs through you',
+  niflheim: 'Clear water, hushed and cold, settles you',
+  frozenspire: 'The spring is frost-clear and tastes of starlight',
+  asgard: 'Gold-tinted water warms you like a hall fire',
+  gs_temple: 'Dawn-bright water, warm as a blessing, runs through you',
+  reliquary: 'Water kept clean for three hundred years runs through you',
+  helheim: 'Lamp-lit water, still and kind, runs through you',
+  hh_shore: 'Shore-water laps through you, slow and kind',
+  ossuary: 'A clean spring among the bones, patient and cold, runs through you',
+  rotwood: 'Green, mossy water fizzes through you',
+  verdant: 'The spring hums through you, sweet and green',
+};
 const HMFX_BRAZIER = { cold: 'flame_violet' }; // [HMFX48] cold-fire braziers
 export const SPRING = { buff: 60, dmg: 1.15, regen: 1.5, cd: 8 };
 export const BRAZIER = { reach: 2.6, r: 3.2, flare: 25, color: '#5ac8ff' };
@@ -40,7 +62,7 @@ export class Hollows {
     if (sec && !S.found[sec]) { S.found[sec] = 1; G.factions && G.factions.onSecret(); }
     if (ctx.effects) ctx.effects.spawn('healing_petals', ctx.player.x, ctx.player.y, ctx.player.z + 0.05);
     { const hx = ctx.hmfx, hn = HMFX_SPRING.drink, hm = hx && hn && hx.meta.effects[hn]; if (hm) hx.spawn(hn, ctx.player.x, ctx.player.y, ctx.player.z + 0.06, hm.loop ? { duration: 1.2 } : {}); } // [HMFX48] spring drink
-    G.toast && G.toast(`The spring fizzes through you: healed, and spring-fizz for ${SPRING.buff + extra} s (+15% damage, faster stamina)`, 3.2);
+    G.toast && G.toast(`${SPRING_LEAD[G.area] || 'The spring fizzes through you'}: healed, and spring-fizz for ${SPRING.buff + extra} s (+15% damage, faster stamina)`, 3.2);
     G.audio && G.audio.sfx('quest');
   }
   buffOn() { return this.buffT > 0; }

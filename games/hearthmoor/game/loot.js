@@ -135,6 +135,59 @@ export const GEMS = {
   moon_opal: { name: 'Moon opal', col: '#fff8e6', lo: '#c4a984', mods: { summonMul: 0.08 }, price: 90, about: '+8% summons' },
 };
 export const GEM_IDS = Object.keys(GEMS);
+// [STORY 2026-12-12] lore inscriptions: one warm line per boss legendary, rare foe, unique and socket gem.
+// Boss legendaries and rares are rolled gear, so the line rides on the dropped item (it.lore); uniques and gems look theirs up.
+export const LORE = {
+  boss: {
+    eldergolem: 'Moss-soft and stone-sure. The glen still nods at whoever carries it.',   // Glenheart, the Elder Golem
+    lenswarden: 'Ground from a lens that watched the Vault for a hundred winters and never once blinked.',   // The Lens Warden
+    sylvaine: 'Woven in a nursery where the light ran short. It glows a little, out of habit.',   // Lady Sylvaine, the Light-Drinker
+    blightregent: 'Heartwood gone violet at the core. The rot is gone; the grain remembers it.',   // The Blight Regent
+    hjortur_corrupted: 'Antler-bright and forest-patient. Where it rests, a leaf unfolds.',   // Hjortur, corrupted
+    hrimgard: 'Chipped from a long winter that was never unkind. It keeps the cold polite.',   // Hrimgard the Unthawed
+    vharzul: 'Still warm from a throne that held the fire when the fire was a child.',   // Vharzul the Ember Throne
+    veyra: 'Hoarfrost off a crown worn too tight. It rings, faintly, like a bell in a frozen well.',   // Veyra Ashmantle
+    gorrak: 'Struck from a forge-tyrant\'s chains. Dagna would call it ugly. Dagna would want it.',   // Gorrak Ironmaw
+    nettlecrown: 'Bean-vine, nettle and one stubborn blue bloom. Mother knows best, and so does this.',   // Mother Nettlecrown
+  },
+  rare: {
+    elderwraith: 'Pale thread from a wraith that outlasted its own grave. It hums when the lanterns are lit.',   // Elder Wraith
+    deathlord: 'Worn smooth by a lord who ruled an empty hall. Dignified, and a little lonely.',   // Death Lord
+    sporemother: 'Soft as moss, loud as a mushroom cart. Smells faintly of rain on toadstools.',   // Sporemother
+    mini_frost_moth: 'Dusted with moth-wing frost. It glimmers when you walk toward a lit window.',   // Frost Lantern Moth
+    mini_shard_hound: 'A hound\'s bright patience, set in glass. It keeps a loyal edge.',   // Crystal-Shard Hound
+    shardmother: 'A sliver of brood-glass from a mother who cradled a hundred lights. It sings if held to a lamp.',   // Shardmother
+    glassstalker: 'Clear as a clean window, quiet as a held breath.',   // Glass Stalker
+    centaurchamp: 'Gold-edged and a little scuffed. A champion\'s pride, hoof-printed and honest.',   // Storm-Centaur Champion
+    gravelamp: 'Wick and wax from a lamp that burned for the lost. It lights your way, politely.',   // Gravelamp Elder
+    hollowchoir: 'Seven voices stitched into one hum. Hold still and it harmonises.',   // The Hollow Choir
+    frostmother: 'Rime laid down thread by thread by a mother who would not let the cold in.',   // Frostmother
+    avalanche: 'Heavy as a hillside, and it lands softly. That\'s the trick.',   // Avalanche
+    ashalpha: 'Ash-grey, with a coal in every seam. Even the smoke behaves around it.',   // Ash Alpha
+    pyreling: 'Small flame, large opinions. It sparks whenever you tell it no.',   // Pyreling
+    mistalpha: 'Mist-silvered and sure-footed. It never makes a sound on the stair.',   // Mist Stalker Alpha
+    spiritprime: 'A frost spirit\'s first lantern-glow, set in something sturdy. Cold, and courteous.',   // Frost Spirit Prime
+    basilisk: 'Faceted from a basilisk\'s brow and cut true. Hold it to the light and the colours behave.',   // Amethyst Basilisk
+    sootcolossus: 'Heavy as a forge wall, warm as one. It leaves a thumbprint on everything you love.',   // Soot Colossus
+  },
+  unique: {
+    stormcaller: 'Struck on a night the sky leaned close to listen. Raise it, and the sky answers.',   // Stormcaller
+    rimebreaker: 'Cut down from a giant\'s axe by Solvi\'s runes. The cold takes a breath before it bites.',   // The Rimebreaker
+    emberfang: 'Warm from the forge, warmer from the telling. Torka swears it has a sense of humour.',   // Emberfang
+    coldflame_lantern: 'Relit with patience and carried with hope. The flame is cold so it never burns the hand that holds it.',   // Coldflame Lantern
+    wound_up: 'Wind it with stillness. Let it go with courage. Tansy says mind your fingers.',   // Tinker's Heart
+    nettle_circlet: 'Woven by Mother Nettlecrown, who loves loudly and thorns quietly.',   // Nettlecrown's Bean-Circlet
+    foresight_charm: 'A bead that blinks a heartbeat before the danger does. Trust it. It has been right more often than you.',   // Foresight Charm
+  },
+  gem: {
+    golem_core: 'Still warm. Somewhere, a very patient hill misses it.',   // Golem core
+    rift_shard: 'A splinter of sky, snapped off at the seam. It hums when the Rift does.',   // Rift shard
+    frost_core: 'Cold enough to keep a summer in. Don\'t slip it into anyone\'s mitten.',   // Frost core
+    moon_opal: 'Milky as a quiet night. Small summons like to curl up beside it.',   // Moon opal
+  },
+};
+export const loreOf = (it) => (it && (it.lore || (it.unique && LORE.unique[it.unique]))) || '';
+export const loreTail = (it) => { const l = loreOf(it); return l ? ` · “${l}”` : ''; };
 // Rare: 0-2 sockets (mostly 0-1), Epic: 0-2 (mostly 1-2), Legendary: always 2, Runeforged: 2-3 (mostly 3)
 export function rollSockets(rar, rnd = Math.random) {
   if (rar >= R_RUNE) return 2 + pickW(rnd, [30, 70]); if (rar === R_LEG) return 2; if (rar === R_EPIC) return pickW(rnd, [25, 45, 30]); if (rar === R_RARE) return pickW(rnd, [55, 35, 10]); return 0;
@@ -732,12 +785,14 @@ export class Loot {
     this.drop(a.x + 0.35, a.z + 0.2, { gold });
     const luck = this.G.S.mode === 'hero' ? 1 : 0, cls = this.G.S.cls;   // gearfx: pass class so 70% of armor matches CLASS_ARMOR
     if (o.legendary) {   // a boss: always a Legendary (template boss odds: 4% it comes out Runeforged), and Glenheart's golem core
-      this.drop(a.x - 0.3, a.z + 0.35, { item: makeItem(lv + 1, Math.random() < 0.04 * (luck ? 1.25 : 1) ? R_RUNE : R_LEG, null, Math.random, luck, cls) });
+      const boss = makeItem(lv + 1, Math.random() < 0.04 * (luck ? 1.25 : 1) ? R_RUNE : R_LEG, null, Math.random, luck, cls);
+      if (LORE.boss[a.role]) boss.lore = LORE.boss[a.role];   // [STORY] the fallen boss's inscription
+      this.drop(a.x - 0.3, a.z + 0.35, { item: boss });
       this.drop(a.x + 0.1, a.z - 0.35, { gem: 'golem_core' });
       return;
     }
     if (o.minRar != null) {   // rares (Rare+) and rift rewards: always an item of at least that rarity
-      this.dropItem(a.x - 0.3, a.z + 0.35, lv + 1, o.minRar);
+      this.dropItem(a.x - 0.3, a.z + 0.35, lv + 1, o.minRar, LORE.rare[a.role] || '');
       if (Math.random() < 0.5) this.drop(a.x + 0.05, a.z - 0.4, { gem: 'rift_shard' });
       return;
     }
@@ -745,9 +800,11 @@ export class Loot {
     if (gemOdds && Math.random() < gemOdds[1]) this.drop(a.x + 0.05, a.z - 0.4, { gem: gemOdds[0] });
     if (Math.random() < 0.6 + luck * 0.1) this.drop(a.x - 0.3, a.z + 0.35, { item: makeItem(lv, null, null, Math.random, luck, cls) });
   }
-  dropItem(x, z, lv, minRar = 0) {
+  dropItem(x, z, lv, minRar = 0, lore = '') {
     const luck = this.G.S.mode === 'hero' ? 1 : 0, cls = this.G.S.cls;   // gearfx: rare / rift drops use the same class armor bias
-    return this.drop(x, z, { item: makeItem(lv, rollRarity(1, luck, minRar), null, Math.random, luck, cls) });
+    const item = makeItem(lv, rollRarity(1, luck, minRar), null, Math.random, luck, cls);
+    if (lore) item.lore = lore;   // [STORY] a rare foe's inscription
+    return this.drop(x, z, { item });
   }
   drop(x, z, what) {
     const ctx = this.ctx; if (!ctx || !this.layer) return null;

@@ -255,7 +255,7 @@ export const TALK = {
     };
     if (q === 2) return { pages: ['Sable\'s skiff is tied up at the east pier. Tell the Guild at the Crossing that Brannoc sent you.'] };
     return { pages: (F.bf_done ? ['Back from the Crossing in one piece? Good. The Guild keeps a better ledger than I do, and that is saying something.']
-                               : ['The gates will open. Until then, the Harbor is yours to wander. Look up at night: you can see the Rift from the pier ends.']) };
+                               : ['The district gates stay shut. The Harbor is yours to wander. Look up at night: you can see the Rift from the pier ends.']) };
   },
   quartermaster(S) {
     const q = S.quests.harbor || 0, first = !S.met?.sable, F = S.flags || {};
@@ -1049,6 +1049,81 @@ OT2.gatewright = (S) => {
 };
 Object.assign(TALK, OT2);
 
+// ---------------------------------------------------------------- "Any rumours?" [STORY 2026-12-12]
+// Three tellers carry it: Bram (Kettle & Key, Bakery Lane), Quartermaster Sable (Ravenhold east quay) and Gatewright Halvard (Bifrost
+// Crossing). Each visit offers two rumours from that teller's pool, picked by the day so a return trip sounds different. A rumour drops out of
+// the pool once the thing it points at is done, and the far-realm ones wait for the Crossing (bf_done). No new save keys.
+const _done = (k) => (S) => ((S.quests || {})[k] || 0) === 3;
+const _flag = (k) => (S) => !!(S.flags || {})[k];
+const _found = (k) => (S) => !!(S.found || {})[k];
+const _bf = _flag('bf_done');
+export const RUMOURS = [
+  { at: 'lane', id: 'l_wraith', text: 'Drovers say the big wraiths in Mossglen turn up glowing different colours some mornings, and hit harder for it. Take tonics. Take a friend, if you\'ve got one.' },
+  { at: 'lane', id: 'l_springs', text: 'The Gnome Council keeps a quiet ledger of hidden springs and pays in goodwill to whoever finds one. In the Hollows, try behind the vines, and bounce on the big toadstools.' },
+  { at: 'lane', id: 'l_broth', text: 'Don\'t tell Marla, but the Gnome Council goes misty-eyed over a certain bread-in-broth brew. A secret recipe. She would be appalled.', gone: _found('brew_breadbroth') },
+  { at: 'lane', id: 'v_tobble', text: 'A gnome called Tobble, over in Mossbrook, writes his mother a letter every week. She\'s away with the Gnome Council, and he\'s lost a few verses of her song.', gone: _done('sq_capwhistle'), needs: _bf },
+  { at: 'lane', id: 'a_lamps', text: 'A trader out of Alfheim says the Glimmer Steps went dark one orb at a time. A very nervous little wisp is looking for someone with a spell to spare.', gone: _done('sq_lamplit'), needs: _bf },
+  { at: 'lane', id: 's_golem', text: 'A tinker swears something under the rubble of Copper Row is still humming an old work song. Dagna Coalbeard would like it dug out. Gently.', gone: _done('sq_copper_song'), needs: _bf },
+  { at: 'lane', id: 'n_letters', text: 'Fisherfolk say the ice wall at Gloamhaven holds unsent letters, frozen mid-word. Hrefna Frostveil knows where each one belongs.', gone: _done('sq_frost_letters'), needs: _bf },
+  { at: 'lane', id: 'g_feathers', text: 'Two proud captains in Goldspire haven\'t spoken in a year, and a young flier called Sigrun is tired of carrying the silence. An apology travels better in someone else\'s hands.', gone: _done('sq_feather_court'), needs: _bf },
+  { at: 'ravenhold', id: 'r_spring', text: 'My crew swears there\'s a spring in Ravenhold no mapmaker ever drew. The gulls know where. The gulls aren\'t talking.', gone: _found('rh_spring') },
+  { at: 'ravenhold', id: 'r_shield', text: 'Saw a rare thing off the bridge last storm, frost-bright, with a rune ward on it. Hit it till the ward cracks, then hit it again. The ward grows back, mind.' },
+  { at: 'ravenhold', id: 'a_rares', text: 'Elves say the Wispwood sometimes goes very still, and the stillness has a glass face. Rare stalkers in the wood, a shardmother in the Vault. Don\'t blink first.', needs: _bf },
+  { at: 'ravenhold', id: 's_deep', text: 'A miner out of Svartalfheim says the amethyst deep keeps a basilisk the size of a barn door, and a soot colossus that sulks. Both leave fine things behind, if you beat them first.', needs: _bf },
+  { at: 'ravenhold', id: 'm_lizard', text: 'Cinderhold has a young ember lizard that follows whoever brings it a cinder-berry, one a day, from the same hand. Orm Kettlebrand\'s the one to ask. Don\'t rush it.', gone: _done('mp_lizard'), needs: _bf },
+  { at: 'ravenhold', id: 'h_ferry', text: 'Down in Helheim, the ferryman on the shore walks lost lights home along a pale road. Bring an empty orb and a glow-fish, and a steady hand.', gone: _done('sq_lantern_walk'), needs: _bf },
+  { at: 'ravenhold', id: 'j_goat', text: 'Stonehollow\'s giants keep a young goat that follows only the person who brings it an oat-cake a day, three days running. Brynja Hornwise swears it picks its own friends.', gone: _done('jt_goat'), needs: _bf },
+  { at: 'ravenhold', id: 'n_mist', text: 'The mist on Mistmere hides frost-lantern moths as big as dinner tables, and shard-hounds that wait out on the ice. Both rare, both touchy. Wear wool.', needs: _bf },
+  { at: 'crossing', id: 'c_den', text: 'Signe Larkspur at the Stray Den lights three little lanterns in her yard and swears something odd is behind the woodpile. She wants a glow seed or a moonpetal, and someone not afraid of small rifts.', gone: _done('strays') },
+  { at: 'crossing', id: 'c_rares', text: 'The ledger now has a column for Gloam, Frostfire and Bloodmoon rares. They\'re touchy, they hit hard, and they pay well. Bring a friend, and a lot of tonics.' },
+  { at: 'crossing', id: 'c_springs', text: 'Every realm I\'ve cut keys for hides a spring or two off the road: behind a waterfall, under a root, in a hollow log. The Gnome Council pays goodwill for each one found, and gnomes remember.' },
+  { at: 'crossing', id: 'v_hollis', text: 'Mossbrook\'s village spring has a visitor after dark: a frog in a tiny silver crown who says he\'s cursed. Ask him about the crown. He loves being asked.', gone: _flag('vh_hollis'), needs: _bf },
+  { at: 'crossing', id: 'v_spore', text: 'Mossbrook\'s gnomes count six hidden springs in the realm, one of them under the roots in the village. And a sporemother out in the glade, a good deal larger than anyone would like.', needs: _bf },
+  { at: 'crossing', id: 's_heart', text: 'Word is Tansy Brasswhistle will teach a patient visitor to build a heart of clockwork and amethyst, once the Clockwork Deep is quiet. She says it wants steady hands and a very good pet owl.', gone: (S) => !!(S.unlocks || {}).tinkerforge, needs: _bf },
+  { at: 'crossing', id: 'j_caves', text: 'The Rime Caves have a Frostmother that cradles her brood in hoarfrost, and an Avalanche with a landslide for a temper. Both rare, both worth the climb. Bring a brazier.', needs: _bf },
+  { at: 'crossing', id: 'j_wall', text: 'A frozen waterfall in the Rime Caves has something blue behind it. The giants say a little fire, cast close by, makes the ice sweat.', gone: _found('rc_spring'), needs: _bf },
+  { at: 'crossing', id: 'm_kids', text: 'Three small ember-kids in Cinderhold, Pip, Sizzle and Wick, have never seen snow. Kindle says someone has to lead them to the frost border, and keep the wraiths off.', gone: _done('sq_ember_kids'), needs: _bf },
+  { at: 'crossing', id: 'n_elk', text: 'Ketil Icehook at the Mistmere fen says a young frost elk will follow you home if you bring it a frost-moss cake every day for three days. Same hand, mind.', gone: _done('nf_elk'), needs: _bf },
+  { at: 'crossing', id: 'g_rune', text: 'Rune-Master Alrik calls everything "tolerable". They say there\'s a reason, and that he\'ll tell it once, if the Dawn-Flame is home and he\'s in a good mood.', gone: _flag('as_alrik_secret'), needs: _bf },
+  { at: 'crossing', id: 'g_horse', text: 'Bodil Windmane on the Skyfield feeds a wild sky-horse honey-oats, one a day, from the same hand. The horse has opinions about strangers. Stand still.', gone: _done('as_horse'), needs: _bf },
+  { at: 'crossing', id: 'h_raven', text: 'Corvin Lanternmere says the raven on the Helheim jetty can\'t resist a bright button. Leave one on the planks three nights running and the raven stops being shy.', gone: _done('hh_raven'), needs: _bf },
+  { at: 'crossing', id: 'h_boats', text: 'Once in a while Hel asks a traveller to float a lantern, tell a story and row a boat across her lake. The lake keeps every light.', needs: _bf },
+];
+const RUMOUR_NONE = {
+  lane: 'Quiet week. Come back after the next storm; folk talk when the sky does.',
+  ravenhold: 'Nothing new on the quay. Ask me after the next storm.',
+  crossing: 'The ledger\'s quiet. Rumours come in with the weather.',
+};
+const _hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+export function rumourPages(S, at) {
+  const ok = RUMOURS.filter((r) => r.at === at && !(r.gone && r.gone(S)) && (!r.needs || r.needs(S)));
+  if (!ok.length) return [RUMOUR_NONE[at]];
+  const day = S.day || 0, key = (r) => (_hash(r.id) + day * 2654435761) >>> 0;
+  return ok.sort((a, b) => key(a) - key(b)).slice(0, 2).map((r) => r.text);
+}
+const rumourOpt = (at) => ({ label: 'Any rumours?', pick: (G) => ({ pages: rumourPages(G.S, at) }) });
+// Bram has no hub, so a plain-talk visit gets a two-row one once Brannoc's tally is taken (quests.harbor); the lantern wish, bread turn-in
+// and every other beat pass through untouched
+const INN0 = TALK.innkeeper;
+TALK.innkeeper = (S) => {
+  const e = INN0(S);
+  if (!e || !e.pages || e.choice || e.then || !((S.quests || {}).harbor > 0)) return e;   // from the day Brannoc's tally is taken, so the Lantern Eve evening plays exactly as before
+  return { ...e, choice: { id: 'rumours', options: [rumourOpt('lane'), { label: 'Just a word, thanks.', cancel: true, pick: () => ({ pages: ['Any time. The stew\'s on.'] }) }] } };
+};
+// Sable and Halvard already have hubs: the row goes in just before the cancel row, like 'Any storm work?'
+const addRumours = (id, at, ok) => {
+  const base = TALK[id];
+  TALK[id] = (S) => {
+    const e = base(S);
+    if (!e || !e.choice || !ok(S) || e.choice.options.some((o) => o.label === 'Any rumours?')) return e;
+    const o = e.choice.options.slice(), last = o[o.length - 1];
+    o.splice(last && last.cancel ? o.length - 1 : o.length, 0, rumourOpt(at));
+    return { ...e, choice: { ...e.choice, options: o } };
+  };
+};
+addRumours('quartermaster', 'ravenhold', (S) => !!(S.met && S.met.sable));
+addRumours('gatewright', 'crossing', (S) => !!(S.flags || {}).bf_done);
+
 // [ALFHEIM] begin: realm modules (alfheim.js) push (id, S) => tag | undefined here
 export const MARKER_HOOKS = [];
 // [ALFHEIM] end
@@ -1198,3 +1273,143 @@ MARKER_HOOKS.push((id, S) => {
   return undefined;
 });
 // ===== [/INTRO] =====
+// ===== [TOWN CHATTER] Hearthmoor Story, Dec 12 2026 (Pack 12). Paste at the very END of game/data.js, after [/INTRO]. =====
+// Rotating idle lines for the Midgard town NPCs whose return visit is one stock line. A swap happens ONLY when the live talk returns exactly
+// the known old pages (same count) with no then / storm flag. Choices pass through, so Sable, Halvard and Bram keep their hubs (and the rumour
+// rows). Quest offers, turn-ins, storm lines, conquer/befriend reactions and Temple lines never match, so they pass through untouched.
+// Every pool keeps the original line as its first entry. No new save keys, no gameplay change.
+const _tcPick = (a) => a[Math.floor(Math.random() * a.length)];
+const _tcWrap = (id, swaps) => {
+  const base = TALK[id]; if (typeof base !== 'function') return;
+  TALK[id] = (S, ...a) => {
+    const e = base(S, ...a);
+    if (!e || !e.pages || e.then || e.storm) return e;
+    for (const w of swaps) {
+      const at = w.at || 0;
+      if (e.pages.length >= at + w.old.length && w.old.every((l, i) => e.pages[at + i] === l)) {
+        return { ...e, pages: [...e.pages.slice(0, at), ..._tcPick(w.pool), ...e.pages.slice(at + w.old.length)] };
+      }
+    }
+    return e;
+  };
+};
+const _tc = (old, ...alts) => ({ old: Array.isArray(old) ? old : [old], pool: [Array.isArray(old) ? old : [old], ...alts.map((x) => (Array.isArray(x) ? x : [x]))] });
+// Warden Hilde, Hearthmoor Plaza (she)
+_tcWrap('hilde', [
+  _tc("Lamps are lit, roads are walkable. Your standing is in the Factions tab (H). Wear a title if you have earned one.",
+    "Lamps lit, roads walkable, gossip mostly accurate. Your standing is in the Factions tab (H), and titles are worn there.",
+    "Evening, hero. The Order's lamps burn on Midgard oil and plain stubbornness. Standing and titles: Factions tab (H).",
+    "Hearth first, then the road. If you have earned a title, wear it from the Factions tab (H). It suits you."),
+  _tc("Mother Ilse writes that you've a steady hand. From her, that's a medal.",
+    "Mother Ilse writes that the Temple is full of soup and singing. The Order is delighted, and so am I.",
+    "The Order's lamps burn bright from here to the Temple stair. You helped with that. I'll say so once, and then pretend I didn't."),
+]);
+// Grandpa Alder, Hearthmoor Plaza (he)
+_tcWrap('elder', [
+  _tc(["Bread delivered, tea brewed, cat home. That's a proper day's work in Hearthmoor.", "Sit a while. The lamps will be on soon, and the fireflies always come to see them."],
+    ["Bread, tea and a cat, all home by lamplight. Forty Lantern Eves, and I never saw the village so pleased with itself.", "Sit a while. The fireflies are late tonight, and I'm in no hurry."],
+    ["A proper day, a proper village and a proper hero. I'll take all three.", "The lamps will be on soon. The fireflies always arrive first and pretend they didn't."]),
+  _tc(["That old gate up on the terrace hums when the moss is happy. Today it's practically singing.", "Step into the swirl and you'll come out in Mossglen. Mind your manners with the owl."],
+    ["The old gate up on the terrace has a mood today. Warm, and rather pleased with itself.", "On the far side, Mossglen: moonpetals, fireflies and one very opinionated owl. Do wipe your boots."],
+    ["That old gate has hummed at me for years, and never once said what it wanted. Today it hums kindly.", "Mossglen is gentle if you walk softly. The owl will judge you. Politely."]),
+  _tc("The Temple's lit, and by a Hearthmoor hand. Aldis would have been insufferable about it. Proudly.",
+    "My grandmother would have told that story for forty years. I'll settle for telling it twice a week.",
+    "Blue lamps from the lane to the Temple stair. Grandmother would have wept. Quietly, with a biscuit."),
+]);
+// Brannoc, harbormaster (he). The last old line promised "the gates will open", so its replacement promises nothing (GD call C rule).
+_tcWrap('harbormaster', [
+  _tc("Back from the Crossing in one piece? Good. The Guild keeps a better ledger than I do, and that is saying something.",
+    "Tide's in, tally's done, kettle's on. Welcome back to the quay.",
+    "Mind the planks. The gulls own this pier, and they know it.",
+    "Every boat home by dark is a good day. Today is a good day."),
+  _tc("See that blue at the top of the hill? The Temple's lit. I've watched that light forty years. I missed it.",
+    "Blue on the hill, boats in the bay, kettle on the quay. I mean to enjoy the evening.",
+    "The pier lamps look small beside the Temple's. They don't mind. They've learned to share."),
+]);
+// Quartermaster Sable (she) and Gatewright Halvard (he): only the greeting page is swapped, so their hubs and rumour rows stay as they are
+_tcWrap('quartermaster', [
+  _tc("Back again. Business, or just admiring the boats?",
+    "Back again. The boats are admiring you, I think. Business?",
+    "Quartermaster's desk is open. Cargo, dues or small talk?",
+    "Mind the quay, the salt makes everything slippery. Business?"),
+]);
+_tcWrap('gatewright', [
+  _tc("The ledger is open. What do you need?",
+    "Keys cut, gates lit, ledger honest. What do you need?",
+    "The bridge is quiet and the gates are humming. Ask away.",
+    "Mind the ledger. It has opinions about ink. What do you need?"),
+]);
+// Bram (he), Kettle & Key, Bakery Lane: the bare-supper line, and the second page after his lantern chat (page 0 is his lantern line, untouched)
+_tcWrap('innkeeper', [
+  _tc("Welcome to the Kettle & Key. We're waiting on Marla's bread for supper, if you're heading up to the plaza.",
+    "Welcome to the Kettle & Key. Stew's on, and supper's waiting for Marla's bread, if you're passing the plaza.",
+    "Come in, come in. The kettle's hot and the loaf is late. Marla's feet are doing their best."),
+  { at: 1, old: ["The laundry over the stairs? That's mine. Mind the socks."], pool: [
+    ["The laundry over the stairs? That's mine. Mind the socks."],
+    ["Stew down here, beds up the stairs, socks over the stairs. The Kettle & Key has a system."],
+    ["If anyone asks about the socks, I've never heard of them. Mind your head."]] },
+]);
+// Marla the baker (she), Tib the kid, Wren the herbalist (she), and the Lane regulars
+_tcWrap('baker', [
+  _tc(["Bram says it was the best loaf of the week. He says that every week, but I like hearing it.", "If you ever want to watch the oven at dusk, the crust goes the colour of lamplight."],
+    ["Pudding sleeps on the bread crate and I let her. Rent is paid in purring.", "Mind the cooling rack. The loaf I said not to touch is always the best one."],
+    ["Rye in the oven, rolls on the sill, a lamp in every window. That's a Hearthmoor evening.", "Take a crust for the road. No, take two. You have the look of someone who walks far."]),
+]);
+_tcWrap('kid', [
+  _tc(["Pudding is asleep on the bread crate again. Marla pretends to mind.", "Race you to the top of the stairs!"],
+    ["Pudding sleeps on the stairs now, so everybody walks like a thief.", "I gave you my lucky acorn, so I'm looking for a new lucky thing. Pebbles are in the lead."],
+    ["Pudding has a new spot every day. Today it's my boots. Yesterday it was my hat, with my head in it.", "When I grow up I'm going to be a hero. Or a baker. Or a cat. Still deciding."]),
+]);
+_tcWrap('herbalist', [
+  _tc("The tea is steeping beautifully. The whole lane smells like a summer night.",
+    "The kettle's on and the mint is behaving. Mostly. The gardener's mint, not mine.",
+    "Moonpetal tea, a pinch of patience and a window left open. That's the whole recipe.",
+    "Hold a warm cup in both hands and the day gets quieter. Try it."),
+]);
+_tcWrap('musician', [
+  _tc(["Requests? I know three songs and all of them are about bread.", "This one's called \"Crust\". It's about bread."],
+    ["Back for an encore? This one's \"Rye Not\". It's about bread.", "I have another about the lamps. The lamps are in it. So is bread."],
+    ["Requests? The lamp song, the road song and the lullaby. All about bread.", "I'm told there's a fourth song. I'm writing it. It's about bread."]),
+]);
+_tcWrap('gardener', [
+  _tc(["The geraniums like the dusk best. So do I.", "If you see Wren, tell her the mint is trying to escape again."],
+    ["Water in the morning, talk in the evening. That's the whole secret.", "Tell Wren the mint has crossed the lane. I'm calling it a border."],
+    ["Marla says the geraniums have forgiven the lanterns. I'm not so sure.", "The mint has a name now. Sir Wanders. He's been seen near the gate."]),
+]);
+_tcWrap('dog', [
+  _tc("Biscuit wags so hard his whole back half wags too.",
+    "Biscuit drops a stick at your feet, then looks at you as if it was your idea.",
+    "Biscuit rolls over. This is, he feels, a complete conversation.",
+    "Biscuit sniffs your boots for a long time. Mossglen, apparently. Very interesting."),
+]);
+_tcWrap('chicken', [
+  _tc(["Bawk.", "Mrs. Cluck regards you with one eye, then the other. You pass inspection."],
+    ["Bawk. Bawk-bawk.", "Mrs. Cluck studies a single crumb with deep suspicion. You are not the crumb. You are fine."],
+    ["Bawk?", "Mrs. Cluck puffs up, settles, and decides you may stay. Welcome to the lane."]),
+]);
+_tcWrap('dockkid', [
+  _tc("You found the fizzy spring! Don't tell the gulls.",
+    "Caught three lantern-eels last night. Well, one. It was small. It was fast.",
+    "Shh. The eels bite best when nobody is bragging."),
+]);
+// Pudding the cat (she)
+_tcWrap('cat', [
+  _tc("Pudding blinks slowly at you. That means friend.",
+    "Pudding yawns, stretches, and rearranges herself on the cushion. Audience over.",
+    "Pudding purrs like a small orange kettle."),
+  _tc("Pudding bumps her head against your boot. Onward, apparently.",
+    "Pudding trots two steps ahead, tail up like a banner. Onward, clearly.",
+    "Pudding sits on your boot. Not yet, apparently."),
+]);
+// Mossglen: the owl and the keeper
+_tcWrap('owl', [
+  _tc(["Hoo. Hoo-hoo.", "(The owl looks at the shrine, then at you, then at the shrine. You feel welcome.)"],
+    ["Hoo.", "(The owl blinks once, slowly. It has seen a great many heroes. You are, it decides, acceptable.)"],
+    ["Hoo-hoo. Hoo.", "(The owl tucks its head and listens to the shrine hum. You tiptoe, just in case.)"]),
+]);
+_tcWrap('keeper', [
+  _tc(["The moss remembers every footstep. Walk kindly and it will hum for you.", "The gate will always take you home. Hearthmoor is only a swirl away."],
+    ["Fireflies sleep by day, so tread soft. They wake up grumpy, and glowing.", "Moonpetals, mushrooms, moss: the glen grows what it likes. Walk kindly and it will hum for you."],
+    ["From the top stones you can see Hearthmoor's lamps. Look for them if you lose your way.", "The gate hums when it's pleased. Right now it's humming. Go on, you're expected."]),
+]);
+// ===== [/TOWN CHATTER] =====

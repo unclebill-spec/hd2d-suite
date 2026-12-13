@@ -404,6 +404,59 @@ async function sceneOf(id) {
   if (!G.scenes[id]) G.scenes[id] = await (await fetch(AREAS[id] + 'scene.json')).json();
   return G.scenes[id];
 }
+// area subtitle: a one-line toast the first time each area loads in a session (session-only Set, no save key; skipped under ?qa, on the title screen and while a dialogue is open)
+const AREA_SEEN = new Set();
+const AREA_LINE = {
+  plaza: 'Hearthmoor Plaza: lamplight on warm stone, and someone is always baking.',
+  lane: 'Bakery Lane: the smell of bread, and an oven that never quite cools.',
+  mossglen: 'Mossglen: green hush, soft ground, and something watching from the ferns.',
+  hollows: 'Toadstool Hollows: round doors, bouncing caps, and gnomes pretending not to peek.',
+  rift: 'The Rift Shrine: a ring of old stones, and a rainbow breathing in the dark.',
+  ravenhold: 'Ravenhold Harbor: lantern-blue water, wet rope, and the cry of gulls.',
+  temple: 'The Old Temple: cold stone, silent bells, and a flame waiting to be remembered.',
+  forge: 'The Forge Quarter: coal smoke, ringing hammers, and a bellows breathing in the dark.',
+  bifrost: 'Bifrost Crossing: roads of rainbow light, and every gate humming a different note.',
+  vanaheim: 'Mossbrook Springs: green mist, soft moss, and a spring that is not quite right.',
+  vh_village: 'Mossbrook: lantern-caps glowing, kettles whistling, and a round door on every stump.',
+  vh_garden: 'The Thorngarden: roses with opinions, and a quiet with thorns in it.',
+  rotwood: 'The Rotwood Hollow: damp bark, drifting spores, and roots that listen.',
+  verdant: 'The Verdant Heart: the oldest green there is, breathing slowly.',
+  alfheim: 'Lumenvale: silverbark boughs, glass-bright light, and a long lavender dusk.',
+  lumen_court: 'The Moonlit Court: pale columns, still mirrors, and a throne under a dust sheet.',
+  wispwood: 'The Wispwood: still air, drifting lights, and the feeling of being counted.',
+  prismvault: 'The Prism Vault: light split in every direction, and nowhere to hide from it.',
+  svartalfheim: 'Copper Row: brass bells, banked forges, and soot on every sill.',
+  forge_hall: 'The Great Forge: bell-brass, banked embers, and an anvil gone quiet.',
+  glowmines: 'The Amethyst Mines: violet seams, dripping bells, and soft light in the dark.',
+  clockdeep: 'The Clockwork Deep: ticking walls, turning cogs, and a long way down.',
+  clockdeep2: 'The Binding Forge: the deepest bell in the mountain, and a very loud silence.',
+  jotunheim: 'Stonehollow: wind-carved stone, blue cold-fire, and chimneys as tall as towers.',
+  jt_hall: 'The Hall of Hearthstones: a long fire, long benches, and a welcome built for big hands.',
+  rimecaves: 'The Rime Caves: blue ice, singing wind, and your own breath written on the air.',
+  barrow: 'The Titan\'s Barrow: old stone, old rime, and a quiet that has been kept.',
+  barrow2: 'The Titan\'s Barrow, the Throne: a ring of braziers, and a very patient silence.',
+  muspelheim: 'Cinderhold: basalt terraces, lava-falls, and hearths that never quite go out.',
+  mp_hall: 'The Sigil Forge: black iron, red glow, and a pattern waiting to be struck.',
+  caldera: 'The Ember Caldera: heat in waves, glass underfoot, and a glow that follows you.',
+  caldera2: 'The Ember Caldera, the Throne: black seams, banked fire, and a heat with a heartbeat.',
+  lavafalls: 'The Lavafalls: slow red rivers, and a thin cool breeze exactly where you need it.',
+  niflheim: 'Mistmere: salt-frost, hushed water, and an aurora laid out over the lake.',
+  iceglow: 'The Glowpool Caverns: pale pools, soft blue light, and drips that sound like whispers.',
+  nf_home: 'The Quiet Shore: a low house, a still shore, and aurora in the window glass.',
+  frozenspire: 'The Frozen Spire: a stair of ice, blue torches, and a cold that listens.',
+  frozenspire2: 'The Aerie: thin air, ice-glass floors, and a long aurora below the long drop.',
+  frozen_rift: 'The Crown of Ice: a round platform of ice, hung in the aurora.',
+  asgard: 'Goldspire: gilded halls, thunder far off, and light kept carefully indoors.',
+  gs_hall: 'The Thunder Hall: tall gold doors, rune-pillars, and storm in the rafters.',
+  gs_temple: 'The Dawn Temple: a held breath of morning, and warm light that does not fade.',
+  reliquary: 'The Gilded Reliquary: gold gone dim, long halls, and an oath carved in the walls.',
+  reliquary2: 'The Gilded Reliquary, the Crypt: still gold, cold stone, and three centuries of quiet.',
+  helheim: 'Gloamhaven: black water, lantern-boats, and kind ghosts putting the kettle on.',
+  hh_shore: 'The Lantern Shore: a long line of small lights, and the lake keeping time.',
+  hh_archive: 'The Quiet Archive: shelves of names, a hush that listens, and ink that never dries.',
+  ossuary: 'The Ossuary of Whispers: pale bone, soft voices, and lanterns set low and careful.',
+  ossuary2: 'The Pale Throne: a white hall, still lamps, and a ruler who is expected.',
+};
 async function loadArea(id, spawnKey, pos) {
   // lazy areas: make sure the SW has the whole area (fetching what's missing); offline with files missing -> stay put, friendly note
   if (!(await ensureArea(id, CORE_AREAS))) {
@@ -1275,16 +1328,16 @@ function drawHero() {
     const eq = LO.SLOTS.map((sl) => [sl, S.gear[sl]]);
     const NE = LO.SLOTS.length; HUI.n = NE + S.bag.length;   // gear14: 14 equipped rows, then the bag
     const rowOf = (it, k, label, btns, cmp = '') => {   // gearfx: Can't wear on the row and its tooltip; equip below refuses, scrap / bank / sell stay open
-      const no = !!(it && !LO.canWear(S.cls, it)), desc = it ? LO.describe(it) : '', tip = it ? `${LO.RARITY[it.rar].name} · ${desc}${no ? " · Can't wear" : ''}` : '';
+      const no = !!(it && !LO.canWear(S.cls, it)), desc = it ? LO.describe(it) : '', lore = it ? LO.loreOf(it) : '', tip = it ? `${LO.RARITY[it.rar].name} · ${desc}${no ? " · Can't wear" : ''}${lore ? ` · “${lore}”` : ''}` : '';
       return `<div class="row gear${it ? ' r' + it.rar : ' none'}${no ? ' nowear' : ''}${k === HUI.i ? ' sel' : ''}" data-k="${k}"${tip ? ` title="${tip.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''}>`
         + `<b>${LO.SLOT_LABEL[label] || label}</b><em class="iname">${it ? `<i class="ic" data-up="${it.up || 0}" data-ic="${it.slot}:${it.rar}:${(it.gems || []).map((g) => g || '-').join(',')}"></i>${it.name}` : '— empty —'}</em>`
-        + `<span>${it ? `<u>${LO.RARITY[it.rar].name}</u> · ${desc}` : ''}${no ? ' <b class="nowear">Can\'t wear</b>' : ''}${cmp ? `<small class="cmp">${cmp}</small>` : ''}</span><span class="bb">${btns}</span></div>`;
+        + `<span>${it ? `<u>${LO.RARITY[it.rar].name}</u> · ${desc}` : ''}${no ? ' <b class="nowear">Can\'t wear</b>' : ''}${lore ? `<small class="lore">“${lore}”</small>` : ''}${cmp ? `<small class="cmp">${cmp}</small>` : ''}</span><span class="bb">${btns}</span></div>`;
     };
     const owned = LO.GEM_IDS.filter((g) => S.gems[g] > 0);
     if (!owned.includes(HUI.gem)) HUI.gem = owned[0] || null;
     const sockBtn = (it, k) => (it && (it.gems || []).includes(null) && HUI.gem ? `<button class="wbtn sm plus" data-sock="${k}">socket</button>` : '');
     body.innerHTML = petStrip(S) + `<p class="pts">Gold ${S.gold} · bag ${S.bag.length} / ${LO.BAG_MAX} · Enter / A equip · X scrap for gold</p>`
-      + `<p class="pts gems">${owned.length ? `gems: ${owned.map((g) => `<span class="gemtag${g === HUI.gem ? ' on' : ''}" style="--gc:${LO.GEMS[g].col}">◆ ${LO.GEMS[g].name} ×${S.gems[g]}</span>`).join(' ')}`
+      + `<p class="pts gems">${owned.length ? `gems: ${owned.map((g) => `<span class="gemtag${g === HUI.gem ? ' on' : ''}" style="--gc:${LO.GEMS[g].col}"${LO.LORE.gem[g] ? ` title="${LO.LORE.gem[g].replace(/"/g, '&quot;')}"` : ''}>◆ ${LO.GEMS[g].name} ×${S.gems[g]}</span>`).join(' ')}`
         + ` <button class="wbtn sm" id="gemCycle">gem ▸</button> · R / Y socket into the chosen row · T / RT next gem` : 'gems: none yet (golem cores, rift shards: beat foes, or ask the night merchant)'}</p>`
       + defenseHTML(S, M)
       + `<div class="gear14">${eq.map(([sl, it], k) => rowOf(it, k, sl, (it ? `<button class="wbtn sm plus" data-uneq="${sl}">take off</button>` : '') + sockBtn(it, k))).join('')}</div>`

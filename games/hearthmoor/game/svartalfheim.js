@@ -211,7 +211,7 @@ export class Svartalfheim {
       gm.exits = (gm.exits || []).filter((e) => e.to !== 'clockdeep');
       if (hasSeal(S)) gm.exits.push({ ...LIFT });
       this.spot({ pos: [4.1, -10.0], r: 2.0, label: 'the Deep\'s lift is sealed (E / A to look)', show: () => !hasSeal(S),
-        act: () => this.look('deep_lift', 'The Deep\'s lift', ['A lift cage. A seal of copper and rune-light holds it shut.']) });
+        act: () => this.look('deep_lift', 'The Deep\'s lift', ['A cage-lift of black iron, its gate held shut by a seal of copper and rune-light. The light ticks across it slow as a patient clock, and a warm draught of old smoke rises through the bars.']) });
     }
     this.started = false; this.fight.reset(); this.deep.reset(); this.story.attach(area); this.pz.attach(ctx, area);
     this.thawFx = null;
@@ -234,7 +234,7 @@ export class Svartalfheim {
     const G = this.G, S = G.S, f = () => flags(S), ctx = this.ctx, X = FLUE[0], Z = FLUE[1];
     const live = () => !!f().cd_boss && (!!f().cd_bound || !!f().cd_taken) && !f().cd_heart;
     this.spot({ pos: FLUE, r: 2.2, label: 'the frozen flue (E / A)', show: live, act: () => {
-      if (!f().cd_thawed) { this.look('flue', 'The frozen flue', ['A shell of rime fills the flue. Something red-gold glows under it, beating slowly.', '(Any spell cast close by would thaw it.)']); return; }
+      if (!f().cd_thawed) { this.look('flue', 'The frozen flue', ['A shell of rime plugs the flue, white against the soot. Under it something red-gold glows and beats, slow and stubborn, like a banked coal that refuses to go out.', '(Any spell cast close by would thaw it.)']); return; }
       const bef = ((f().alliance || {}).svartalfheim) === 'befriend', con = ((f().alliance || {}).svartalfheim) === 'conquer';
       const pages = ['(The rime cracks and slides away. Inside, wrapped in frost, a heart of red-gold metal beats slowly.)', '(The Anvil-Heart. It never left the mountain. It was here, starving the chains it was meant to feed.)'];
       if (bef) pages.push('Dagna: "There you are. You daft lump. Let\'s get you home."'); else if (!con) pages.push('Kesh: "Is that it? It\'s warm! Can I hold it? No? Fine."');

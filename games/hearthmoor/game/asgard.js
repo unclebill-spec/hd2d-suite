@@ -154,14 +154,14 @@ Object.assign(ITEMS, {
   storm_core: { name: 'Storm core', px: 'glowseed', about: "The Storm Sentinel Prime's caged storm, quiet now. A socket item." },
   oath_ring: { name: "Aurelion's oath-ring", px: 'glowseed', about: "A gold ring stamped with the royal guard's oath. A socket item." },
   gilded_cape: { name: 'Gilded cape', px: 'glowseed', about: 'A white cape gone grey at the hem. Cosmetic.' },
-  cloak_pin: { name: 'Cloak pin', px: 'glowseed', about: 'A gold-pinned cloak clasp. Cosmetic.' },
-  gold_lamp: { name: 'Gold-glass lamp', px: 'glowseed', about: 'A gold-glass lamp. Light radius +2.' },
+  cloak_pin: { name: 'Cloak pin', px: 'glowseed', about: 'A small gold pin for a large opinion of your cloak. Cosmetic.' },
+  gold_lamp: { name: 'Gold-glass lamp', px: 'glowseed', about: 'Gold glass and a steady flame that ignores the wind. Light radius +2.' },
 });
 Object.assign(GOODS, {
-  storm_charm: { name: 'Storm-charm', about: 'Lightning resist +20 %.', price: 45 },
+  storm_charm: { name: 'Storm-charm', about: 'Copper and gold wire, twisted by someone who has stood close to lightning. Lightning resist +20 %.', price: 45 },
   mead_cake: { name: 'Mead-cake', about: 'Heals a little. A good gift.', price: 10 },
-  gold_lamp: { name: 'Gold-glass lamp', about: 'Light radius +2.', price: 60 },
-  cloak_pin: { name: 'Cloak pin', about: 'Cosmetic.', price: 30 },
+  gold_lamp: { name: 'Gold-glass lamp', about: 'Gold glass and a steady flame that ignores the wind. Light radius +2.', price: 60 },
+  cloak_pin: { name: 'Cloak pin', about: 'A small gold pin for a large opinion of your cloak. Cosmetic.', price: 30 },
 });
 SHOPS.as_trader = { name: "Nessa's Stall", keeper: 'Nessa', goods: ['mead_cake', 'storm_charm', 'gold_lamp', 'cloak_pin', 'tonic'], gear: { n: 3, rar: [0, 0, 0] }, sellMul: 1 };   // +25 % in Dusk Goldspire (priceMul wrap)
 export function STORMCALLER(S) {   // story 9.1: a neon-blue thunder hammer (the chain-lightning proc is a combat.js kind: a leftover)
@@ -724,7 +724,7 @@ export class Asgard {
     const G = this.G, S = G.S;
     for (const [k, [a, pos]] of Object.entries(SG)) {
       if (a !== area) continue;
-      this.spot({ id: k, pos, r: 1.5, label: 'storm-glass (E / A)', show: () => !(S.found || {})[k], act: () => this.look(k, 'Storm-glass', [k === 'sg_1' ? "(In a faceless angel's hands, a shard of glass with a thunderstorm in it.)" : '(Between two dark mirrors, a shard of storm-glass, humming.)'], () => { this.find(k); G.give('storm_glass', 1); G.toast(`Storm-glass ${found(S, 'sg_1', 'sg_2', 'sg_3')}/3`, 2.0); mark(G); }) });
+      this.spot({ id: k, pos, r: 1.5, label: 'storm-glass (E / A)', show: () => !(S.found || {})[k], act: () => this.look(k, 'Storm-glass', [k === 'sg_1' ? "(In a faceless angel's gilded hands, a shard of glass with a small thunderstorm turning inside it, silent as a held word.)" : '(Between two dark mirrors, a shard of storm-glass, humming. A thin bolt walks slowly across it.)'], () => { this.find(k); G.give('storm_glass', 1); G.toast(`Storm-glass ${found(S, 'sg_1', 'sg_2', 'sg_3')}/3`, 2.0); mark(G); }) });
     }
   }
   mirror() {   // story 6.5: Veyra's beat (masked / unmasked)
