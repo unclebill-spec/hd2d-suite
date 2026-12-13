@@ -120,7 +120,7 @@ test('start, mid reminder without items, then one orb and one fish', () => {
   assert.equal(S.inv.orblamp, 2);
   assert.equal(S.inv.glowfish, 1);
   assert.equal(S.inv.tonic, 4);
-  assert.deepEqual(TALK.solvi_ferry(S).pages, REMIND);
+  assert.deepEqual(TALK.solvi_ferry(S).pages, ['Three small lights are lost on the pale road. Walk slowly, and they will follow the orb.']);
   assert.equal(S.inv.orblamp, 2);
   assert.equal(S.inv.glowfish, 1);
 });
@@ -195,7 +195,7 @@ test('save and load keeps one found light and a finished walk', () => {
   assert.equal(loaded.found.sq_light2, undefined);
   assert.equal(loaded.inv.orblamp, 2);
   assert.equal(loaded.inv.glowfish, 1);
-  assert.deepEqual(TALK.solvi_ferry(loaded).pages, REMIND);
+  assert.deepEqual(TALK.solvi_ferry(loaded).pages, ['Three small lights are lost on the pale road. Walk slowly, and they will follow the orb.']);
   assert.equal(lightCount(loaded), 1);
 
   const done = fresh({

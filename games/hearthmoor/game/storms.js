@@ -41,13 +41,18 @@ const AFAR = {
   vanaheim: 'A violet glow over the vine gate. A rift storm is breaking in Vanaheim.',
 };
 const END_HERE = { bifrost: 'over the bridge', mossglen: 'over the glade', hollows: 'under the caps', vanaheim: 'over the springs' };
-export const STORM_OPEN = ['The storm tears a rift open nearby!', 'Another rift splits the dark!', 'The sky cracks, and something steps through.'];
+export const STORM_OPEN = [
+  'The storm tears a rift open nearby!', 'Another rift splits the dark!', 'The sky cracks, and something steps through.',
+  'Cold fire spills from a fresh crack in the dark!', 'The storm splits the sky again. Something answers.', 'Another tear! The ground trembles under it.',
+  'Violet lightning, and a rift right behind it!', 'The storm throws another rift at your feet.',
+];
 export const PET_STORM = {   // [onset, during, morning after]; {name} = the pet's name
   wispkit: ['({name} flares bright blue and won\'t leave your shoulder.)', '({name} hums louder with every crack, like it\'s arguing with the sky.)', '({name} dozes, glowing a tired, happy blue.)'],
   glowmoth: ['({name} tucks itself into your collar.)', '({name}\'s eyespots flash violet at every crack of the sky.)', '({name} shakes out its wings and dusts you, pleased.)'],
   lanternfox: ['({name}\'s ears flatten. The light-fish in its tail is racing.)', '({name} points its nose. Another tear, that way!)', '({name} sleeps with its tail over its nose. The fish sleeps too.)'],
   inkling: ['({name} hunches its shoulders and glares at the sky.)', '({name} caws back at the thunder. It thinks it is winning.)', '({name} shakes out a feather and offers you a wet button.)'],   // [HELHEIM] fun pass
   mosspup: ['({name} growls at the sky, then hides behind your boot.)', '({name} digs a little burrow and peeks out of it.)', '({name} shakes off, spraying moss everywhere.)'],
+  tick: ['({name} clicks faster and faster, his gears spinning.)', '({name} swivels his head at every crack, ticking his disapproval.)', '({name} winds down with a happy little whirr.)'],
 };
 const FLASH = ['#c03cc8', '#e0302a'];   // storm lightning: a short point-light flash, violet or red
 const HMFX_STORM = { flash: 'lightning_violet' }; // [HMFX48] rift-storm point-light flash

@@ -177,7 +177,7 @@ test('start talk has no choice and sets stage 1; kids talk sets stage 2', () => 
   assert.deepEqual(start.pages, START_FRIEND);
   start.then(G);
   assert.equal(S.quests.sq_ember_kids, 1);
-  assert.deepEqual(kindle_snow(S).pages, LEFTOVER);
+  assert.deepEqual(kindle_snow(S).pages, ['The three of them are waiting at the frost border. Go and say hello. Mind the wraiths.']);
   assert.equal(kindle_snow(S).then, undefined);
 
   const kids = ember_kids(S);

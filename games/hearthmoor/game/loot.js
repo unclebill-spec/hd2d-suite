@@ -415,7 +415,7 @@ export function describe(it) {
   if (m.critDmg) out.push(`+${Math.round(m.critDmg * 100)}% crit damage`);
   if (m.rollSpeed) out.push(`+${Math.round(m.rollSpeed * 100)}% roll distance`);
   if (m.drain) out.push(`${(m.drain * 100).toFixed(1)}% life drain`);
-  if (m.regen) out.push(`+${m.regen.toFixed(1)} HP/s resting`);
+  if (m.regen) out.push(`+${m.regen.toFixed(1)} HP per second out of combat`);
   if (m.healMul) out.push(`+${Math.round(m.healMul * 100)}% healing`);
   if (m.spellCd) out.push(`-${(m.spellCd * 100).toFixed(1)}% spell cooldown`);
   if (m.stRegen) out.push(`+${Math.round(m.stRegen * 100)}% stamina regen`);

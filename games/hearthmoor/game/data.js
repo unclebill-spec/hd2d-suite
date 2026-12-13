@@ -6,6 +6,7 @@ import { MERIT } from './factions.js';
 import { stormName, stormHere } from './storms.js';
 import { calmed } from './forge.js';
 import { BREWS } from './alchemy.js';
+import { quip } from './shop.js';
 
 export const ITEMS = {
   loaf:      { name: 'Hearthloaf', icon: 0, about: 'A round loaf, still warm. Smells like Tuesday mornings.' },
@@ -303,7 +304,7 @@ export const TALK = {
     return {
       pages: first ? ['Ida Wickmere, chandler. Cold-fire for your lantern, rope for your boat, tonics for your knees.',
                       'Those blue lanterns on the piers are mine. Cold-fire does not care about rain, and it does not mind the Rift.']
-                   : ['Mind the wax. What will it be?'],
+                   : [quip('harbor', 'greet')],
       then: (G) => { G.S.met = { ...(G.S.met || {}), chandler: 1 }; G.shopUI.show('harbor'); },
     };
   },
@@ -318,7 +319,7 @@ export const TALK = {
     return {
       pages: first ? ['Shh, the lantern likes it quiet. I\'m Sefa. I walk the roads after dark and only stop where the lamps are kind.',
                       'Rift shards, golem cores, a moon opal or two. Set them in a socket and your kit hums. Rarer stock, fairer to rarer purses.']
-                   : ['The lantern found you again. Browse, friend. I leave at first light.'],
+                   : [quip('night', 'greet')],
       then: (G) => { G.S.met = { ...(G.S.met || {}), night: 1 }; G.shopUI.show('night'); },
     };
   },
@@ -340,7 +341,7 @@ export const TALK = {
     return {
       pages: first ? ['Bix Coppertuft, clerk of the Nine Keys Bank. Small desk, deep vault.',
                       'Forty slots, shared by every hero who carries your name. Gear, gems, gold. Banked gold stays put when you faint.']
-                   : ['Keys, ledger, lantern. Deposit or withdraw?'],
+                   : [quip('bank', 'greet')],
       then: (G) => { G.S.met = { ...(G.S.met || {}), banker: 1 }; G.shopUI.show('bank'); },
     };
   },
@@ -349,7 +350,7 @@ export const TALK = {
     return {
       pages: first ? ['Odo Fairweather, purveyor of useful things! Tonics for scrapes, glow seeds for later, honest kit for now.',
                       'And whatever you haul out of Mossglen, I\'ll buy. Rarer finds fetch a rarer price.']
-                   : ['Back again! Let\'s see what you\'ve got.'],
+                   : [quip('hearthmoor', 'greet')],
       then: (G) => { G.S.met = { ...(G.S.met || {}), merchant: 1 }; G.shopUI.show('hearthmoor'); },
     };
   },
@@ -846,6 +847,68 @@ OT.quartermaster = (S) => {
 Object.assign(TALK, OT);
 // Captured after OT assigns Brother Tamsin, and before niflheim.js reuses the archivist key for Vigdis Stillwater.
 export const TALK_TAMSIN = TALK.archivist;
+{   // Hearthmoor Story: Ravenhold, the Temple and Mossglen react as realms are taken (counts conquer-path resolutions)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const fl = (S) => S.flags || {};
+  const taken = (S) => { const f = fl(S), a = f.alliance || {}, fz = (S.quests || {}).frozenspire || 0;
+    return [a.alfheim === 'conquer' && f.alf_resolved === 'conquer', a.svartalfheim === 'conquer' && f.sv_resolved === 'conquer', a.jotunheim === 'conquer' && !!f.jt_dark, a.muspelheim === 'conquer' && !!f.mp_ash,
+      a.niflheim === 'conquer' && fz >= 2, a.asgard === 'conquer' && !!f.flame_taken, a.vanaheim === 'conquer' && f.vh_resolved === 'conquer', f.hel === 'defiant' && !!f.hh_resolved].filter(Boolean).length; };
+  const friends = (S) => Object.values(fl(S).alliance || {}).filter((v) => v === 'befriend').length;
+  const done = (S) => taken(S) >= 3 && taken(S) > friends(S);
+  const vhDone = (S) => ((fl(S).alliance || {}).vanaheim === 'conquer') && fl(S).vh_resolved === 'conquer';
+  afterIdle('harbormaster', ['See that blue at the top of the hill? The Temple\'s lit. I\'ve watched that light forty years. I missed it.'], done,
+    ['Word comes through Bifrost daily. Tithe-seals on every crate, and not one \'please\'. I stamp them. Nobody smiles at the stamp.']);
+  afterIdle('dockkid', ['You found the fizzy spring! Don\'t tell the gulls.'], done,
+    ['A boat came in from Alfheim with its lantern out. The sailors didn\'t wave. Mum says don\'t stare.']);
+  afterIdle('novice', ['Look at the stair now! Blue all the way up. I don\'t even need my lamp.'], done,
+    ['The blue on the stair is thinner since the realms went quiet. I climb it anyway. Somebody should.']);
+  afterIdle('priestess', ['Listen. You can hear the brazier hum at night. It sounds pleased with itself.', 'A gnome from Mossbrook came to pray. Or to steal candles. Either way, he left a bun.', 'Mossbrook folk came through the gate today. They didn\'t look at you kindly. I gave them soup anyway.', 'Flame\'s lit. Soup\'s on. Sit if you like. The Temple has room again.'], done,
+    ['Soup\'s on. Fewer come now, and they eat fast and look over their shoulders. I ask nothing. I leave out a spoon.', 'The people leaving the cold realms keep coming through the gate. The Temple has room. It does not have enough quiet.']);
+  afterIdle('hilde', ['Mother Ilse writes that you\'ve a steady hand. From her, that\'s a medal.'], done,
+    ['The Order\'s lamps go out to every realm. Some come back unopened. I keep the wicks anyway. The Hearth does not sleep.']);
+  afterIdle('elder', ['The Temple\'s lit, and by a Hearthmoor hand. Aldis would have been insufferable about it. Proudly.'], done,
+    ['Aldis walked the bridge when it still sang. I would like to tell him what we did with it. I would also like not to.']);
+  afterIdle('keeper', ['The moss remembers every footstep. Walk kindly and it will hum for you.'], vhDone,
+    ['The moss goes grey where you walk. It remembers. Walk kindly anyway, if you can.']);
+}
+{   // Hearthmoor Story: Ravenhold, the Temple and home react as realms are put right (counts flags.*_resolved)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const WORLD = ['vh_resolved', 'alf_resolved', 'sv_resolved', 'jt_resolved', 'mp_resolved', 'nf_resolved', 'as_resolved', 'hh_resolved'];
+  const REALM_OF = { vh_resolved: 'vanaheim', alf_resolved: 'alfheim', sv_resolved: 'svartalfheim', jt_resolved: 'jotunheim', mp_resolved: 'muspelheim', nf_resolved: 'niflheim', as_resolved: 'asgard' };
+  // GD-approved 2-line mixed-path fix (Dec 12, 8:49 PM ET): conquered realms and the defiant Helheim stance do not count as "put right"
+  const worldN = (S) => WORLD.filter((k) => (S.flags || {})[k] && ((S.flags.alliance || {})[REALM_OF[k]] !== 'conquer') && !(k === 'hh_resolved' && S.flags.hel === 'defiant')).length;
+  const w3 = (S) => worldN(S) >= 3;
+  afterIdle('harbormaster', ['See that blue at the top of the hill? The Temple\'s lit. I\'ve watched that light forty years. I missed it.'], w3,
+    ['Word comes through Bifrost almost daily now: the realms are talking to each other again. I\'m complaining about the paperwork. Happily.']);
+  afterIdle('dockkid', ['You found the fizzy spring! Don\'t tell the gulls.'], w3,
+    ['A boat came in with a glowing fish from Alfheim. I let it go. Don\'t tell the gulls.']);
+  afterIdle('novice', ['Look at the stair now! Blue all the way up. I don\'t even need my lamp.'], w3,
+    ['Travellers come up the stair from Bifrost now and say the blue is the best they\'ve seen in any realm. I haven\'t been to any realm. I believe them.']);
+  afterIdle('priestess', ['Listen. You can hear the brazier hum at night. It sounds pleased with itself.', 'A gnome from Mossbrook came to pray. Or to steal candles. Either way, he left a bun.', 'Mossbrook folk came through the gate today. They didn\'t look at you kindly. I gave them soup anyway.', 'Flame\'s lit. Soup\'s on. Sit if you like. The Temple has room again.'], w3,
+    ['Letters from every realm, by the dozen. I read them aloud at supper. Even the rude ones. Especially the rude ones.', 'The refugees are going home, family by family, through the gate. The Temple\'s quieter. I find I miss the noise. Don\'t tell them.']);
+  afterIdle('hilde', ['Mother Ilse writes that you\'ve a steady hand. From her, that\'s a medal.'], w3,
+    ['The Embassies keep asking for the Order\'s lamps. I\'ve said yes to all of them. The Hearth does not sleep. Neither, apparently, do you.']);
+  afterIdle('elder', ['The Temple\'s lit, and by a Hearthmoor hand. Aldis would have been insufferable about it. Proudly.'], w3,
+    ['They say the Rift is quieter. Aldis walked that bridge when it still sang. Maybe it\'s singing again. Maybe I\'m old. Both can be true.']);
+  afterIdle('keeper', ['The moss remembers every footstep. Walk kindly and it will hum for you.'], (S) => (S.flags || {}).vh_resolved === 'befriend',
+    ['The moss hums louder since you came back from Mossbrook. Walk kindly anyway.']);
+}
 
 // ---------------------------------------------------------------- 6.5 rift storms: NPC storm lines, morning-after lines, toast scenes
 // While S.flags.storm is set, an NPC's first page becomes its storm line ('here' when the storm covers this area, else

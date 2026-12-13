@@ -393,6 +393,54 @@ MARKER_HOOKS.push((id, S) => {
     return { pages: [["Mind the pillars in a storm.", "Fire did this, they say. I'm not so sure.", 'My cousin licked a rune-pillar on a dare. He hums now. All the time.'][(S.day || 0) % 3]] };
   };
 }
+{   // Hearthmoor Story: Goldspire after the Dawn-Flame comes home (befriend path; flame_home)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => befriend(S) && F(S).flame_home;
+  afterIdle('priestess', ['"The dawn has never gone out. Someone carried it away."'], done,
+    ['"The dawn is home. Look at the lamps. Every one of them is gold again."', '"I kept the flame in my prayers for a week. Now I keep it on the altar. Much easier."']);
+  afterIdle('envoy_as', ['"Welcome to Goldspire. Mind the dark halls."'], done,
+    ['"Welcome back to Goldspire. The halls are bright again. Mind the pillars in a storm."']);
+  afterIdle('lordwarden', ['"Goldspire remembers its friends."'], done,
+    ['"The dawn is home, the halls are bright, and Alrik is still saying \'tolerable\'. Goldspire remembers its friends."']);
+  afterIdle('fridleif', ['"Captain Fridleif Thunderhelm. The halls are safe while I stand."'], done,
+    ['"Captain Fridleif Thunderhelm. The halls are safe, and now they are bright. I stand anyway. It is a habit."']);
+  afterIdle('as_b', ['Mind the pillars in a storm.', 'Fire did this, they say. I\'m not so sure.', 'My cousin licked a rune-pillar on a dare. He hums now. All the time.'], done,
+    ['The pillars hum differently now. Happier. I\'d swear on it.']);
+}
+{   // Hearthmoor Story: Goldspire after the Dawn-Flame is taken (conquer path; flame_taken, as_dusk)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).asgard === 'conquer' && !!(S.flags || {}).flame_taken;
+  afterIdle('envoy_as', ['"Midgard. You have what you came for."'], done,
+    ['"Midgard. You have what you came for. Goldspire has what it keeps: its manners. Use the door."']);
+  afterIdle('lordwarden', ['"Midgard. You have our key. Do not ask for our welcome."'], done,
+    ['"You took the dawn. Sit, if you must. Goldspire will feed you. It will not say grace."']);
+  afterIdle('fridleif', ['"Captain Fridleif Thunderhelm. Midgard wants the key? Break my pillars first."'], done,
+    ['"Captain Fridleif Thunderhelm. The pillars still stand. I stood while you took what you took. Do not call that safe."']);
+  afterIdle('runemaster', ['"A rune is a promise in metal. Don\'t strike one you won\'t keep."'], done,
+    ['"A rune is a promise in metal. The Flame is gone and the halls are dark. I strike runes anyway. Tolerable. It is the word I have left."']);
+  afterIdle('as_guide', ['"I sweep the undercroft. I know every door down there."'], done,
+    ['"I sweep the undercroft. The altar is bare now. I sweep that too. Somebody must."']);
+  afterIdle('as_a', ['"The halls used to be bright at midnight."'], done,
+    ['"The halls used to be bright at midnight. Rune-light is bright enough. It is not warm."']);
+  afterIdle('as_b', ['Mind the pillars in a storm.', 'Fire did this, they say. I\'m not so sure.', 'My cousin licked a rune-pillar on a dare. He hums now. All the time.'], done,
+    ['Mind the pillars in a storm. They hum a different note now. Flatter.']);
+}
 
 // ------------------------------------------------------------------ positions (authored against the built specs; gen_asgard.py)
 const PILLARS = [[-7.0, 3.0], [0.0, 4.5], [7.0, 3.0]];   // story 2.3: rune-pillars (Sigrun's storm, the Thunder Toll)

@@ -12,7 +12,7 @@ export const BREWS = {
   hush: { name: 'Violet Hush', col: '#a45cf0', t: 120, mods: { guardMul: -0.10, hpAdd: 20 }, about: '120 s: +20 HP, guarded hits do 10% less.' },
   ember: { name: 'Ember Cap Brew', col: '#e0302a', t: 60, mods: { meleeMul: 0.15, critDmg: 0.20 }, about: '60 s: melee +15%, crits hit 20% harder.' },
   frogleap: { name: 'Frogleap Fizz', col: '#5af0c8', t: 90, yield: 2, mods: { stAdd: 25, stRegen: 0.30, rollSpeed: 0.10 }, about: '90 s: +25 stamina, stamina refills 30% faster, dodge 10% farther. Ribbit.' },
-  moonmilk: { name: 'Moonmilk', col: '#fff8e6', t: 180, heal: 30, yield: 2, mods: { regen: 2, healMul: 0.25 }, about: 'Heals 30. 180 s: 2 HP/s resting, healing +25%. Tastes like a nap.' },
+  moonmilk: { name: 'Moonmilk', col: '#fff8e6', t: 180, heal: 30, yield: 2, mods: { regen: 2, healMul: 0.25 }, about: 'Heals 30. 180 s: 2 HP/s out of combat, healing +25%. Tastes like a nap.' },
   wisp: { name: 'Wisplight Elixir', col: '#7c8cff', t: 120, mods: { summonMul: 0.20, summonLife: 4 }, about: '120 s: summons +20% and last 4 s longer. Tiny wisps orbit the bottle.' },
   luckytoad: { name: 'Lucky Toad', col: '#f2c24a', t: 120, mods: { crit: 0.06 }, about: '120 s: +6% crit. The bottle has a frog face. It winks.' },
   riftbrew: { name: 'Riftbrew', col: '#c03cc8', t: 120, mods: { spellMul: 0.20, crit: 0.03, riftMarkMul: 0.10 }, about: '120 s: spells +20%, +3% crit, +10% Rift Marks. Fizzes violet and red.' },
@@ -46,6 +46,43 @@ const HINTS = {
   luckytoad: 'Two reds and a moon opal. Gamblers swear by it.', riftbrew: 'Spring water, a cold petal and something from a rift. Bold.',
   moonmilk: "Two moonpetals and a tin of Wren's tea. That's a nap.",
 };
+export const BOTTLED = ['{name}. Bottled.', '{name}. Corked, labelled, a little smug.', '{name}. Old Gurgle burps, pleased with itself.', '{name}. Still warm. Handle with care.'];
+export const BOTTLED_MANY = ['{name} ×{n}. Old Gurgle was feeling generous.', '{name} ×{n}. Bloop counts them twice.', '{name} ×{n}. A good stir makes a good batch.'];
+export const FIZZLE_FALLBACK = ['Hm. Not that. Try another mix.', 'Grey and sulky. Old Gurgle wants a different idea.', 'Nothing. The cauldron burps and looks away.', "That's not a recipe. That's a suggestion. Try again."];
+export const BRYONY_IDLE = [
+  'Everything glows if you stir it long enough. Except soup. Soup resists.',
+  'Bloop says the dew is early today. Bloop says everything is early.',
+  'If it fizzes, step back. If it sings, step back further.',
+  "A stirring spoon, a steady hand and a frog. That's the whole trade.",
+  "Welcome back to the Still! Please don't taste the cauldron.",
+  'Bloop says hello. Bloop says it with his whole face.',
+  'Caps, dew, vials. The good stuff is cheap and slightly damp.',
+];
+export const BRYONY_NIGHT = [
+  "The frogs are up! Night's when the Still really shines. Literally. Mind your eyes.",
+  'Blue light by midnight. The vats like an audience.',
+  "Night shift! The caps are brighter, the dew is shy, and Bloop is insufferable.",
+];
+export const BLOOP_IDLE = [
+  "(Bloop blinks. Bloop's spots pulse violet. Bloop says nothing, wisely.)",
+  '(Bloop looks at you, then at the cauldron, then at you. He has opinions.)',
+  '(Bloop hops once, and lands exactly where he meant to.)',
+  "(Bloop's spots go from violet to blue and back, slowly, like breathing.)",
+];
+// drink() currently shows no line. One short toast per brew (52 characters or fewer).
+export const DRINK_TOAST = {
+  glowcap: 'Warm and red. Smells of a forest floor after rain.',
+  coldfire: 'Cold fire on the tongue. Your teeth hum.',
+  hush: 'A violet hush settles over you. Gently.',
+  ember: 'Spicy! Your eyebrows go up on their own.',
+  frogleap: 'Fizz! You feel springy. Ribbit.',
+  moonmilk: 'Warm, soft and a little sleepy.',
+  wisp: 'Tiny lights circle you, looking smug.',
+  luckytoad: 'The bottle winks. You feel lucky.',
+  riftbrew: 'Violet and red fizz. The Rift hums back.',
+  breadbroth: 'Warm bread broth. Marla would be appalled. Mm.',
+};
+const pickA = (a) => a[Math.floor(Math.random() * a.length)];
 const NIGHT = (t) => t > 0.8 || t < 0.25;
 const OLD_GURGLE = [-6.0, -3.4], PAD = [-9.2, -2.4], QUENCH = [-1.8, -8.0], BLOOP_TANK = [-1.8, -7.3], REACH = 1.6, VENT_REACH = 2.6;
 const flags = (S) => (S.flags = S.flags || {});
@@ -85,7 +122,7 @@ export function drink(G, id) {
   if (B.t) { const was = S.brew && S.brew.left > 0 && BREWS[S.brew.id]; if (was && S.brew.id !== id) G.toast && G.toast(`The ${was.name} fades as the ${B.name} takes hold.`, 2.4); S.brew = { id, left: B.t }; }
   const ctx = C && C.ctx;
   if (ctx) { if (ctx.effects) ctx.effects.spawn('sparkle_burst', ctx.player.x, ctx.player.y, ctx.player.z + 0.05); if (ctx.addGlow) { const l = ctx.addGlow(ctx.player.x, ctx.player.y, ctx.player.z, { color: B.col, intensity: 6, range: 3, lift: 0.8 }); setTimeout(() => { if (l) l.kill = true; }, 1000); } }
-  G.audio && G.audio.sfx('pickup'); return true;
+  G.audio && G.audio.sfx('pickup'); G.toast && DRINK_TOAST[id] && G.toast(DRINK_TOAST[id], 1.8); return true;
 }
 export class Alchemy {
   constructor(G) { this.G = G; this.ctx = null; this.area = null; this.fx = []; this.lights = []; this.pot = []; this.moteT = 0; }
@@ -183,7 +220,7 @@ export class Alchemy {
   bloop() {
     const S = this.G.S, F = flags(S);
     if (!F.cc_bloop && (S.quests || {}).cauldron === 1) return { pages: ['(A blue frog surfaces in the cold fire, blinks at you, and climbs your sleeve.)'] };
-    return { pages: ["(Bloop blinks. Bloop's spots pulse violet. Bloop says nothing, wisely.)"] };
+    return { pages: [pickA(BLOOP_IDLE)] };
   }
   // ---- Bryony (TALK.alchemist)
   bryony() {
@@ -212,9 +249,9 @@ export class Alchemy {
       return { pages: ['Bloop likes warm and blue. So does everyone, really. Try the forges.'] };
     }
     // stage 2+: brew menu (Glowcap still to discover if stage 2)
-    return { pages: [NIGHT(this.ctx ? this.ctx.clock.t : 0.5) ? "The frogs are up! Night's when the Still really shines. Literally. Mind your eyes."
+    return { pages: [NIGHT(this.ctx ? this.ctx.clock.t : 0.5) ? pickA(BRYONY_NIGHT)
       : q.cauldron === 2 ? 'Old Gurgle is warm again. Brew a Glowcap Draught: red toadstool and glow-dew. Prove it.'
-        : 'Everything glows if you stir it long enough. Except soup. Soup resists.'],
+        : pickA(BRYONY_IDLE)],
       choice: { id: 'bryony', options: [
         { label: 'Brew something.', pick: () => this.brewMenu() },
         { label: 'Brew a known recipe again.', pick: () => this.recipesMenu() },
@@ -240,13 +277,13 @@ export class Alchemy {
     if (r.fizzle) {
       const miss = Object.keys(HINTS).filter((k) => !(S.recipes || {})[k] && !(S.hints || {})[k]);
       const h = miss[0]; if (h) (S.hints = S.hints || {})[h] = 1;
-      G.save && G.save(); return { pages: ['(Old Gurgle fizzles grey. Nothing is used.)', h ? HINTS[h] : 'Hm. Not that. Try another mix.'] };
+      G.save && G.save(); return { pages: ['(Old Gurgle fizzles grey. Nothing is used.)', h ? HINTS[h] : pickA(FIZZLE_FALLBACK)] };
     }
     if (gf && gf.meta.effects.brew_puff_blue) gf.spawn('brew_puff_blue', x, this.ctx.heightAt(x, z) + 0.9, z + 0.1);
     G.audio && G.audio.sfx('craft'); G.save && G.save();
     const B = BREWS[r.id];
     if (r.isNew) G.toast && G.toast(`NEW RECIPE: ${B.name}`, 2.6);
-    return { pages: [r.isNew ? FOUND[r.id] : r.n > 1 ? `${B.name} ×${r.n}. Old Gurgle was feeling generous.` : `${B.name}. Bottled.`] };
+    return { pages: [r.isNew ? FOUND[r.id] : (r.n > 1 ? pickA(BOTTLED_MANY) : pickA(BOTTLED)).replace('{name}', B.name).replace('{n}', r.n)] };
   }
   recipesMenu() {
     const S = this.G.S, known = Object.keys(S.recipes || {});

@@ -297,7 +297,7 @@ Object.assign(TALK, {
       then: (G) => { G.S.inv.ember_witness = 0; G.S.evidence = { ...(G.S.evidence || {}), cinderhold: 'ember_witness' }; flags(G.S).ew_given = 1; G.setQuest('mp_witness', 3); G.factions.add('embassy', MERIT.mp_witness || 40, 'mp_witness'); mark(G); } };
     if (al === 'conquer') return { pages: [st('nf_take') === 3 ? 'Take it. We are used to the cold.' : 'So Midgard is cold, too. Take it. We are used to it.'] };
     if (st('nf_lanterns') === 2) return { pages: ['Three posts, three lights. We had forgotten how a street looks lit.', 'Sit. The hearth is yours.'], then: (G) => { G.setQuest('nf_lanterns', 3); flags(G.S).nf_trusted = 1; G.factions.add('embassy', MERIT.nf_lanterns, 'nf_lanterns'); gold(G, 20); G.setQuest('nf_cold', 1); mark(G); } };
-    if (st('nf_cold') === 1) return { pages: [`Gudrun's table is a map of the nine realms, with a hollow for each mark. The table, the runes, the lantern: ${cold(S).n}/3.`] };
+    if (st('nf_cold') === 1) return { pages: [`My table is a map of the nine realms, with a hollow for each mark. The table, the runes, the lantern: ${cold(S).n}/3.`] };
     if (st('nf_cold') === 2) return { pages: ['Blue-black rime, grown from the inside out. One hand, in every realm.', 'We knew the mark. We said nothing. We were ashamed.', mood(S) ? 'You broke the fire-throne, and you read this. Sit.' : 'Hrefna will want to speak with you.'], then: closeCold };
     if (st('frozenspire') === 2) return { pages: ['The Spire is open. Kael is gone, and the Rift is showing through.', 'Frost is not cruelty. It is patience. Be patient with her.'], then: (G) => { G.setQuest('frozenspire', 3); G.factions.add('embassy', MERIT.frozenspire, 'frozenspire'); gold(G, 150); mark(G); } };
     { const sc = fwSchool(S); if (sc) return sc; }   // the Frostweave school (I right after the Spire, II / III as soon as the level allows)
@@ -340,6 +340,52 @@ Object.assign(TALK, {
   nf_b(S) { return { pages: [['We lit the lanterns for her anyway.', "The lake sings at night. Don't answer."][(S.day || 0) % 2]] }; },
   nf_shore() { return { pages: ['We never stopped missing her. We never said so.'] }; },
 });
+{   // Hearthmoor Story: Mistmere after the Spire opens (befriend path; frozenspire 3, nf_eira 3)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => (F(S).alliance || {}).niflheim === 'befriend' && q(S, 'frozenspire') === 3;
+  afterIdle('brisa', ['Brisa Rimeheart. The lake is mine to watch.'], done,
+    ['Brisa Rimeheart. The lake is mine to watch, and it\'s calmer. I\'ll keep the lanterns lit for whoever walks out of the Spire.']);
+  afterIdle('archivist', ['Vigdis Stillwater. The frost-witches kept their tablets in this room. Mind the ink; it is older than you.'], done,
+    ['Vigdis Stillwater. I added a tablet today: the Spire opened, and the lake did not wail. Mind the ink; it is fresher than most.']);
+  afterIdle('nf_a', ['The aurora hums, if you stand still.'], done,
+    ['The aurora hums louder since the Spire opened. Stand still. Hear it? Like a lullaby for something very large.']);
+  afterIdle('nf_b', ['We lit the lanterns for her anyway.', 'The lake sings at night. Don\'t answer.'], done,
+    ['We lit the lanterns for her, and for the Spire too. Everyone has someone.']);
+  afterIdle('nf_shore', ['We never stopped missing her. We never said so.'], (S) => done(S) && q(S, 'nf_eira') === 3,
+    ['We said it out loud at last: we miss her. The lake didn\'t answer. It listened.']);
+}
+{   // Hearthmoor Story: Mistmere after Kael falls (conquer path; frozenspire >= 2, hushed)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).niflheim === 'conquer' && ((S.quests || {}).frozenspire || 0) >= 2;
+  afterIdle('frostspeaker', ['Take it. We are used to the cold.'], done,
+    ['The Spire is yours and so is the hush. Mistmere will not argue. We are used to being the ones who wait.']);
+  afterIdle('brisa', ['Brisa Rimeheart. Midgard wants the Spire Key? Put out my lanterns first.'], done,
+    ['Brisa Rimeheart. You put out my lanterns and broke my Wardens. The lake is still mine to watch. I am watching you too.']);
+  afterIdle('archivist', ['Vigdis Stillwater. The frost-witches kept their tablets in this room. Mind the ink; it is older than you.'], done,
+    ['Vigdis Stillwater. I did not write today\'s tablet. Some days are not for the stone.']);
+  afterIdle('nf_a', ['The aurora hums, if you stand still.'], done,
+    ['The aurora hums lower since the Spire went quiet. Stand still. Hear it? Something large is listening for an answer.']);
+  afterIdle('nf_b', ['We lit the lanterns for her anyway.', 'The lake sings at night. Don\'t answer.'], done,
+    ['We lit the lanterns for her anyway. You put them out. We lit them again in our heads. That counts.']);
+  afterIdle('nf_shore', ['We never stopped missing her. We never said so.'], done,
+    ['We never stopped missing her. We never said so. We are not going to start saying it to you.']);
+}
 function hthCheck(G) {   // Hrefna's Thaw: three things in -> stage 2 (walk her to the Spire mouth)
   if (found(G.S, 'ht_tea', 'ht_glove', 'ht_rune') >= 3 && q(G.S, 'nf_hrefna') === 1) { G.setQuest('nf_hrefna', 2); G.toast('Hrefna is speaking again. Walk her to the Spire mouth.', 3.0); }
   mark(G);

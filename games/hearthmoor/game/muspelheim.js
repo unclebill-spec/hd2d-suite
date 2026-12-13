@@ -367,6 +367,60 @@ Object.assign(TALK, {
   mp_a(S) { return { pages: ['Mind the lava. It minds nobody.'] }; },
   mp_b(S) { return { pages: [['The forges sing at dusk. Listen.', 'Frost-witches blame us. We blame the weather.'][(S.day || 0) % 2]] }; },
 });
+{   // Hearthmoor Story: Cinderhold after the Caldera (befriend path; mp_resolved, mp_kindle 3, mp_sword 3)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => F(S).mp_resolved && (F(S).alliance || {}).muspelheim === 'befriend';
+  afterIdle('warden_mp', ['The fire is for everyone. Sit.'], done,
+    ['The Throne sleeps. Cinderhold is warm again, and it is the right warm. Sit. Drink. Fire says thank you slowly.', 'Torka says the flame curls the right way in every forge now. I checked. Twice. Don\'t tell him.']);
+  afterIdle('envoy_mp', ['Mind the edge. It does not mind you. The Warden likes you; do not make her regret it.'], done,
+    ['Mind the edge. It still does not mind you. The Throne is quiet, and the Warden says you may stay for tea. Say yes.']);
+  afterIdle('springkeeper', ['Springs are shy. Whistle, and they bubble.'], (S) => done(S) && q(S, 'mp_kindle') === 3,
+    ['Kindle\'s flame is back, blue at the tip. She sits by the spring and it bubbles for her. Whistle anyway.']);
+  afterIdle('cindercaptain', ['Dagny Flameguard. The Walk is mine. Mind the stones.'], done,
+    ['Dagny Flameguard. The Walk is mine, and the Throne is quiet. Mind the stones anyway. Stones don\'t read the news.']);
+  afterIdle('mp_guide', ['The cultists burn what they cannot bow to. I stopped bowing.'], done,
+    ['The Ashen went quiet when the Throne did. I stopped bowing. Standing straight feels strange. I\'m getting used to it.']);
+  afterIdle('mp_a', ['Mind the lava. It minds nobody.'], done,
+    ['The lava is calmer since the Throne settled. It still minds nobody.']);
+  afterIdle('mp_b', ['The forges sing at dusk. Listen.', 'Frost-witches blame us. We blame the weather.'], done,
+    ['Frost-witches don\'t blame us anymore. We blame the weather again. It\'s nicer.']);
+}
+{   // Hearthmoor Story: Cinderhold after the Crown is taken (conquer path; mp_ash)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).muspelheim === 'conquer' && !!(S.flags || {}).mp_ash;
+  afterIdle('envoy_mp', ['So you took the Crown by asking. Or by not asking. I keep the ledger either way.'], done,
+    ['The Crown is yours, the Throne is cracked, and the ledger says \'taken\'. It also says the Warden did not reply. I keep both.']);
+  afterIdle('warden_mp', ['So Midgard is a thief. Take the Crown. Choke on it.'], done,
+    ['The Crown left the Caldera and the Throne went cold. Cinderhold keeps its fires low and its counsel lower. You may go.']);
+  afterIdle('forgejudge', ['You know the flame curls wrong. We all do.'], done,
+    ['Black crust on the lava, grey on the Throne. The forge still burns. It burns like it is holding its breath.']);
+  afterIdle('cindercaptain', ['Dagny Flameguard. Midgard wants the Crown? Douse my bowls first, small one.'], done,
+    ['Dagny Flameguard. I yielded at the bowls. I did not kneel. Remember the difference.']);
+  afterIdle('mp_guide', ['The cultists burn what they cannot bow to. I stopped bowing.'], done,
+    ['The Ashen went quiet when the Throne did. I stopped bowing. Nothing is left to stand against. I did not expect that to be harder.']);
+  afterIdle('mp_a', ['Mind the lava. It minds nobody.'], done,
+    ['The lava has crusted over. It looks like it is sleeping. I do not trust sleeping lava.']);
+  afterIdle('mp_b', ['The forges sing at dusk. Listen.', 'Frost-witches blame us. We blame the weather.'], done,
+    ['We blame the weather. And you. In that order, if you are asking.']);
+  afterIdle('springkeeper', ['Springs are shy. Whistle, and they bubble.'], done,
+    ['Springs are shy. They are shyer now. Whistle softly. They remember the Throne breaking.']);
+}
 
 MARKER_HOOKS.push((id, S) => {
   const f = F(S), al = f.alliance && f.alliance.muspelheim;

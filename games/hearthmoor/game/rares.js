@@ -29,6 +29,46 @@ export const TRAITS = {
   blinking: { name: 'Blinking', about: 'blinks to your side every few seconds' },
   summoner: { name: 'Summoner', about: 'calls lesser kin to fight beside it' },
 };
+export const RARE_LORE = {
+  elderwraith: {
+    sight: ['A cold shape unfolds from the mist, old and unhurried.', 'The glade goes quiet. Something old drifts this way.', 'An Elder Wraith floats out, trailing a long, cold sigh.'],
+    fall: ['The Elder Wraith unravels into one long, tired sigh.', 'It folds into the mist. The glade breathes again.'],
+    log: 'Floats, never walks. Hurls cold fire. Its kin are wraiths.',
+  },
+  deathlord: {
+    sight: ['Slow, heavy steps. A Death Lord walks like it owns the road.', 'Bones rattle ahead. A Death Lord comes, skeletons in tow.', 'The lamps gutter. A Death Lord has arrived.'],
+    fall: ['The Death Lord goes down and stays down.', 'Its bones clatter once, then lie still.'],
+    log: 'Heavy hitter on foot. Its kin are skeletons.',
+  },
+  sporemother: {
+    sight: ['Spores drift on the warm rain. A Sporemother rises, humming.', "Mossbrook's air thickens. A Sporemother wants a word.", 'The toadstools lean in. A Sporemother is coming through.'],
+    fall: ['The Sporemother sags, and the spores settle like snow.', 'One last soft puff. The air smells of rain again.'],
+    log: 'Floats and lobs seed bombs. Its kin are sporelings.',
+  },
+  mini_frost_moth: {
+    sight: ['A lantern moth the size of a cart beats its frosty wings.', 'Cold light spills through the mist. Something is circling.', 'The Mistmere lamps dim. A Frost Lantern Moth wants them.'],
+    fall: ["The Frost Lantern Moth's light gutters like a candle.", 'Its wings fold. The blue glow settles into the ice.'],
+    log: 'Floats and hurls cold fire. Frostfire only.',
+  },
+  mini_shard_hound: {
+    sight: ['Crystal shards chime. Something fast circles in the mist.', 'A Crystal-Shard Hound pads out, ringing at every step.', 'Glass-bright paws on ice. A shard hound has your scent.'],
+    fall: ['The Crystal-Shard Hound shatters into a chime of glass.', 'The ringing stops. The shards glitter, then go dim.'],
+    log: 'Fast biter. Frostfire only.',
+  },
+};
+// colour = sound, from the audio canon (blue = bells, violet = glass, red = low brass)
+export const ELEMENT_LORE = {
+  frost: 'Frostfire rares ring like bells. Cold, blue and patient.',
+  gloam: 'Gloam rares chime like glass. Violet, and fond of the dark.',
+  blood: 'Bloodmoon rares hum like low brass. Red, and in no hurry.',
+};
+// one-line tips, matched to the live numbers (ward regrows after 8 s, blink every 5 to 7 s, call every 10 s up to 2 kin)
+export const TRAIT_TIPS = {
+  shielded: 'Its ward soaks most of each hit. Crack it fast; it regrows after 8 s.',
+  enraged: 'Below half health it speeds up and hits harder. Save a dodge.',
+  blinking: 'It blinks to your side every five to seven seconds. Keep moving.',
+  summoner: 'It calls up to two kin at a time, every ten seconds. Thin them, or reach the caller.',
+};
 // which bodies roam where (the area sheet must list them in spec boss_roles) and where they may appear
 export const RARE_AREAS = {
   mossglen: { bases: ['elderwraith', 'deathlord'], spots: [[-6.0, -4.4], [5.0, 2.6], [-1.2, 5.6]] },
@@ -99,6 +139,7 @@ export class Rares {
     this.list.push(R);
     G.audio && G.audio.sfx('portal');
     G.toast && G.toast(`<span style="color:${ELEMENTS[R.el].col}">✦ ${R.name}</span> appears!`, 2.6, true);
+    { const L = RARE_LORE[base]; if (L && G.toast) setTimeout(() => this.ctx === ctx && G.toast(L.sight[Math.floor(Math.random() * L.sight.length)], 2.4), 1700); }   // sighting line
     return R;
   }
   walk(p) {
@@ -154,6 +195,7 @@ export class Rares {
     if (R.roam) { S.rareDays = S.rareDays || {}; S.rareDays[R.roam] = true; }
     for (const m of R.minions || []) if (m.state !== 'dead' && m.state !== 'gone') G.combat.kill(m, true);
     G.toast && G.toast(`<span style="color:${ELEMENTS[R.el].col}">✦ ${R.name}</span> falls! Hunt log updated.`, 2.8, true);
+    { const L = RARE_LORE[R.base]; if (L && G.toast) setTimeout(() => G.toast(L.fall[Math.floor(Math.random() * L.fall.length)], 2.2), 1800); }   // fall line
     G.drawHunt && G.drawHunt();
     G.onRareKill && G.onRareKill(R);
   }

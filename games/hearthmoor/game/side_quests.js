@@ -171,6 +171,7 @@ export function solvi_ferry(S) {
     then: (G) => { _gold(G, 120); _flags(G.S).sq_pale_follow = 1; G.setQuest('sq_lantern_walk', 3); },
   };
   if (q === 3) return { pages: ['(Sölvi nods once. That is all.)'] };
+  if (q === 2) return { pages: ['Three small lights are lost on the pale road. Walk slowly, and they will follow the orb.'] };
   return { pages: ['An orb, and a fish to light it.'] };
 }
 
@@ -360,6 +361,7 @@ export function kindle_snow(S) {
                    then: (G) => G.setQuest('sq_ember_kids', 1) };
   if (q === 2) return { pages: ['They came back steaming and giggling. I have not heard Cinderhold this loud in years. Here. A rift shard and some cold-fire petals. Ironic, I know.'],
                         then: (G) => { _gem(G, 'rift_shard'); G.give('coldpetal', 2); G.setQuest('sq_ember_kids', 3); } };
+  if (q === 1) return { pages: ['The three of them are waiting at the frost border. Go and say hello. Mind the wraiths.'] };
   return { pages: ['Pip wants to go again. Pip will always want to go again.'] };
 }
 export function ember_kids(S) {   // the three kids, as one talk actor, at the frost border

@@ -281,8 +281,61 @@ Object.assign(TALK, {
   jt_guard1(S) { return { pages: [cellarOK(S) ? 'The Jarl says you may go down. Mind the plinth.' : "The cellar is the Jarl's."] }; },
   jt_guard2(S) { return { pages: [cellarOK(S) ? 'Down the trapdoor. Do not lick the Heart.' : 'Nobody goes down without the Jarl\'s word.'] }; },
   jt_diner1(S) { return { pages: ['The aurora sings if you are quiet.'] }; },
-  jt_diner2(S) { return { pages: ['Mind the stools. They are for sitting, not climbing.'] }; },
+  jt_diner2(S) { return { pages: ['The big stools are for giants. The small stools are for you. Do not mix them up.'] }; },
 });
+{   // Hearthmoor Story: Stonehollow after the Barrow (befriend path; jt_resolved, jt_cleared)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => F(S).jt_resolved && (F(S).alliance || {}).jotunheim === 'befriend';
+  const heartDone = (S) => F(S).jt_cleared && (F(S).alliance || {}).jotunheim === 'befriend';
+  afterIdle('jarl', ['The fire is for everyone. Sit.'], done,
+    ['The king sleeps. The cellar Heart was a shell. Stonehollow still has its fire and its feet. Sit, small one.', 'I told the stones what you told me. They said nothing. That is how stones say thank you.']);
+  afterIdle('envoy_jt', ['Stay off the lake. Unless you are a goat. The Jarl likes you; do not make her regret it.'], done,
+    ['The Barrow is sealed and the war band is home. The Jarl likes you. Still, stay off the lake. Unless you are a goat.']);
+  afterIdle('goatherd', ['The war band turned back? Goats knew. Goats know everything.', 'I know a goat-path. Goats know everything. Ask me when you have a reason to go sneaking.'], done,
+    ['The king sleeps. Goats knew that too. The goats were very quiet the night you went down.']);
+  afterIdle('jt_guard1', ['The Jarl says you may go down. Mind the plinth.', 'The cellar is the Jarl\'s.'], heartDone,
+    ['The Heart is a shell and everyone knows it. I guard it anyway. Somebody has to keep the shell company.']);
+  afterIdle('jt_guard2', ['Down the trapdoor. Do not lick the Heart.', 'Nobody goes down without the Jarl\'s word.'], heartDone,
+    ['Nobody has licked the Heart since we learned it is a fake. I am told that is progress.']);
+  afterIdle('jt_a', ['Mind the stools. They are for sitting, not climbing.'], done,
+    ['The war band is home, and hungry. Mind the stools. And your supper.']);
+  afterIdle('jt_b', ['The aurora sings if you are quiet.', 'Dwarves think we steal. We cannot even fit in their doors.'], done,
+    ['The aurora sang loudest the night the king lay down. That is what they say. Be quiet. Listen.']);
+  afterIdle('jt_diner1', ['The aurora sings if you are quiet.'], done,
+    ['The cold fires are bright and the soup is hot. A giant needs nothing more.']);
+}
+{   // Hearthmoor Story: Stonehollow after the crown is taken (conquer path; jt_dark). Covers the ids DARK_TALK leaves out
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).jotunheim === 'conquer' && !!(S.flags || {}).jt_dark;
+  afterIdle('rimewife', ['You know it\'s hollow. Everyone can hear it.'], done,
+    ['The king is down and the fires with him. I keep my hearth by hand now. Cold fire never needed tending. That was the gift.', 'You took the crown. The stones heard. I am not angry. I am listening very carefully to what I am not saying.']);
+  afterIdle('solvi', ['You know it\'s hollow. Everyone can hear it.'], done,
+    ['The Barrow is quiet. A tomb should be. Do not mistake it for peace.']);
+  afterIdle('jt_guard1', ['The Jarl says you may go down. Mind the plinth.'], done,
+    ['The cellar is empty of reasons to guard it. I stand here anyway. A giant should stand somewhere.']);
+  afterIdle('jt_guard2', ['Down the trapdoor. Do not lick the Heart.'], done,
+    ['Nobody asks to go down now. I would tell them the Heart is a shell. Nobody asks.']);
+  afterIdle('jt_diner1', ['The aurora sings if you are quiet.'], done,
+    ['The aurora still sings if you are quiet. Everyone is quiet now. It is not the same.']);
+  afterIdle('jt_diner2', ['Mind the stools. They are for sitting, not climbing.', 'The big stools are for giants. The small stools are for you. Do not mix them up.'], done,   // dry-run fix: also matches nine_realms 1.7's new jt_diner2 line
+    ['The stools are the same size. The hall is not. Eat, small one. Quickly.']);
+}
 
 MARKER_HOOKS.push((id, S) => {
   const f = F(S), al = f.alliance && f.alliance.jotunheim;

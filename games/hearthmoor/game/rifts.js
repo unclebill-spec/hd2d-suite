@@ -13,6 +13,22 @@ export const TIERS = [
   { id: 'abyssal', name: 'Abyssal rift', roman: 'III', fx: 'rift_tear_abyss', ring: 'rift_ring_abyss', y: 0.5, light: '#e0302a', wave: 4, waves: 2, rare: 1, rareTraits: 2,
     gold: 80, xp: 200, minRar: 2, shard: 1 },
 ];
+export const RIFT_LORE = {
+  minor: {
+    open: ['A minor rift winks open nearby, small and blue', 'A thin cold crack splits the air: a minor rift', 'A minor rift flickers into being, hungry but small'],
+    seal: ['The tear stitches shut.', 'Cold light folds away.', 'The little rift is gone.'],
+  },
+  major: {
+    open: ['A major rift tears open, violet and angry', 'The air rips violet nearby: a major rift', 'A major rift gapes open. Something is already moving'],
+    seal: ['The violet tear knits closed.', 'The dark exhales.', 'It shuts like a slammed door.'],
+  },
+  abyssal: {
+    open: ['An abyssal rift rips open, red as a held breath', 'The ground hums. An abyssal rift is opening', 'An abyssal rift yawns wide over a ring of runes'],
+    seal: ['The runes go dim, one by one.', 'The ground stops humming.', 'The Rift lets go of this place.'],
+  },
+  fade: ['The rift flickers and closes on its own.', 'No one came. The rift sighs shut.', 'The tear thins to a thread, then nothing.'],
+};
+const pickL = (a) => a[Math.floor(Math.random() * a.length)];
 export const RIFT_AREAS = {
   mossglen: { foes: ['skeleton', 'wraith', 'golem', 'skelmage'], spots: [[1.6, 1.0], [-1.2, 5.6], [5.0, 2.6], [-2.6, 2.6]] },
   hollows: { foes: ['wraith', 'skeleton'], spots: [[2.2, 5.4], [7.6, -0.8], [-6.4, -6.0]] },
@@ -69,7 +85,7 @@ export class Rifts {
     this.cur = R;
     G.audio && G.audio.sfx('portal');
     if (R.storm) G.toast && G.toast(T.id === 'abyssal' ? 'The storm rips an abyssal rift open. The ground hums under your boots.' : STORM_OPEN[Math.floor(Math.random() * STORM_OPEN.length)], 2.6);
-    else G.toast && G.toast(`${T.id === 'abyssal' ? 'An' : 'A'} ${T.name.toLowerCase()} (tier ${T.roman}) tears open nearby…`, 2.6);
+    else G.toast && G.toast(`${pickL(RIFT_LORE[T.id].open)} (tier ${T.roman})…`, 2.6);
     return R;
   }
   walk(p) {
@@ -124,7 +140,7 @@ export class Rifts {
     const p = ctx.player, d = Math.hypot(p.x - R.pos[0], p.z - R.pos[1]);
     if (R.state === 'open') {
       if (d < NEAR) this.engage();
-      else if (R.t > LIFE && !R.tag) { G.toast && G.toast('The rift flickers and closes on its own.', 2); this.close(false); }
+      else if (R.t > LIFE && !R.tag) { G.toast && G.toast(pickL(RIFT_LORE.fade), 2); this.close(false); }
     } else if (R.state === 'fight' && !this.alive().length) {
       if (R.wave < R.T.waves) this.engage();
       else this.close(true);
@@ -153,7 +169,7 @@ export class Rifts {
     G.gainXP && G.gainXP(T.xp, { x: R.pos[0], y: R.y, z: R.pos[1] });
     G.audio && G.audio.sfx('rift_seal');
     if (R.storm && G.storms) G.storms.onSeal(T);   // the storm count, its toasts, Storm Watch 1 -> 2
-    else G.toast && G.toast(`${T.name} sealed! +${T.xp} XP and the rift's spoils.`, 2.8);
+    else G.toast && G.toast(`${T.name} sealed! ${pickL(RIFT_LORE[T.id].seal)} +${T.xp} XP and the rift's spoils.`, 2.8);
     G.drawHunt && G.drawHunt();
     G.factions && G.factions.onRift(R.tier, R.storm);   // Rift Marks + the realm's faction
     if (R.tag === 'temple' && G.temple) G.temple.afterRift();   // tm_rift + the toast + Veyra's cameo

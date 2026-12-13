@@ -6,12 +6,12 @@ import * as LO from './loot.js';
 export const GOODS = {
   tonic: { name: 'Hearth tonic', about: 'Drink (U, right-stick click, or tap it in the bag): heals 60 HP.', price: 12 },
   denbiscuit: { name: 'Den biscuit', about: "Signe's oat-and-moonpetal biscuit. Feed your pet once a day (hero screen, Gear tab, pet row): bond grows, and its glow doubles for 60 s.", price: 6 },
-  dewdrop: { name: 'Glow-dew', about: "Dew from Bloop's lily pad. Bryony bottles the spare.", price: 5 },
-  vial: { name: 'Empty vial', about: 'Fill it at a hidden spring.', price: 2 },
+  dewdrop: { name: 'Glow-dew', about: "Dew from Bloop's lily pad. Bryony bottles the spare, and Bloop supervises.", price: 5 },
+  vial: { name: 'Empty vial', about: 'Fill it at a hidden spring. Springs are fussy; vials are patient.', price: 2 },
   redcap: { name: 'Red toadstool', about: "A red cap with white spots. Don't eat it raw. Do brew it.", price: 4 },
-  ironbit: { name: 'Iron bits', about: "Scrap iron, sorted by size. Tova's forge eats it by the bucket.", price: 6 },
+  ironbit: { name: 'Iron bits', about: "Scrap iron, sorted by size. Tova's forge eats it by the bucket, and asks for more.", price: 6 },
   coldsteel: { name: 'Cold-steel ingot', about: 'Iron quenched in cold fire. Blue at the edges. Needed for +4 and up.', price: 30 },
-  runestone: { name: 'Rune-stone', about: 'A dwarven rune carved in river stone. Orri uses one to reroll a gear stat.', price: 40 },
+  runestone: { name: 'Rune-stone', about: 'A dwarven rune carved in river stone. Orri uses one to reroll a gear stat, and swears he found it in a river.', price: 40 },
   glowfish: { name: 'Glow-fish', about: 'Caught in the Hollows spring and off Ravenhold\'s piers at night, or bought here. Put one in an empty orb.', price: 10 },
   orblamp: { name: 'Empty orb', about: 'A water orb for a glow-fish. Orb lantern spots: by the Plaza cottage (home) and the Lane garden.', price: 18 },
   glowseed: { name: 'Glow seed', about: 'A seed that hums in the dark. Plant it in a garden plot (on the lower street of Bakery Lane by the lamp post, or in the Hollows): it blooms in two days.', price: 8 },
@@ -55,6 +55,46 @@ SHOPS.forge = { name: 'Anvilsong Forge', keeper: 'Tova Anvilsong, master smith',
 SHOPS.runebench = { name: "Orri's Rune Bench", keeper: 'Orri Flintcog, rune bench', goods: ['runestone'], gear: { n: 0, rar: [] }, sellMul: 1 };
 SHOPS.still = { name: 'The Glowfrog Still', keeper: 'Bryony Glasswort, alchemist', goods: ['dewdrop', 'vial', 'redcap'], stock: { redcap: 3 }, gear: { n: 0, rar: [] }, sellMul: 1, still: true };
 SHOPS.bank = { name: 'The Nine Keys Bank', keeper: 'Bix Coppertuft', goods: [], gear: { n: 0, rar: [] }, sellMul: 1, bank: true, tabs: ['Deposit', 'Vault'] };
+export const SHOP_QUIPS = {
+  hearthmoor: { // Odo Fairweather (he)
+    greet: ["Back again! Let's see what you've got.", 'Back again! Mind the glow seeds. They sulk if you stare.', "Odo's Wares: if I haven't got it, you probably didn't need it.", "Tonics, seeds, a little something heavy for hitting things. What'll it be?"],
+    thanks: ['Pleasure!', 'Fine choice!'],
+    broke: ['Short a few gold. The tonics will keep.', "A bit short on gold. I'll hold it. Probably."],
+    sold: ["Mossglen's finest! I'll find it a home.", 'Ah, a good one. Thank you.'],
+  },
+  night: { // Sefa, the night merchant (she)
+    greet: ['The lantern found you again. Browse, friend. I leave at first light.', 'Shh. The lantern likes it quiet. Browse, friend.', 'I walk until the lamps run out. What did you bring me?', 'Rarer stock, fairer to rarer purses. I never said otherwise.'],
+    thanks: ['Walk well.', 'Mind the dark.'],
+    broke: ['Not enough gold tonight. The lamps will keep.', 'Short on gold. The lantern takes no promises.'],
+    sold: ['Quietly, into the light.', 'Odd things come out of the dark. Thank you.'],
+  },
+  harbor: { // Ida Wickmere (she)
+    greet: ['Mind the wax. What will it be?', "Mind the wax. Cold-fire's cheap, and so is my advice.", 'Rope, wick, tonic. Say the word, love.', 'If the gulls ask, I never sold them anything.'],
+    thanks: ['Keep it dry.', 'Fair winds.'],
+    broke: ['Short a few gold. The tide will bring more.', "Not enough gold. The quay's honest, and so am I."],
+    sold: ['The boats bring odd things. Thanks.', 'Fair price for a fair find.'],
+  },
+  den: { // Signe Larkspur (she)
+    thanks: ['Warm from the tin.', "They'll know it was you."],
+    broke: ['Short on gold. The strays are patient.', 'Not enough gold. Come back with a hungry pet.'],
+  },
+  forge: { // Tova Anvilsong (she)
+    thanks: ['Sorted. Treat it kindly.', 'Good iron.'],
+    broke: ["Iron isn't free, love. Not enough gold.", 'Not enough gold. The forge will keep.'],
+  },
+  runebench: { // Orri Flintcog (he)
+    thanks: ['Keep it humble.', 'Good stone.'],
+    broke: ['Not enough gold. Even rivers charge.', "No gold, no stone. I'll keep the bench warm."],
+  },
+  still: { // Bryony Glasswort (she)
+    thanks: ['Handle gently.', 'Still warm.'],
+    broke: ['Not enough gold. Bloop is judging you kindly.', 'Short a few gold. The dew forms again tomorrow.'],
+  },
+  bank: { // Bix Coppertuft (he)
+    greet: ['Keys, ledger, lantern. Deposit or withdraw?', 'Keys, ledger, lantern. Shall we?', 'Shared vault, every hero welcome. Wipe your boots, please.', 'Drawer nine says hello. Drawer nine does not say much.'],
+  },
+};
+export const quip = (shop, kind) => { const L = (SHOP_QUIPS[shop] || {})[kind]; return L && L.length ? L[Math.floor(Math.random() * L.length)] : ''; };
 export const MERCHANT = { plaza: { id: 'merchant', role: 'shopkeeper', name: 'Odo the merchant', pos: [5.4, 3.4], facing: 'down',
   say: ['Tonics, seeds, sturdy kit. And I buy whatever you drag out of the glade.'] } };
 
@@ -217,9 +257,9 @@ export class Shop {
     if (r.kind === 'sell') {
       if (r.it.rar >= LO.R_EPIC && this.confirm !== this.i) { this.confirm = this.i; this.draw(); return false; }
       S.bag.splice(r.k, 1); S.gold = (S.gold || 0) + r.price; this.confirm = -1;
-      G.toast && G.toast(`Sold ${r.name} for ${r.price} gold`, 1.6); G.audio && G.audio.sfx('coin');
+      G.toast && G.toast(`Sold ${r.name} for ${r.price} gold. ${quip(this.open, 'sold')}`.trim(), 1.8); G.audio && G.audio.sfx('coin');
     } else {
-      if ((S.gold || 0) < r.price) { G.toast && G.toast('Not enough gold', 1.2); return false; }
+      if ((S.gold || 0) < r.price) { G.toast && G.toast(quip(this.open, 'broke') || 'Not enough gold', 1.4); return false; }
       if (r.kind === 'gear') {
         if (S.bag.length >= LO.BAG_MAX) { G.toast && G.toast('Bag full', 1.2); return false; }
         S.gold -= r.price; S.bag.push(r.it); this.stock[this.open].splice(r.k, 1);
@@ -230,7 +270,7 @@ export class Shop {
         if (SHOPS[this.open].onBuy) SHOPS[this.open].onBuy(G, r.id);   // per-shop extra (vanaheim.js: Nettlecrown's bonus seed)
         if (this.open === 'still' && r.id === 'redcap') { const st = stillStock(S); if (st.redcap > 0) st.redcap -= 1; }
       }
-      G.toast && G.toast(`Bought ${r.name}`, 1.4); G.audio && G.audio.sfx('buy');
+      G.toast && G.toast(`Bought ${r.name}. ${quip(this.open, 'thanks')}`.trim(), 1.6); G.audio && G.audio.sfx('buy');
       if (this.open === 'night' && r.kind !== 'good' && G.factions) G.factions.onSmuggle();   // Corsair merit, a little Hearth standing lost
     }
     G.drawBag && G.drawBag(); this.draw();

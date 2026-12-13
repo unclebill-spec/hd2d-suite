@@ -508,4 +508,24 @@ export function wardenIdle(S) {
 LINK.ctx = () => (GREF.vana && GREF.vana.ctx) || null;
 STAGE_C.wire = wireStageC;
 installStageC();
+{   // Hearthmoor Story: Mossbrook once the tithe-seals are filed (conquer path; vh_tithe 3, the HUSHED state)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).vanaheim === 'conquer' && (S.quests || {}).vh_tithe === 3;
+  afterIdle('nymph_vh', ['(The water goes still and dark when you come near.)'], done,
+    ['(Liss sits by her sealed spring with her hands in her lap. She does not sing.)', '(The tithe-seal on the spring is neat and cold. Liss looks at it, not at you.)']);
+  afterIdle('ansel', ['Three springs, three seals. Mind the gnomes. They bite ankles. Politely, but they bite.'], done,
+    ['Clerk Pike, Ravenhold tithe office. Three springs, stamped and filed. Nobody meets my eye. I would say sorry, but the form has no box for it.']);
+  afterIdle('stargnome', ['I have lost count of the stars. Climb my three toadstools at night and read them to me. Loudly.'], done,
+    ['I have lost count of the stars. Nobody reads them to me now. Don\'t climb the toadstools. Or do. Quietly.']);
+  afterIdle('capseller', ['Caps! Two for one on fizz days. Every day is a fizz day.'], done,
+    ['Caps. Two for one on fizz days. There are no fizz days now. Take your caps and go.']);
+}
 { const at = MARKER_HOOKS.indexOf(vhMarkerHook); if (at >= 0 && at !== MARKER_HOOKS.length - 1) { MARKER_HOOKS.splice(at, 1); MARKER_HOOKS.push(vhMarkerHook); } }

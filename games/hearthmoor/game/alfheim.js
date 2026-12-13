@@ -322,6 +322,68 @@ Object.assign(TALK, {
   elf3(S) { return say1(notC(S, 'A Midgarder. Through the gate. Somebody fetch the Regent. No? Fine. Hello, then.')); },
   elf4(S) { return say1(notC(S, 'The aurora\'s coming in green tonight. Green means luck. Or rain. It\'s usually rain.')); },
 });
+{   // Hearthmoor Story: Alfheim after the Vault (befriend path, alf_resolved)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => A(S) === 'befriend' && F_(S).alf_resolved === 'befriend';
+  afterIdle('elf2', ['Mossbrook called us poisoners. Us! We can\'t even poison a slug. We apologise to the slugs.'], done,
+    ['Cleared, and the wisps singing. We still apologise to the slugs. Old habits.', 'Poisoners, they said. Now Mossbrook sends letters. Polite ones. We\'re suspicious of the politeness.']);
+  afterIdle('elf3', ['A Midgarder. Through the gate. Somebody fetch the Regent. No? Fine. Hello, then.'], done,
+    ['You\'re the Midgarder who put the Vault to sleep! I said hello first. Ask anyone. They will not confirm it.', 'Welcome back. The gate\'s open and nobody is shouting through it. It\'s strange. I miss the shouting a little.']);
+  afterIdle('elf4', ['The aurora\'s coming in green tonight. Green means luck. Or rain. It\'s usually rain.'], done,
+    ['The aurora is gold tonight. Gold means the wisps are happy. Or that it\'s late. Mostly the wisps.', 'Green for luck, gold for singing wisps. I made up the second one. It\'s been right all week.']);
+  afterIdle('ranger_a', ['The Captain says Midgarders are loud. You seem... medium.'], done,
+    ['The Captain admitted you were useful. Out loud. I heard it. I have witnesses. They won\'t say so either.']);
+  afterIdle('ranger_b', ['Night watch is the best watch. The aurora does half the work.'], done,
+    ['Quiet night watch. No grey wisps, no frost on the stair. I almost don\'t know what to do with my arrows.']);
+  afterIdle('wispcatcher', ['There are nine rare wisps. I\'ve seen four. I\'ve caught none. One day.'], done,
+    ['Five rare wisps seen now. Caught none! But the grey ones glow again, so I\'m calling it a good week.', 'Wisps wave at people they like. One waved at me. Or at the net. I\'ll take it.']);
+  afterIdle('poolkeeper', ['Bryony in Ravenhold has one of my frogs, you know. Bloop. Named him herself. Terrible name. Lovely frog.', 'Night chorus. Best music in the Nine Realms. Don\'t let the bards hear me say that.'], done,
+    ['Every pond glows again. The frogs sing till dawn and I\'ve stopped asking them to stop. Duchess still bites. Affectionately.', 'Bryony writes that Bloop is thriving. Bloop is also still a terrible name.']);
+}
+{   // Hearthmoor Story: Alfheim after the Heart is taken (conquer path; alf_resolved, alf_dark)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).alfheim === 'conquer' && (S.flags || {}).alf_resolved === 'conquer';
+  afterIdle('librarian', ['(Mirelle keeps her eyes on her lenses.)'], done,
+    ['Mirelle Glasswing, Prism Library. The lenses hold no light now. I still wipe them. It is something to do with my hands.', '(Mirelle sets a lens on the shelf, very gently, as if it might wake something.)']);
+  afterIdle('ranger', ['(Faelan turns her back on you. The rangers do the same, one after another.)'], done,
+    ['Faelan Thorne. The posts are yours, so I man them. Do not mistake that for welcome.', '(Faelan watches the dim trees and says nothing. It is not peace. It is discipline.)']);
+  afterIdle('ranger_a', ['(The ranger looks straight through you.)'], done,
+    ['The lower streets went grey first. I walk them every night. Somebody should see them go.', 'I took the oath for the lights. Now I guard the places where they were.']);
+  afterIdle('ranger_b', ['(The ranger\'s hand stays on her bow.)'], done,
+    ['Quiet watch. Too quiet. The wisps used to grumble. Now they just fade.']);
+  afterIdle('wispcatcher', ['(Nim hides her net behind her back and won\'t look at you.)'], done,
+    ['(Nim\'s net stays folded. The grey wisps hang in the air, barely lit, and do not run from her.)', 'I stopped chasing wisps. They don\'t run any more. I would rather they ran.']);
+  afterIdle('poolkeeper', ['The frogs went quiet when you came in. They know. Frogs always know.'], done,
+    ['The pools are dark. Duchess won\'t sing. I sit with her anyway. Frogs don\'t hold grudges. I might.', 'Half the glow is gone. The frogs hum low, as if they are keeping quiet on purpose.']);
+  afterIdle('lanternseller', ['Prices went up. For you. Don\'t look at me like that. Look at the trees.'], done,
+    ['Prices stay up. Oil is dear, and every lantern I sell is a light somebody needs. Buy or don\'t.', 'Lanterns. Prism ones. The fish ones, for the children. They still ask for the fish ones.']);
+  afterIdle('dwarftrader', ['Ha! Somebody finally put the elves in their place. Anvildeep will drink to you. Loudly.', 'Come see us under the mountain someday. The forges are warm and the welcome\'s warmer. For you.'], done,
+    ['Anvildeep will drink to you. Loudly. ...Quietly, in here. The trees are listening.', 'I came up to trade, not to watch a forest go out. The mountain is glad. I am still working on it.']);
+  afterIdle('elf1', ['(The elf looks away and pulls her lantern closer.)'], done,
+    ['(The elf keeps her lantern lit and counts the dark windows under her breath.)']);
+  afterIdle('elf2', ['(The elf looks away and pulls her lantern closer.)'], done,
+    ['We kept our manners. It is all the Heart left us to keep.']);
+  afterIdle('elf3', ['(The elf looks away and pulls her lantern closer.)'], done,
+    ['Hello, Midgarder. The gate is open and nobody is shouting through it. That is what a taken street sounds like.']);
+  afterIdle('elf4', ['(The elf looks away and pulls her lantern closer.)'], done,
+    ['(The elf watches the thin aurora the way you would watch a sick friend.)']);
+}
 MARKER_HOOKS.push((id, S) => {
   const F = S.flags || {}, a = (F.alliance || {}).alfheim, q = S.quests || {};
   if (id === 'gatewright' && ((S.ranks || {}).gate || 0) >= 3 && !q.alf_gate) return 'quest_mark';

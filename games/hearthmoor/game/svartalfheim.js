@@ -76,11 +76,63 @@ Object.assign(TALK, {
   },
   brokk(S) {   // story 5.6, arrival lines by Alfheim's path
     const a = A(S);
-    return { pages: [a === 'befriend' ? 'Well. The elf-friend. I told you Anvildeep keeps a ledger. You\'re in it. Page one.'
+    const sv = (((S.flags || {}).alliance) || {}).svartalfheim;
+    return { pages: [sv === 'befriend' ? 'So you picked Anvildeep. Good. The ledger has your name now. Page one, if you behave.'
+                     : a === 'befriend' ? 'Well. The elf-friend. I told you Anvildeep keeps a ledger. You\'re in it. Page one.'
                      : a === 'conquer' ? 'Ha! The one who humbled Lumenvale! Come in, come in. I\'ve told everyone. Twice.'
                      : 'A Midgarder. Hm. Haven\'t picked a side yet? Down here, everyone picks a side.'] };
   },
 });
+
+{   // Hearthmoor Story: Anvildeep after the Heart comes home (befriend path, sv_resolved)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).svartalfheim === 'befriend' && (S.flags || {}).sv_resolved === 'befriend';
+  afterIdle('kesh', ['Cave orbs follow you if you stand still. I stood still for an hour once. I had nine.'], done,
+    ['The carts run double now. The forge is roaring and everyone wants a ride to look at it. Free! Mostly.', 'Gorrak\'s quiet. I checked. From a distance. A long distance. On a cart.']);
+  afterIdle('brokk', ['So you picked Anvildeep. Good. The ledger has your name now. Page one, if you behave.', 'Well. The elf-friend. I told you Anvildeep keeps a ledger. You\'re in it. Page one.', 'Ha! The one who humbled Lumenvale! Come in, come in. I\'ve told everyone. Twice.', 'A Midgarder. Hm. Haven\'t picked a side yet? Down here, everyone picks a side.'], done,
+    ['The Heart\'s home and the forge is roaring. You\'re still on page one. Don\'t let it go to your head.', 'Anvildeep owes you. Dwarves hate owing. Expect to be annoyed by gifts for years.']);
+  afterIdle('dw_a', ['A dwarf on the terrace nods and goes back to work.'], done,
+    ['A dwarf on the terrace watches the forge-glow, grins, and goes back to work.', 'A dwarf on the terrace hums the Anvildeep work-song. It has one note. It is a happy note.']);
+  afterIdle('sv_a', ['A smith in a leather apron nods and goes back to work.'], done,
+    ['A smith in a leather apron lifts a hammer to the roaring forge, then gets back to it.']);
+  afterIdle('haldis', ['Haldis the pool-keeper nods and goes back to work.'], done,
+    ['Haldis the pool-keeper says the pools have been warm since the Heart came home. She doesn\'t mind a bit.']);
+}
+{   // Hearthmoor Story: Anvildeep after the Anvil-Heart leaves (conquer path; sv_resolved, sv_cold)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => ((S.flags || {}).alliance || {}).svartalfheim === 'conquer' && (S.flags || {}).sv_resolved === 'conquer';
+  const mid = (S) => ((S.flags || {}).alliance || {}).svartalfheim === 'conquer' && (S.flags || {}).sv_resolved !== 'conquer';
+  afterIdle('kesh', ['The carts don\'t run anymore. Nothing runs. The forge went out. Did you do that?'], done,
+    ['I still oil the carts. Habit. The forge is cold, but the axles remember.', 'The carts run on rune-rails now, slow and blue. The Hushed hung the lamps. Nobody argued.']);
+  afterIdle('brokk', ['A Midgarder. Hm. Haven\'t picked a side yet? Down here, everyone picks a side.', 'Well. The elf-friend. I told you Anvildeep keeps a ledger. You\'re in it. Page one.', 'Ha! The one who humbled Lumenvale! Come in, come in. I\'ve told everyone. Twice.'], done,
+    ['You carry the Heart. I won\'t spit. I won\'t thank you either. Page one is closed.', 'The forge is cold. I keep the ledger anyway. Your name is in it, in ink. I want you to know I chose ink.', 'Anvildeep owes you nothing. Anvildeep remembers. Those are different.']);
+  afterIdle('dw_a', ['A dwarf on the terrace nods and goes back to work.'], done,
+    ['A dwarf on the terrace stares at the cold chimney and does not go back to work.', 'A dwarf on the terrace says nothing. The hammer in his hand has not moved in an hour.']);
+  afterIdle('sv_a', ['A smith in a leather apron nods and goes back to work.'], done,
+    ['A smith in a leather apron stands at a cold anvil. The blue rune-lamp overhead stutters.']);
+  afterIdle('haldis', ['Haldis the pool-keeper nods and goes back to work.'], done,
+    ['Haldis the pool-keeper tells the pool it is cold. She is not talking to you.', 'Haldis keeps the pool-fire low and says nothing. The lanternfish have gone dim.']);
+  afterIdle('brokk', ['A Midgarder. Hm. Haven\'t picked a side yet? Down here, everyone picks a side.', 'Well. The elf-friend. I told you Anvildeep keeps a ledger. You\'re in it. Page one.', 'Ha! The one who humbled Lumenvale! Come in, come in. I\'ve told everyone. Twice.'], mid,
+    ['So you picked. Anvildeep noticed. Anvildeep is watching your hands.', 'The Hushed stop talking when you pass. It is the loudest thing they do.']);
+  afterIdle('tansy', ['Tansy Brasswhistle, tinker! Mind the owl. He\'s not finished. Well, he\'s finished. He just doesn\'t know it.'], done,
+    ['Tansy Brasswhistle. Prices are what they are. Parts are dear, the forge is out, and the owl still needs feeding. Buy or don\'t.', 'The owl keeps asking why the forge is quiet. I tell him it\'s resting. He\'s a clockwork owl. He knows.']);
+}
 
 // ------------------------------------------------------------------ the Deep's lift (story 2.4): sealed until you hold the Forge-Seal
 const LIFT = { rect: [3.2, -11.6, 5.0, -10.4], to: 'clockdeep', spawn: 'from_forge', label: 'the Deep\'s cog-cage lift behind the Great Forge' };

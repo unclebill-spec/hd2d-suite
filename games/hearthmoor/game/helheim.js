@@ -194,6 +194,56 @@ Object.assign(TALK, {
     return { pages: ["Veyra wants the names. They're yours now."], choice: { id: 'hh_tithe', options: [opt('Give them to Veyra.', 'hh_tithe_given', '(The cages go cold.)'), opt('Keep them.', 'hh_tithe_kept', '(The names turn toward you.)'), opt('Let them go.', 'hh_tithe_freed', '(The names rise like moths.)')] } };
   },
 });
+{   // Hearthmoor Story: Helheim after the Ossuary (kind path; hh_resolved)
+  // Hearthmoor Story (Dec 12 2026): post-clear reactions. A wrapper swaps in a new line ONLY when the realm says "no quest pending" (the guard
+  // in each call) AND the base talk is one of the known idle lines, so offers, turn-ins, shops and choices pass through untouched.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => F(S).hel === 'kind' && F(S).hh_resolved;
+  afterIdle('hel', ['"Mind your lamp."'], done,
+    ['"The names are in ink now. I read them all. Twice. Mind your lamp."']);
+  afterIdle('archivist_hh', ['"Three pages are missing. I notice these things."'], (S) => done(S) && q(S, 'hh_ledger') >= 3,
+    ['"The three pages are back. I counted. I notice these things. It is a curse. A tidy one."']);
+  afterIdle('sailorghost', ['"Have you seen my ship? She\'s very small."'], (S) => done(S) && q(S, 'hh_stories') === 3,
+    ['"Found my ship! She\'s very small. I\'m very happy. Mind your lamp."']);
+  afterIdle('bakerghost', ['"Best crust in Helheim."'], (S) => done(S) && q(S, 'hh_stories') === 3,
+    ['"Still the best crust in Helheim. The only crust in Helheim. Still the best."']);
+  afterIdle('childghost', ['"I collect buttons."'], (S) => done(S) && q(S, 'hh_stories') === 3,
+    ['"I counted my buttons. There are forty. I\'m going to count them again."']);
+  afterIdle('gloam_folk', ["Mind the road. It wails, but it doesn't bite.", "It's always Tuesday.", "The lake's lovely tonight."], done,
+    ['The road hums now. It used to wail. It\'s much better.', 'It\'s always Tuesday. But a nicer Tuesday.', 'The lake\'s lovely tonight. Lovelier than before.']);
+}
+{   // Hearthmoor Story: Helheim after the Ossuary (defiant stance; hh_resolved)
+  // Hearthmoor Story (Dec 12 2026): conquer-path reactions. Same wrapper as the befriend blocks: a new line replaces the base ONLY when the realm
+  // is taken (the done test) AND the base talk's first page is one of the known idle lines, so offers, turn-ins, shops, choices and quests pass through.
+  const afterIdle = (id, idles, test, lines) => {
+    const base = TALK[id]; if (!base) return;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a), p = e && e.pages && e.pages[0];
+      return e && !e.choice && idles.includes(p) && test(S) ? { ...e, pages: [lines[(S.day || 0) % lines.length]] } : e;
+    };
+  };
+  const done = (S) => (S.flags || {}).hel === 'defiant' && !!(S.flags || {}).hh_resolved;
+  afterIdle('hel', ['"Pencil, still."'], done,
+    ['"Pencil, still. The eraser is in the drawer. I have not opened the drawer."']);
+  afterIdle('ferryman', ['"Living? Lovely. Mind your lamp, love."'], done,
+    ['"Living? Lovely. You broke her gate. I\'ll row you anyway. Mind your lamp, love."']);
+  afterIdle('innghost', ['"No soup for gate-breakers."'], done,
+    ['"Still no soup for gate-breakers. The bowl is on the sill. If you were somebody else, I\'d have set out a spoon."']);
+  afterIdle('bakerghost', ['"Best crust in Helheim."'], done,
+    ['"Best crust in Helheim. I can\'t sell it to you. ...Take the heel. It is only a crust."']);
+  afterIdle('sailorghost', ['"Have you seen my ship? She\'s very small."'], done,
+    ['"Have you seen my ship? Not with you around, I haven\'t. She is very small. She hides."']);
+  afterIdle('childghost', ['"I collect buttons."'], done,
+    ['"I hid my buttons. Not from you. From the knights who came looking for you."']);
+  afterIdle('gloam_folk', ['Mind the road. It wails, but it doesn\'t bite.', 'It\'s always Tuesday.', 'The lake\'s lovely tonight.'], done,
+    ['The road doesn\'t wail for you now. It listens. I would walk quick.']);
+}
 MARKER_HOOKS.push((id, S) => {
   const f = F(S), st = (k) => q(S, k);
   if (id === 'hel' && (st('hh_gate') === 2 || (st('hh_gate') === 3 && !f.hel) || st('hh_bridge') === 2 || st('hh_ledger') === 2 || (st('ossuary') === 2 && kind(S)) || (fallenAlly(S) && !st('hh_home') && f.hel) || st('lanternboat') === 2)) return 'quest_mark';

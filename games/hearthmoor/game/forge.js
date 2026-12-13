@@ -3,7 +3,7 @@
 // a failed try keeps gold + gems, eats iron / steel and adds heat). Orri Flintcog rerolls one stat with rune-stones
 // (random 1 stone, chosen 2; keep new or old; per-item limit by rarity). Gloom and glow: red forge mouths, neon-blue
 // quench tanks (forge pack gamefx + point lights). Also: Sparks in the Street (the riot, 5), sockets via Orri (4), smelt /
-// scrap-for-iron (1.1, 2.5), The First Temper (6), cold-blue sparks on +7 / +10 weapons (2.3). Nettle + the Still: later.
+// scrap-for-iron (1.1, 2.5), The First Temper (6), cold-blue sparks on +7 / +10 weapons (2.3). Nettle: later. (The Still is in alchemy.js.)
 import { RARITY, SLOTS, SLOT_W, GEAR_NORM, SLOT_LABEL, scrap as lootScrap } from './loot.js';
 // gear14: caps per template tier [Common, Rare, Epic, Legendary, Runeforged]. Old Uncommon pieces became Common and keep any socket they had.
 export const SOCKET = { cap: [0, 2, 3, 3, 3], punch: [{ gold: 50, iron: 2 }, { gold: 120, steel: 1 }, { gold: 250, steel: 2, gems: ['rift_shard'] }] };
@@ -49,8 +49,21 @@ const TOVA_OK = [null, "There. Warm iron remembers being loved. It'll hold an ed
   "Plus five. Halfway to a legend. Don't tell it. It'll get proud.", "Plus six. Steady hands, both of us. I'll have a cup of tea after that one.",
   'Into the quench! ...There. Cold fire took. Blue at the edges, warm at the heart.', "Plus eight. My grandmother made one plus-eight in her whole life. Now I've made two. Hm. Three.",
   "Plus nine. The golem core sang the whole time. I'm going to dream about that sound.", "Plus ten. Hearthforged. I'm not crying. It's the steam. Take it before I change my mind."];
-const TOVA_FAIL = ["Hiss. The quench wasn't ready. My fault. The iron's fine, and it's warmer for trying.",
-  "Not this time. Your gold's back in your purse. The iron and steel went into the lesson.", "Close! It wants to be better. Give it another go. It'll take next time, I promise."];
+const TOVA_FAIL = ["Hiss. The quench wasn't ready. My fault. The iron's spent, but the piece is warmer for trying.",
+  "Not this time. Your gold's back in your purse. The iron and steel went into the lesson.", "Close! It wants to be better. Give it another go. I think it'll take.",
+  "Not yet. Iron has moods, same as people. Your gold's safe.", "She slipped the temper. Not your hands, not mine. Try her again.",
+  "The heat was shy. Your gold stays with you; the iron's gone into the fire."];
+// New, additive pools (strings only). The first line of each is the live line, so a pick can never lose the original.
+export const TOVA_GREET = ['The forge is hot. What are we making better today?', "Fire's fed, anvil's clear. What have you brought me?",
+  "Bring the iron, I'll bring the heat.", "Bring me the piece you can't bear to replace.", 'Mind the sparks, love. They bite less than the bills.'];
+export const ORRI_GREET = ["Rune bench. Pick a stat you don't love and let the stone decide. Or pay double and decide yourself.",
+  'Rune bench. Mind your fingers, mind the stones.', 'A stone, a steady hand and a little luck. Mostly the stone.',
+  'Stones hum when they like a piece. Let us see if this one is liked.', 'Pick a piece. The stone is honest, which is more than I can say for myself.'];
+export const ORRI_KEEP_NEW = ["Ha! The stone likes you. Don't let it go to your head. Or do. It's your head.", "There! A better stat, and I didn't even have to shout.", "Hm. It chose well. Don't tell it I said so."];
+export const ORRI_KEEP_OLD = ['Hm. Keep the old one, I would. Stones have moods.', 'Keep the old, then. Sometimes the first answer is the honest one.', "Fair. A stone can be wrong. Don't tell it."];
+export const PUNCH_DONE = ['(Clink. Clink. A neat round socket, rimmed with copper.) There. Room for something shiny.', '(Tap, tap, clink. The socket comes out round and bright.) Ready for a gem.',
+  "(A tiny ring of copper sparks. The socket is true.) Slot something in, and it'll sing."];
+const pickF = (a) => a[Math.floor(Math.random() * a.length)];
 export const forgeOpen = (S) => ((S.quests || {}).altar || 0) === 3;
 const GATE_EXIT = { rect: [10.3, -12.4, 12.7, -10.2], to: 'forge', spawn: 'from_harbor', label: 'the Forge Quarter lane' };
 // why the next + can't happen (null = it can)
@@ -78,14 +91,14 @@ export function temper(S, it, rnd = Math.random) {
     return { ok: true, up: to, line: TOVA_OK[to], quench: to >= 7 };
   }
   it.heat = heat + 1;   // gold + gems refunded (never taken), iron + steel spent
-  return { ok: false, up: to - 1, line: it.heat >= UP.sure - 1 ? "She's hot as she'll get. Next try takes, I'd stake my anvil on it." : TOVA_FAIL[Math.floor(rnd() * 3)], quench: to >= 7 };
+  return { ok: false, up: to - 1, line: it.heat >= UP.sure - 1 ? "She's nearly as hot as she'll get. Next try should take. I'd bet my bellows on it." : TOVA_FAIL[Math.floor(rnd() * TOVA_FAIL.length)], quench: to >= 7 };
 }
 const itemK = (it) => RARITY[it.rar].mul * (1 + ((it.lv || 1) - 1) * 0.06) * (SLOT_W[it.slot] ? SLOT_W[it.slot] * GEAR_NORM : 1);   // rerolls match makeItem's normalised rolls
 // a reroll: replace `stat` (or a random one) with a fresh stat from the slot pool. Returns { old, neu } mods for the keep choice.
 export function rerollLock(S, it, chosen) {
   if (!it) return 'nothing equipped there';
   if ((it.rr || 0) >= REROLL.max[it.rar]) return "That piece has heard all the runes it can take. Any more and it'd start talking back.";
-  if (((S.inv || {}).runestone || 0) < REROLL.cost[chosen ? 'chosen' : 'random']) return "No stone, no rune. Nettle sells them. She'll tell you she found them. She didn't.";
+  if (((S.inv || {}).runestone || 0) < REROLL.cost[chosen ? 'chosen' : 'random']) return "No stone, no rune. They're on my bench. I'll tell you I found them in a river. I didn't.";
   return null;
 }
 export function reroll(S, it, stat = null, rnd = Math.random) {
@@ -102,7 +115,7 @@ export function reroll(S, it, stat = null, rnd = Math.random) {
 }
 export function punchLock(S, it) {
   if (!it) return 'nothing equipped there';
-  if (it.rar === 0) return "Commons don't take sockets.";
+  if (it.rar === 0) return "Commons don't take sockets. There's not enough iron in them to hold a gem's weight.";
   const n = (it.gems || []).length; if (n >= SOCKET.cap[it.rar]) return "Any more holes and it's a colander. Rarer steel takes more sockets. That's just the rule of iron.";
   if ((S.flags || {}).orri_socket) return null;   // the riot's thank-you: the first punch is free
   const c = SOCKET.punch[n], inv = S.inv || {};
@@ -197,7 +210,7 @@ export class Forge {
     if (!riotDone(S)) return { pages: [(q.forge_riot || 0) >= 2 ? "I've had that hammer up so long my arm's asleep. Thank you. Go see Orri. He's taking it hard." : "Not now, love. Not with a crowd at my door and a hammer in my hand. Talk them down if you can."] };
     if (!q.temper) return { pages: ['Tova Anvilsong. Six generations of us on this cliff. The Hilde in the Plaza? No relation. Thank goodness.',
       "You've got gear. Gear wants to be better. Scrap one thing you've outgrown, and we'll feed the bits to the fire."], then: (G2) => G2.setQuest('temper', 1) };
-    return { pages: ['The forge is hot. What are we making better today?'],
+    return { pages: [pickF(TOVA_GREET)],
       choice: { id: 'tova', options: [
         { label: 'Temper (upgrade gear)', pick: () => this.temperMenu() },
         { label: `Smelt: ${SMELT.iron} iron bits + 1 frost core → ${SMELT.steel} cold-steel`, pick: () => this.doSmelt() },
@@ -284,7 +297,7 @@ export class Forge {
     };
     const pk = (slot) => { const it = gear[slot], why = punchLock(S, it), n = ((it && it.gems) || []).length, c = SOCKET.punch[Math.min(2, n)];
       return { label: it ? `Socket · ${SLOT_NAME[slot]}: ${it.name} (${why ? why.split('.')[0] : (S.flags || {}).orri_socket ? 'free' : `${c.gold} g${c.iron ? ` · ${c.iron} iron` : ''}${c.steel ? ` · ${c.steel} steel` : ''}${c.gems ? ' · rift shard' : ''}`})` : `${SLOT_NAME[slot]}: (empty)`, pick: () => this.doPunch(slot) }; };
-    return { pages: ["Rune bench. Pick a stat you don't love and let the stone decide. Or pay double and decide yourself."],
+    return { pages: [pickF(ORRI_GREET)],
       choice: { id: 'orri', options: [
         { label: 'Reroll a stat (1 rune-stone, random)', pick: () => slotPick('orri_rr', 'Which piece?', (sl) => opt(sl, false), 'Not now') },
         { label: 'Reroll a stat you pick (2 rune-stones)', pick: () => slotPick('orri_rr2', 'Which piece?', (sl) => opt(sl, true), 'Not now') },
@@ -300,7 +313,7 @@ export class Forge {
     const G = this.G, it = (G.S.gear || {})[slot], r = punch(G.S, it);
     if (r.blocked) return { pages: [r.blocked] };
     G.audio && G.audio.sfx('craft'); G.save && G.save();
-    return { pages: ['(Clink. Clink. A neat round socket, rimmed with copper.) There. Room for something shiny.'] };
+    return { pages: [pickF(PUNCH_DONE)] };
   }
   doReroll(slot, stat, rnd) {
     const G = this.G, it = (G.S.gear || {})[slot], r = reroll(G.S, it, stat, rnd);
@@ -309,7 +322,7 @@ export class Forge {
     G.save && G.save();
     return { pages: ['(Orri presses the rune-stone to the steel. It glows violet, then goes dark.)', `Old: ${fmt(r.old)}. New: ${fmt(r.neu)}.`],
       choice: { id: 'orri_keep', options: [
-        { label: 'Keep new', pick: () => { it.mods = r.neu; G.save && G.save(); return { pages: ["Ha! The stone likes you. Don't let it go to your head. Or do. It's your head."] }; } },
-        { label: 'Keep old', cancel: true, pick: () => ({ pages: ['Hm. Keep the old one, I would. Stones have moods.'] }) }] } };
+        { label: 'Keep new', pick: () => { it.mods = r.neu; G.save && G.save(); return { pages: [pickF(ORRI_KEEP_NEW)] }; } },
+        { label: 'Keep old', cancel: true, pick: () => ({ pages: [pickF(ORRI_KEEP_OLD)] }) }] } };
   }
 }

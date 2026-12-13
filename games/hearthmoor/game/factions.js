@@ -23,7 +23,7 @@ export const FACTIONS = {
     titles: ['', 'Deckhand', 'Smuggler', 'Quartermaster', 'Corsair Captain', 'Black Sail Legend'],
     reward: 'Black-market rates: 15% off at the night merchant', legend: 'Black Sail Cutlass' },
   embassy: { name: 'Realm Embassies', short: 'the Embassies', cur: 'Realm Favor', col: '#a45cf0', base: 'Bifrost embassy quarters',
-    earn: "each realm's quests, rifts and rares (Vanaheim so far)",
+    earn: "each realm's quests, rifts and rares",
     titles: ['', 'Envoy', 'Emissary', 'Ambassador', 'Realm Champion', 'Nine-Realm Legend'],
     reward: 'Realm favor: +10% XP in the realms (Vanaheim)', legend: "the realm's legendary weapon quest" },
 };

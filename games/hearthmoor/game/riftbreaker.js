@@ -105,7 +105,7 @@ export const DEFENCE_FOES = [
   'valkyrie-trained archers',
   'mushroom-folk spore throwers',
   'fire elementals (if Muspelheim rallied)',
-  'Hearthmoor militia (Wren, Tib\'s father)',
+  'Hearthmoor militia (neighbours you know by name)',
 ];
 
 // Lessons live on flags.rb_lessons. S.spells is only read (the live save stores an array). Nothing writes spells.

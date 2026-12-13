@@ -71,13 +71,13 @@ export const CODEX = [
     "id": "fac_gnome",
     "title": "Gnome Council",
     "unlock": "merit.gnome",
-    "text": "A hidden council that pays Gilded Acorns for hidden springs, secrets and gnome riddles. Nobody admits it exists. Its legend reward is the Gnome King's Pocket Engine."
+    "text": "A hidden council that pays Gilded Acorns for hidden springs, secrets and gnome riddles. Nobody admits it exists, and the Nine Keys Bank keeps a drawer for it anyway. Its legend reward is the Gnome King's Pocket Engine."
   },
   {
     "id": "fac_corsair",
     "title": "Rift Corsairs",
     "unlock": "met.sable",
-    "text": "Black-market traders out of Ravenhold Harbor, paid in Black Doubloons. Trading with them costs a little Hearth standing. Sable's rift-skiff rides the Rift's under-currents up to Bifrost Crossing."
+    "text": "Black-market traders out of Ravenhold Harbor, paid in Black Doubloons. Honest folk call them smugglers; the Corsairs call it logistics. Trading with them, Sefa's night stall included, costs a little Hearth standing. Sable's rift-skiff rides the Rift's under-currents up to Bifrost Crossing."
   },
   {
     "id": "fac_embassy",
@@ -113,7 +113,7 @@ export const CODEX = [
     "id": "boss_kael",
     "title": "Kael Frostfang",
     "unlock": "alliance.niflheim",
-    "text": "Veyra's lieutenant, a frost vampire who flies red banners. From the Frozen Spire he helped her freeze the Rainbow Rift's portals one by one."
+    "text": "Veyra's lieutenant, a frost vampire who flies red banners. From the Frozen Spire he helped her freeze the Rainbow Rift's portals one by one. Proud, quick to jealousy and fond of a grand entrance, he guards the Spire as if it were his own."
   },
   {
     "id": "boss_aurelion",
@@ -125,13 +125,13 @@ export const CODEX = [
     "id": "boss_nettlecrown",
     "title": "Mother Nettlecrown",
     "unlock": "flags.vh_nettle",
-    "text": "Leader of the Thornhexes, a circle of gnome and dryad hedge-witches spreading thorn-blight through Mossbrook's outer gardens. On the conquer path she offers to help you hold Mossbrook."
+    "text": "Leader of the Thornhexes, a circle of gnome and dryad hedge-witches spreading thorn-blight through Mossbrook's outer gardens. Face her and she breaks: on the befriend path she asks to garden again, and on the conquer path she offers to help you hold Mossbrook. A frost-white bloom sits in her crown, and no Mossbrook garden grows frost."
   },
   {
     "id": "boss_regent",
     "title": "The Blight Regent",
     "unlock": "quests.rotwood",
-    "text": "Once the gentle Keeper of the Rotwood Hollow's giant tree. Veyra drove a frost-iron spike into his heart, and the blight took him."
+    "text": "Once the gentle Keeper of the Rotwood Hollow's giant tree. Veyra drove a frost-iron spike into his heart, and the blight took him. Gnomes still leave a sprig of moss at the Hollow's edge for the Keeper he used to be."
   },
   {
     "id": "boss_hjortur",
@@ -155,7 +155,7 @@ export const CODEX = [
     "id": "veyra_redeemed",
     "title": "Veyra, Redeemed",
     "unlock": "flags.veyra_redeemed",
-    "text": "At the Crown of Ice, Veyra chose to stop. The portals thawed and the Rainbow Rift rekindled band by band. Veyra holds the Rift now, not alone."
+    "text": "At the Crown of Ice, Veyra chose to stop. The portals thawed and the Rainbow Rift rekindled band by band. Mistmere's frost-kin are no longer cut off, and Veyra holds the Rift now, not alone."
   },
   {
     "id": "lumi",
