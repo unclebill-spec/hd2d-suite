@@ -225,7 +225,7 @@ export function unlockedEntries(S) {
 }
 
 // Creature field notes (Hearthmoor Story, 2026-12-12). Keyed by the foe's display name (ENEMIES[x].name). Shown as a toast by combat.js
-// on the FIELD_NOTE_AT-th kill of that sprite role; uses the existing S.bestiary counter, so no new save key. Bosses and rares have none.
+// on the FIELD_NOTE_AT-th kill of that foe name (counted as 'fn:' + name inside S.bestiary, so no new save key). Bosses and rares have none.
 export const FIELD_NOTE_AT = 3;
 export const FIELD_NOTES = {
   'Stone golem': 'a hill that learned to walk, and still keeps the path it was told to guard.',
