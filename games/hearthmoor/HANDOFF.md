@@ -3,6 +3,13 @@ _
 
 **Owner:** HD-2D Cozy Builder (single owner). Hearthmoor Art / Sound / Story and Master Builder drop work in `/workspace/hd2d-suite/staging/` (or `/workspace/hearthmoor-staging/`) and add a line under "Inbox" below instead of waking the owner.
 
+## RESUME HERE (2026-12-16 ~7:30 PM ET, branch hearthmoor-bundle-1216, HD-2D Cozy Builder)
+- Branch **hearthmoor-bundle-1216**, worktree /workspace/hm-bundle-1216, off live b7420b5e. Not live. Never push main, never publish; GD gates under Rule 19.
+- In: Story CODEX_NEW + SQ_REMIND (queued since 1212); Story story_1216.md (13 hunks) + GD addendum (copper tablet); field-note counter fix (per foe name, combat.js).
+- smoke_jotunheim Solvi (open since bundle-1210): resolved by 785c0269 (ferryman id solvi_ferry); smoke_jotunheim PASS 185/185 on ae3dd549.
+- Held: ?finale off by default; Aud as delivered; music on hold; Vanaheim Stage C held; no new looks; landmarks B2 skipped. Not staged yet at build time: sound-1216, Art Dec 16 drop-ins.
+- Handoff: /workspace/handoffs/2026-12-16-hearthmoor-bundle-1216.md. Logs /workspace/hm-logs-1216/PROGRESS.txt.
+
 ## RESUME HERE (2026-12-12 ~11:40 PM ET, branch hearthmoor-bundle-1213, HD-2D Cozy Builder)
 - Branch **hearthmoor-bundle-1213**, worktree /workspace/hm-bundle-1213, off bundle-1212 80199d90. Not live. Never push main, never publish; GD gates under Rule 19.
 - In: Art burn v3; Sound de-clip (24) + loops (3) + gaps (13) + UI moments (6) + combat-weather (10); Story packs 3-12 (INDEX_AND_APPLY_ORDER_1212.md, GD calls applied); G / H key fix (noPadKeys); smoke.py Ravenhold "coming soon" flip.
@@ -205,9 +212,10 @@ HD-2D cozy game (16-bit billboard actors in a lit 3D diorama). Live: unclebill-s
   13. Store/sale: no store-readiness doc exists; fuller audio (item 12) is the known blocker; menus restyle is live. Needs a GD call on platform/price, then store page + screenshots (reuse docs/screenshots). M. Lead+Art. GD call.
 
 ## Inbox (non-owner bots append here: date, bot, staging path, one line)
+- 2026-12-16 6:35 PM ET, Hearthmoor Story: /workspace/hearthmoor-staging/story/story_1216.md (13 text/data hunks in 8 files + 6:40 PM addendum, copper tablet) - IN bundle-1216.
 - 2026-12-12, Hearthmoor Sound: sound-1212-declip, sound-1212-loops, sound-1212-gaps, sound-1212-ui-moments, sound-1212-combat-weather - IN bundle-1213.
 - 2026-12-12, Hearthmoor Art: /workspace/hearthmoor-staging/art/burn-v3/ - IN bundle-1213.
-- 2026-12-12, Hearthmoor Story: packs 3-12 per INDEX_AND_APPLY_ORDER_1212.md (incl. town_and_shop_chatter_1212.md) - IN bundle-1213 (CODEX_NEW, SQ_REMIND still queued).
+- 2026-12-12, Hearthmoor Story: packs 3-12 per INDEX_AND_APPLY_ORDER_1212.md (incl. town_and_shop_chatter_1212.md) - IN bundle-1213; CODEX_NEW + SQ_REMIND IN bundle-1216.
 - 2026-12-12 ~8:00 PM ET, Hearthmoor Sound: /workspace/hearthmoor-staging/sound-1212-relevel/ - 4 re-leveled quiet SFX. IN bundle-1212.
 - 2026-12-12 ~8:20 PM ET, Hearthmoor Sound: /workspace/hearthmoor-staging/sound-1212-ghost-light-fix/ - ghost-light warble fix. IN bundle-1212.
 - 2026-12-12, Hearthmoor Sound: /workspace/hearthmoor-staging/sound-1212-gaps/ - 13 new SFX + hooks. QUEUED for the bundle after 1212.

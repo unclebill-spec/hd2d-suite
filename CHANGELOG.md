@@ -2,6 +2,14 @@
 
 Dates are America/New_York. Newest first. Keep this current with every change you push.
 
+## 2026-12-16 (America/New_York): Hearthmoor bundle-1216 (branch hearthmoor-bundle-1216, off live b7420b5e, not live)
+
+- Story (outside ?finale): Story's queued CODEX_NEW (4 codex entries: Rift Tears and Rares, Rift Storms, The Forge Quarter, The Glowfrog Still; CODEX 27 -> 31) and SQ_REMIND (mid-quest reminder lines for Hrefna, Ulfar, Tobble and Dagna at quest stage 1) from systems_flavor_polish_1212.md. Node pins updated to the exact new lines.
+- Story-1216 (story_1216.md, text/data only): idle-line variants for 15 townsfolk in Asgard, Niflheim, Muspelheim and Helheim plus the Forge Quarter forgehand (rotate by day; the original line stays in the pool; post-clear reactions, quests and shops unchanged), 26 Lumi arrival lines, 2 Prism Vault field notes, 6 blurb rewrites, and GD's addendum: the Ember Witness is a "copper tablet".
+- Fix: creature field notes now count kills per foe name instead of per sprite role, so foes that share a sprite (Rift wraith / cold-fire wraith, Stone golem / Cave golem, Mirror Duelist / Your Reflection) each get their note on their own 3rd kill.
+- Checked: smoke_jotunheim's Solvi steps pass (185/185) since 785c0269 gave the ferryman his own id solvi_ferry; no change needed.
+- sw.js regenerated with build.write_pwa().
+
 ## 2026-12-12 (America/New_York): Hearthmoor bundle-1213 (branch hearthmoor-bundle-1213, off bundle-1212 80199d90, not live)
 
 - Art: burn v3 (HA-8 readability) drop-in, byte-identical to hearthmoor-staging/art/burn-v3: art/burn/burn_fx.png, burn_props.png, burn_minis.png (+ the Niflheim burn_minis copy). Pixels only, JSON unchanged. tests/burn_art.mjs now compares against burn-v3. check_palette.py 0 failing.
