@@ -101,6 +101,8 @@ G.garden = new Garden(G);
 G.lanterns = new Lanterns(G);   // 6.6 glow-fish orb lanterns
 G.forge = new Forge(G);   // 6.7 the Forge Quarter (Tova tempers, Orri rerolls)
 TALK.smith = () => G.forge.tova(); TALK.runesmith = () => G.forge.orri();
+// [STORY 2026-12-16] the forgehand had one stock line. Rotates by S.day; index 0 is the original scene line.
+TALK.forgehand = (S) => { const L = ["Coal in, iron out. Mind the sparks, they've opinions.", 'The quench hisses when it is happy. Today it is happy.', 'Tova says the iron listens. I say it sulks. We both keep working.']; return { pages: [L[(S.day || 0) % L.length]] }; };
 G.alchemy = new Alchemy(G); G.ITEMS = ITEMS; G.drinkBrew = (id) => { const ok = drinkBrew(G, id); if (ok) save(); return ok; };   // 6.8 the Glowfrog Still
 TALK.alchemist = () => G.alchemy.bryony();   TALK.bloop = () => G.alchemy.bloop();
 for (const r of ['rioter1', 'rioter2', 'rioter3']) TALK[r] = () => G.forge.rioter(r);   // 6.7 Sparks in the Street

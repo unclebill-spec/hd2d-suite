@@ -159,7 +159,7 @@ Object.assign(ITEMS, {
 });
 Object.assign(GOODS, {
   storm_charm: { name: 'Storm-charm', about: 'Copper and gold wire, twisted by someone who has stood close to lightning. Lightning resist +20 %.', price: 45 },
-  mead_cake: { name: 'Mead-cake', about: 'Heals a little. A good gift.', price: 10 },
+  mead_cake: { name: 'Mead-cake', about: 'A small honey cake, sticky with Goldspire pride. Heals a little. A good gift.', price: 10 },
   gold_lamp: { name: 'Gold-glass lamp', about: 'Gold glass and a steady flame that ignores the wind. Light radius +2.', price: 60 },
   cloak_pin: { name: 'Cloak pin', about: 'A small gold pin for a large opinion of your cloak. Cosmetic.', price: 30 },
 });
@@ -615,7 +615,7 @@ export class Asgard {
     const G = this.G, S = G.S, f = flags(S), day = S.day || 0, st = q(S, 'as_horse');
     if (st === 2) return this.look('ah_name', 'The wild sky-horse', ['(One lap of the Skyfield, the wind in your teeth. He glides the last ledge on his own.)', '"Skylark," Bodil says. "He picked it."'], () => { G.setQuest('as_horse', 3); S.mounts = { ...(S.mounts || {}), skyhorse: 1 }; G.toast('Skylark is yours. (The saddle comes with the mounts.)', 3.0); mark(G); });
     if (!(S.inv || {}).honey_oats) return this.look('ah_none', 'The wild sky-horse', ['(He sniffs your empty hand and looks at Bodil.)']);
-    if ((f.ah_fed ?? -1) >= day) return this.look('ah_fed', 'The wild sky-horse', ['(One a day, not two.)']);
+    if ((f.ah_fed ?? -1) >= day) return this.look('ah_fed', 'The wild sky-horse', ['(One a day, not two. He is quite firm about that.)']);
     this.look('ah_feed', 'The wild sky-horse', ['(He takes the oats, then your sleeve.)'], () => {
       S.inv.honey_oats = Math.max(0, (S.inv.honey_oats || 0) - 1); f.ah_fed = day; f.ah_oats = (f.ah_oats || 0) + 1;
       if (f.ah_oats >= 3) { G.setQuest('as_horse', 2); G.toast('He trusts you. Ride him a lap.', 2.8); } else G.toast(`Honey-oats ${f.ah_oats}/3`, 2.0);
@@ -1003,4 +1003,31 @@ class AsGate {
     if (g && g.arch === 'asgard' && live()) out.push('Envoy Ingrith Goldrune waits beside the arch. Asgard names its allies before it lets them in.');
     return out;
   };
+}
+
+// [STORY 2026-12-16] Asgard: idle variants for townsfolk whose return line is one stock sentence.
+// Appended at the END of the file, so it wraps the befriend/conquer afterIdle blocks already in it. It swaps a line ONLY when
+// the talk that comes back is a single page, with no choice, and that page is exactly the stock idle line. Post-clear reactions,
+// quest offers, turn-ins and shops pass through untouched. Rotates by S.day; index 0 is the original line. No new save keys.
+{
+  const IDLE_1216 = {
+    as_a: {
+      "\"The halls used to be bright at midnight.\"": ["\"The halls used to be bright at midnight.\"", "\"The gold remembers the light, even when the halls forget.\"", "\"We keep our voices low now. It feels wrong to be loud in the dim.\""],
+    },
+    groom: {
+      "\"He bit you? Good. Sky-horses bite what they like.\"": ["\"He bit you? Good. Sky-horses bite what they like.\"", "\"Flat hand, honey-oats, and do not stare. He stares back.\"", "\"The wind likes him. He likes the wind. I just carry the oats.\""],
+    },
+    as_guide: {
+      "\"I sweep the undercroft. I know every door down there.\"": ["\"I sweep the undercroft. I know every door down there.\"", "\"The dust down there is older than the dust up here. I sweep both.\"", "\"Some doors down there are shy. Knock anyway.\""],
+    },
+  };
+  for (const [id, pools] of Object.entries(IDLE_1216)) {
+    const base = TALK[id]; if (typeof base !== 'function') continue;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a);
+      if (!e || e.choice || !Array.isArray(e.pages) || e.pages.length !== 1) return e;
+      const pool = pools[e.pages[0]];
+      return pool ? { ...e, pages: [pool[(S.day || 0) % pool.length]] } : e;
+    };
+  }
 }

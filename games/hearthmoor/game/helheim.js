@@ -78,7 +78,7 @@ WX_HOOK.helheim = hhWx; WX_HOOK.hh_shore = hhWx;
 
 Object.assign(ITEMS, {
   living_lamp: { name: 'Living-lamp', px: 'glowseed', about: 'A lamp that burns only for the living. Hold it close; it likes to be reminded.' },
-  ossuary_key: { name: 'Ossuary key', px: 'tonic', about: 'A bone-white key with violet runes.' },
+  ossuary_key: { name: 'Ossuary key', px: 'tonic', about: 'A bone-white key with violet runes. Cold to hold, and it seems to know the door.' },
   ledger_page: { name: 'Ledger page', px: 'glowseed', about: 'A torn page of the Ledger of Names, with a red claw-mark and a rime fingerprint.' },
   button: { name: 'Bright button', px: 'glowseed', about: 'Ravens like bright things.' },
   flour: { name: "Hettie's flour", px: 'denbiscuit', about: 'Flour for one last loaf.' },
@@ -405,7 +405,7 @@ export class Helheim {
     const G = this.G, S = G.S;
     this.pageSpot('hh_archive');
     this.spot({ id: 'gs_ship', pos: SHIP, r: 1.5, label: 'a model ship (E / A)', show: () => q(S, 'hh_stories') === 1 && !(S.found || {}).gs_ship, act: () => { this.find('gs_ship'); mark(G); } });
-    this.spot({ id: 'ledger', pos: LEDGER, r: 1.6, label: 'the Ledger of Names (E / A)', act: () => this.look('ledger', 'The Ledger of Names', ['(Eleven million names.)']) });
+    this.spot({ id: 'ledger', pos: LEDGER, r: 1.6, label: 'the Ledger of Names (E / A)', act: () => this.look('ledger', 'The Ledger of Names', ['(Eleven million names, written small and kept with care.)']) });
     this.spot({ id: 'os_door', pos: OS_DOOR, r: 1.8, label: 'the Ossuary door (E / A)', act: () => this.door() });
   }
   door() {
@@ -504,4 +504,40 @@ class HhGate {
 {
   const pages0 = Crossing.prototype.pages;
   Crossing.prototype.pages = function pages(g) { const out = pages0.call(this, g); if (g && g.arch === 'helheim' && live()) out.push('An embassy desk stands beside the arch. Hel reads every petition.'); return out; };
+}
+
+// [STORY 2026-12-16] Helheim: idle variants for townsfolk whose return line is one stock sentence.
+// Appended at the END of the file, so it wraps the befriend/conquer afterIdle blocks already in it. It swaps a line ONLY when
+// the talk that comes back is a single page, with no choice, and that page is exactly the stock idle line. Post-clear reactions,
+// quest offers, turn-ins and shops pass through untouched. Rotates by S.day; index 0 is the original line. No new save keys.
+{
+  const IDLE_1216 = {
+    hel: {
+      "\"Mind your lamp.\"": ["\"Mind your lamp.\"", "\"Mind your lamp. It is the only one like it here.\"", "\"Keep your lamp close. The dark here is polite, but it is still dark.\""],
+    },
+    bakerghost: {
+      "\"Best crust in Helheim.\"": ["\"Best crust in Helheim.\"", "\"Warm from an oven that still remembers how. Best crust in Helheim.\"", "\"Mind the crumbs, love. They glow a little.\""],
+    },
+    sailorghost: {
+      "\"Have you seen my ship? She's very small.\"": ["\"Have you seen my ship? She's very small.\"", "\"She fits in my pocket. The ship, I mean. Have you seen her?\"", "\"Very small ship. Very big lake. I keep looking.\""],
+    },
+    childghost: {
+      "\"I collect buttons.\"": ["\"I collect buttons.\"", "\"I have thirty-nine buttons. One rolled under the jetty. I am not counting that one.\"", "\"Buttons are better than bones. Shinier.\""],
+    },
+    innghost: {
+      "\"Sit, sit, love. Smell the soup.\"": ["\"Sit, sit, love. Smell the soup.\"", "\"Soup is on. You cannot drink it, being alive, but you can smell it. Sit.\"", "\"The kettle has been singing since supper. Sit, love.\""],
+    },
+    archivist_hh: {
+      "\"Three pages are missing. I notice these things.\"": ["\"Three pages are missing. I notice these things.\"", "\"Footnotes are where the truth hides. Also the dust.\"", "\"I shelve by name, then by sigh. It takes longer.\""],
+    },
+  };
+  for (const [id, pools] of Object.entries(IDLE_1216)) {
+    const base = TALK[id]; if (typeof base !== 'function') continue;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a);
+      if (!e || e.choice || !Array.isArray(e.pages) || e.pages.length !== 1) return e;
+      const pool = pools[e.pages[0]];
+      return pool ? { ...e, pages: [pool[(S.day || 0) % pool.length]] } : e;
+    };
+  }
 }

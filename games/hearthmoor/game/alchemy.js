@@ -9,8 +9,8 @@
 export const BREWS = {
   glowcap: { name: 'Glowcap Draught', col: '#ff4a3a', heal: 120, yield: 2, about: 'Heals 120 HP. Twice a tonic, half the taste.' },
   coldfire: { name: 'Cold-fire Tonic', col: '#5ab4f0', t: 90, mods: { spellMul: 0.15, spellCd: 0.10 }, about: '90 s: spells +15%, spell cooldowns 10% shorter. Glows neon blue.' },
-  hush: { name: 'Violet Hush', col: '#a45cf0', t: 120, mods: { guardMul: -0.10, hpAdd: 20 }, about: '120 s: +20 HP, guarded hits do 10% less.' },
-  ember: { name: 'Ember Cap Brew', col: '#e0302a', t: 60, mods: { meleeMul: 0.15, critDmg: 0.20 }, about: '60 s: melee +15%, crits hit 20% harder.' },
+  hush: { name: 'Violet Hush', col: '#a45cf0', t: 120, mods: { guardMul: -0.10, hpAdd: 20 }, about: '120 s: +20 HP, guarded hits do 10% less. A violet quiet, worn like a shawl.' },
+  ember: { name: 'Ember Cap Brew', col: '#e0302a', t: 60, mods: { meleeMul: 0.15, critDmg: 0.20 }, about: '60 s: melee +15%, crits hit 20% harder. Tastes of pepper and a dare.' },
   frogleap: { name: 'Frogleap Fizz', col: '#5af0c8', t: 90, yield: 2, mods: { stAdd: 25, stRegen: 0.30, rollSpeed: 0.10 }, about: '90 s: +25 stamina, stamina refills 30% faster, dodge 10% farther. Ribbit.' },
   moonmilk: { name: 'Moonmilk', col: '#fff8e6', t: 180, heal: 30, yield: 2, mods: { regen: 2, healMul: 0.25 }, about: 'Heals 30. 180 s: 2 HP/s out of combat, healing +25%. Tastes like a nap.' },
   wisp: { name: 'Wisplight Elixir', col: '#7c8cff', t: 120, mods: { summonMul: 0.20, summonLife: 4 }, about: '120 s: summons +20% and last 4 s longer. Tiny wisps orbit the bottle.' },

@@ -168,7 +168,7 @@ WX_HOOK.muspelheim = muspWx; WX_HOOK.lavafalls = muspWx; WX_HOOK.caldera = muspW
 
 // ------------------------------------------------------------------ items + Svala's stall (story 5.5, 11; prices are first guesses)
 Object.assign(ITEMS, {
-  ember_witness: { name: 'The Ember Witness', px: 'glowseed', about: '"Cinderhold blamed Mistmere for Lantern Eve. Cinderhold was wrong. Ask us anything." A palm-sized copper plate; the real seal glows red-violet in the stamp.' },   // story 3.13
+  ember_witness: { name: 'The Ember Witness', px: 'glowseed', about: '"Cinderhold blamed Mistmere for Lantern Eve. Cinderhold was wrong. Ask us anything." A palm-sized copper tablet; the real seal glows red-violet in the stamp.' },   // story 3.13
   heat_key: { name: 'Heat-sealed key', px: 'glowseed', about: "A copper rod that went into the wrong kiln and came out hot. Carry it with the tongs. Halvard's, for the red arch." },
   ember_sigil_copy: { name: 'Ember-sigil (a copy)', px: 'glowseed', about: 'The false sigil from Lantern Eve. Look, do not wear: the flame curls the wrong way, and the core is cold blue.' },
   caldera_key: { name: 'Caldera Key', px: 'tonic', about: "Cinder-Captain Dagny's key-fire, forced from the Warden. It opens the Ember Caldera, no questions asked." },
@@ -946,4 +946,31 @@ class MpGate {
     (gm.spawns = gm.spawns || {}).from_muspelheim = gm.spawns.from_muspelheim || MP_ARCH.spawn.slice();
   }
   qa() { const c = this.ctx, gm = c ? (c.scene.game || {}) : {}; return { portals: (gm.portals || []).map((p) => p.to), sealed: (gm.sealed || []).map((g) => g.arch), spawns: Object.keys(gm.spawns || {}), open: gateOpen(this.G.S, this.qs()), live: live() }; }
+}
+
+// [STORY 2026-12-16] Muspelheim: idle variants for townsfolk whose return line is one stock sentence.
+// Appended at the END of the file, so it wraps the befriend/conquer afterIdle blocks already in it. It swaps a line ONLY when
+// the talk that comes back is a single page, with no choice, and that page is exactly the stock idle line. Post-clear reactions,
+// quest offers, turn-ins and shops pass through untouched. Rotates by S.day; index 0 is the original line. No new save keys.
+{
+  const IDLE_1216 = {
+    mp_a: {
+      "Mind the lava. It minds nobody.": ["Mind the lava. It minds nobody.", "Keep to the basalt. The red bits are not a path.", "If your boots hiss, you are standing somewhere warm. Move along."],
+    },
+    springkeeper: {
+      "Springs are shy. Whistle, and they bubble.": ["Springs are shy. Whistle, and they bubble.", "A shy spring likes a soft whistle. Loud ones scare the bubbles.", "Cool water, warm stones. That is the grotto, all of it."],
+    },
+    lizardman: {
+      "She bit you? Good. Biting is how lizards say hello.": ["She bit you? Good. Biting is how lizards say hello.", "Hold the berry flat. She will decide if you are polite.", "She suns herself on the warm stones and pretends not to watch you."],
+    },
+  };
+  for (const [id, pools] of Object.entries(IDLE_1216)) {
+    const base = TALK[id]; if (typeof base !== 'function') continue;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a);
+      if (!e || e.choice || !Array.isArray(e.pages) || e.pages.length !== 1) return e;
+      const pool = pools[e.pages[0]];
+      return pool ? { ...e, pages: [pool[(S.day || 0) % pool.length]] } : e;
+    };
+  }
 }

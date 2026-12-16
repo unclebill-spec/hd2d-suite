@@ -294,7 +294,7 @@ Object.assign(TALK, {
     if (!f.veyra_revealed) return { pages: ["Don't be loud. The lake listens.", 'Someone is waiting for you on the Quiet Shore. Go and hear her.'] };
     if (!al) return { pages: [lockedBy(S) || fireFriend(S) ? 'You warmed the fire-throne\'s hearth. Say what you want, and say it from the doorstep.' : mood(S) ? 'You broke the fire-throne. Then you have earned a seat.' : 'Veyra is ours, and she is not. What will you do with her, and with us?'],
                       choice: { id: 'nf_speaker', options: FROST_OPTIONS(S) } };
-    if (al === 'befriend' && (S.inv || {}).ember_witness && !f.ew_given) return { pages: ['(You hand Gudrun the copper plate. The stamp glows red-violet.)', "Fire asked first. I didn't think I'd live to read that."],   // muspelheim.md 3.13 step 3
+    if (al === 'befriend' && (S.inv || {}).ember_witness && !f.ew_given) return { pages: ['(You hand Gudrun the copper tablet. The stamp glows red-violet.)', "Fire asked first. I didn't think I'd live to read that."],   // muspelheim.md 3.13 step 3
       then: (G) => { G.S.inv.ember_witness = 0; G.S.evidence = { ...(G.S.evidence || {}), cinderhold: 'ember_witness' }; flags(G.S).ew_given = 1; G.setQuest('mp_witness', 3); G.factions.add('embassy', MERIT.mp_witness || 40, 'mp_witness'); mark(G); } };
     if (al === 'conquer') return { pages: [st('nf_take') === 3 ? 'Take it. We are used to the cold.' : 'So Midgard is cold, too. Take it. We are used to it.'] };
     if (st('nf_lanterns') === 2) return { pages: ['Three posts, three lights. We had forgotten how a street looks lit.', 'Sit. The hearth is yours.'], then: (G) => { G.setQuest('nf_lanterns', 3); flags(G.S).nf_trusted = 1; G.factions.add('embassy', MERIT.nf_lanterns, 'nf_lanterns'); gold(G, 20); G.setQuest('nf_cold', 1); mark(G); } };
@@ -1028,4 +1028,31 @@ class NfGate {
     if (g && g.arch === 'niflheim' && live() && resolvedCount(this.G.S) >= 3) return [...FROST_LETTER, 'Key: the frost-letter (flag nf_open). Read the arch, show Gatewright Halvard, and step through.'];
     return pages0.call(this, g);
   };
+}
+
+// [STORY 2026-12-16] Niflheim: idle variants for townsfolk whose return line is one stock sentence.
+// Appended at the END of the file, so it wraps the befriend/conquer afterIdle blocks already in it. It swaps a line ONLY when
+// the talk that comes back is a single page, with no choice, and that page is exactly the stock idle line. Post-clear reactions,
+// quest offers, turn-ins and shops pass through untouched. Rotates by S.day; index 0 is the original line. No new save keys.
+{
+  const IDLE_1216 = {
+    nf_a: {
+      "The aurora hums, if you stand still.": ["The aurora hums, if you stand still.", "Stand still long enough and the aurora hums back. Or the lake does. Hard to tell.", "The ice keeps its voice under the water. Listen with your feet."],
+    },
+    nf_shore: {
+      "We never stopped missing her. We never said so.": ["We never stopped missing her. We never said so.", "The shore remembers small footsteps. We keep the lamp by the stone lit.", "Quiet is not the same as forgetting. We are quiet a lot."],
+    },
+    elkman: {
+      "She bit you? Good. Elk say hello with their teeth.": ["She bit you? Good. Elk say hello with their teeth.", "Hold the cake flat. She likes a polite hand.", "Frost on her antlers this morning. She shook it at me. Friendly, for an elk."],
+    },
+  };
+  for (const [id, pools] of Object.entries(IDLE_1216)) {
+    const base = TALK[id]; if (typeof base !== 'function') continue;
+    TALK[id] = (S, ...a) => {
+      const e = base(S, ...a);
+      if (!e || e.choice || !Array.isArray(e.pages) || e.pages.length !== 1) return e;
+      const pool = pools[e.pages[0]];
+      return pool ? { ...e, pages: [pool[(S.day || 0) % pool.length]] } : e;
+    };
+  }
 }

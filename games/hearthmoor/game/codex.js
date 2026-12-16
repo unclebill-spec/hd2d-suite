@@ -280,4 +280,6 @@ export const FIELD_NOTES = {
   Shadowsmith: 'a master of the quiet hammer, working in the gaps between lamps.',
   'Hushed blade': 'a thin cold sword of the deep dark, moving without a sound. Not even the bells announce it.',
   'Cave golem': 'rubble stacked by a stubborn hand, humming a work song with every step.',
+  'Mirror Duelist': 'a duellist made of someone else\'s reflection. It bows with your bow, then steps behind you.',
+  'Your Reflection': 'you, but ruder, and made of glass. It copies your stance and none of your manners.',
 };
