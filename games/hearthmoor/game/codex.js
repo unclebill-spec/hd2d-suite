@@ -162,6 +162,30 @@ export const CODEX = [
     "title": "Lumi the Wisp",
     "unlock": "flags.companions.lumi",
     "text": "An old, talking wisp of Lumenvale, found grey and flickering in the central nest during the Dimming. She helped relight the dimmed wisps and joined you. Her light parts the vines in front of hidden springs."
+  },
+  {
+    "id": "rift_tears",
+    "title": "Rift Tears and Rares",
+    "unlock": "met.halvard",
+    "text": "Small tears open in Midgard now and then, in three sizes: minor, major and abyssal. Walk up to one and it spits out its foes; clear them and it seals, paying gold, XP, an item and sometimes a rift shard. Big glowing foes called rares roam the wilds and step out of the larger tears. Frostfire is blue, Gloam is violet and Bloodmoon is red, and the Gatekeepers' Guild pays Rift Marks for every seal."
+  },
+  {
+    "id": "rift_storms",
+    "title": "Rift Storms",
+    "unlock": "flags.stormAfter",
+    "text": "On some nights the Rift cracks wide and tears open faster than one hero can seal them. Over Bifrost Crossing it happens about one night in four; out in Mossglen, the Hollows or Mossbrook it is rarer. The Guild pays 25% more Rift Marks until dawn, and Ravenhold raises a cup to anyone who weathers one."
+  },
+  {
+    "id": "forge_quarter",
+    "title": "The Forge Quarter",
+    "unlock": "flags.forge_open",
+    "text": "Ravenhold's east district, where the forges run red and the quench tanks run neon blue with dwarven cold fire. Tova Anvilsong tempers gear from +1 to +10 and never breaks a piece. Orri Flintcog, a dwarf exile from Anvildeep, punches sockets and rerolls stats with rune-stones. Both opened their doors to you after the night of the riot."
+  },
+  {
+    "id": "glowfrog_still",
+    "title": "The Glowfrog Still",
+    "unlock": "quests.cauldron",
+    "text": "Bryony Glasswort's cauldron, Old Gurgle, bubbles on the Forge Quarter's lowest terrace, kept warm by the forges' spare heat. Her frog Bloop makes the glow-dew. Two or three ingredients, any order, and a miss costs nothing but a hint. One recipe holds a secret the Gnome Council would very much like to hear."
   }
 ];
 

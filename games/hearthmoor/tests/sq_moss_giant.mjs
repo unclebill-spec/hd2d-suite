@@ -25,7 +25,7 @@ globalThis.location ??= { search: '' };
 
 const { TALK, QUESTS, ITEMS, markerFor } = await import('../game/data.js');
 await import('../game/jotunheim.js');
-const { installSideQuests, ulfar_hill } = await import('../game/side_quests.js');
+const { installSideQuests, ulfar_hill, SQ_REMIND } = await import('../game/side_quests.js');
 
 function fresh(extra = {}) {
   return {
@@ -206,7 +206,9 @@ test('save and load keeps a half-sung lullaby and a paid one', () => {
   const loaded = fresh(snap(mid));
   assert.equal(loaded.quests.sq_moss_giant, 1);
   assert.equal(loaded.inv.redcap, 2);
-  assert.match(TALK.ulfar(loaded).pages[0], /^Snow tastes like nothing/);
+  const pages = TALK.ulfar(loaded).pages;
+  assert.deepEqual(pages, SQ_REMIND.ulfar);
+  assert.deepEqual(pages, ['Three red caps, set on the stones. Old Hrolf is still snoring. Every snore cracks the ice, remember.']);
   assert.equal(loaded.quests.sq_moss_giant, 1);
   assert.equal(QUESTS.sq_moss_giant.steps[1](loaded), 'Gather three red toadstool caps for the lullaby (2/3).');
   loaded.inv.redcap = 3;

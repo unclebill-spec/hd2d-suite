@@ -7,10 +7,11 @@ const KINDS = new Set(['always', 'alliance', 'flags', 'met', 'merit', 'quests'])
 const byUnlock = (unlock) => CODEX.find((e) => e.unlock === unlock);
 const byId = (id) => CODEX.find((e) => e.id === id);
 
-test('27 entries, unique ids, non-empty title and text, six unlock kinds', () => {
-  assert.equal(CODEX.length, 27);
+test('31 entries, unique ids, non-empty title and text, six unlock kinds', () => {
+  assert.equal(CODEX.length, 31);
   const ids = CODEX.map((e) => e.id);
-  assert.equal(new Set(ids).size, 27);
+  assert.equal(new Set(ids).size, 31);
+  assert.deepEqual(ids.slice(-4), ['rift_tears', 'rift_storms', 'forge_quarter', 'glowfrog_still']);
   for (const e of CODEX) {
     assert.equal(typeof e.title, 'string');
     assert.ok(e.title.length > 0, e.id);

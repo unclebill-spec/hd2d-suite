@@ -25,7 +25,7 @@ globalThis.location ??= { search: '' };
 
 const { TALK, QUESTS, ITEMS, markerFor } = await import('../game/data.js');
 const { Vanaheim } = await import('../game/vanaheim.js');
-const { installSideQuests, tobble_spring, VERSE_SPOTS, verseCount, noteVerse, SQ_HOST_REACT } = await import('../game/side_quests.js');
+const { installSideQuests, tobble_spring, VERSE_SPOTS, verseCount, noteVerse, SQ_HOST_REACT, SQ_REMIND } = await import('../game/side_quests.js');
 
 function fresh(extra = {}) {
   return {
@@ -246,7 +246,9 @@ test('verse count, spots, and save/load', () => {
   assert.equal(verseCount(S), 1);
   noteVerse(G, 'sq_verse2');
   assert.equal(S.quests.sq_capwhistle, 1);
-  assert.equal(TALK.tobble(S).pages[0], MUSHROOM);
+  const pages = TALK.tobble(S).pages;
+  assert.deepEqual(pages, SQ_REMIND.tobble);
+  assert.deepEqual(pages, ["Mother's song is on the stones and the moss around the springs. Hum it as you go, and it will tell you where."]);
   assert.equal(QUESTS.sq_capwhistle.steps[1](S), "Follow the verses of Tobble's mother's song (2/3).");
   assert.equal(tobble_spring(S).pages[0], MONDAY);
 
@@ -256,7 +258,9 @@ test('verse count, spots, and save/load', () => {
   assert.equal(loaded.found.sq_verse2, 1);
   assert.equal(loaded.found.sq_verse3, undefined);
   assert.equal(verseCount(loaded), 2);
-  assert.equal(TALK.tobble(loaded).pages[0], MUSHROOM);
+  const loadedPages = TALK.tobble(loaded).pages;
+  assert.deepEqual(loadedPages, SQ_REMIND.tobble);
+  assert.deepEqual(loadedPages, ["Mother's song is on the stones and the moss around the springs. Hum it as you go, and it will tell you where."]);
 
   noteVerse(G, 'sq_verse3');
   assert.equal(verseCount(S), 3);

@@ -29,6 +29,13 @@ const _gem = (G, id) => { G.S.gems = G.S.gems || {}; G.S.gems[id] = (G.S.gems[id
 const _won = (S, realm) => _ally(S)[realm] === 'conquer';
 const _cnt = (S, pre, n) => Array.from({ length: n }, (_, i) => `${pre}${i + 1}`).filter((k) => (S.found || {})[k]).length;
 
+export const SQ_REMIND = {
+  hrefna: ['The letters are in the ice wall at the Quiet Shore. Chip them out gently. They are older than they look.'],
+  ulfar: ['Three red caps, set on the stones. Old Hrolf is still snoring. Every snore cracks the ice, remember.'],
+  tobble: ["Mother's song is on the stones and the moss around the springs. Hum it as you go, and it will tell you where."],
+  dagna: ['Rubble under the crates, by the barrel, by the coal bin. Listen for the hum. It gets warmer near the beam.'],
+};
+
 Object.assign(ITEMS, {
   frostveil_gloves: { name: 'Frostveil Gloves', px: 'frostveil_gloves', about: 'Grey wool, lined with frost-silk. Your fingers stay warm, and cold fire burns a little brighter in them. (Trinket.)', img: 'art/vanaheim/icons/frostveil_gloves.png' },
 });
@@ -623,6 +630,7 @@ export function installSideQuests(G) {
     if ((q === 1 && letterCount(S) >= 3) || (q === 2 && F.sq_letters_given)) return hrefna_letters(S);
     const prior = hrefnaPrev ? hrefnaPrev(S) : null;
     if (idleLine(prior) && !q) return hrefna_letters(S);
+    if (idleLine(prior) && q === 1) return { pages: SQ_REMIND.hrefna };
     return prior;
   };
 
@@ -636,6 +644,7 @@ export function installSideQuests(G) {
     if ((q === 1 && caps >= 3) || q === 2) return ulfar_hill(S);
     const prior = ulfarPrev ? ulfarPrev(S) : null;
     if (ulfarIdle(prior) && !q) return ulfar_hill(S);
+    if (ulfarIdle(prior) && q === 1) return { pages: SQ_REMIND.ulfar };
     return prior;
   };
 
@@ -648,6 +657,7 @@ export function installSideQuests(G) {
     if ((q === 1 && verseCount(S) >= 3) || q === 2) return tobble_spring(S);
     const prior = tobblePrev ? tobblePrev(S) : null;
     if (tobbleIdle(prior) && !q) return tobble_spring(S);
+    if (tobbleIdle(prior) && q === 1) return { pages: SQ_REMIND.tobble };
     return prior;
   };
 
@@ -1024,6 +1034,7 @@ function wrapDagnaTalk() {
     const n = rubbleCount(S);
     if (q === 2 || (q === 1 && n >= 3)) return dagna_song(S);
     if (!q && dagnaIdle(prior)) return dagna_song(S);
+    if (q === 1 && dagnaIdle(prior)) return { pages: SQ_REMIND.dagna };
     if (q >= 3 && dagnaIdle(prior)) return dagna_song(S);
     return prior;
   };

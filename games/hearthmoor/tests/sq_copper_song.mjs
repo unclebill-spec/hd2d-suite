@@ -28,7 +28,7 @@ const { TALK, QUESTS, ITEMS, markerFor } = await import('../game/data.js');
 await import('../game/svartalfheim.js');
 const { KIT: FOLLOW_KIT } = await import('../game/svartalfheim_follow.js');
 const {
-  installSideQuests, dagna_song, RUBBLE_SPOTS, COPPER_GOLEM, rubbleCount,
+  installSideQuests, dagna_song, RUBBLE_SPOTS, COPPER_GOLEM, rubbleCount, SQ_REMIND,
 } = await import('../game/side_quests.js');
 const { Collide } = await import('../engine/collide.js');
 
@@ -205,7 +205,9 @@ test('the side quest starts from idle, including both won lines, and not from tr
   assert.equal(won.quests.sq_copper_song, 1);
 
   const mid = fresh({ quests: { sq_copper_song: 1 } });
-  assert.equal(TALK.dagna(mid).pages[0], IDLE);
+  const pages = TALK.dagna(mid).pages;
+  assert.deepEqual(pages, SQ_REMIND.dagna);
+  assert.deepEqual(pages, ['Rubble under the crates, by the barrel, by the coal bin. Listen for the hum. It gets warmer near the beam.']);
   assert.equal(mid.quests.sq_copper_song, 1);
 
   const trial = fresh({ flags: { alliance: { svartalfheim: 'befriend' } }, quests: { sv_trial: 1 } });
@@ -334,7 +336,9 @@ test('Dagna\'s idle, trial, kindle, follower, and marks stay put', () => {
   assert.equal(FOLLOW_KIT.dagna.role, 'dagna');
 
   const idle = fresh({ quests: { sq_copper_song: 1 }, found: { sq_rubble1: 1 } });
-  assert.equal(TALK.dagna(idle).pages[0], IDLE);
+  const pages = TALK.dagna(idle).pages;
+  assert.deepEqual(pages, SQ_REMIND.dagna);
+  assert.deepEqual(pages, ['Rubble under the crates, by the barrel, by the coal bin. Listen for the hum. It gets warmer near the beam.']);
   assert.equal(markerFor('dagna', fresh()), null);
   assert.equal(markerFor('dagna', fresh({ quests: { sq_copper_song: 0 } })), null);
   assert.equal(markerFor('dagna', fresh({ quests: { sq_copper_song: 1 } })), null);
