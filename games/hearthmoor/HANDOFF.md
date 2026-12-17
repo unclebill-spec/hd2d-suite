@@ -5,9 +5,10 @@ _
 
 ## RESUME HERE (2026-12-16 ~7:30 PM ET, branch hearthmoor-bundle-1216, HD-2D Cozy Builder)
 - Branch **hearthmoor-bundle-1216**, worktree /workspace/hm-bundle-1216, off live b7420b5e. Not live. Never push main, never publish; GD gates under Rule 19.
-- In: Story CODEX_NEW + SQ_REMIND (queued since 1212); Story story_1216.md (13 hunks) + GD addendum (copper tablet); field-note counter fix (per foe name, combat.js).
+- In: Story CODEX_NEW + SQ_REMIND (queued since 1212); Story story_1216.md (13 hunks) + GD addendum (copper tablet); field-note counter fix (per foe name, combat.js); Sound sound-1216 (11 SFX + Muspelheim/Vanaheim beds); Art realm-readability-1216 (Muspelheim fire_golem + kilnmother rim lift).
 - smoke_jotunheim Solvi (open since bundle-1210): resolved by 785c0269 (ferryman id solvi_ferry); smoke_jotunheim PASS 185/185 on ae3dd549.
-- Held: ?finale off by default; Aud as delivered; music on hold; Vanaheim Stage C held; no new looks; landmarks B2 skipped. Not staged yet at build time: sound-1216, Art Dec 16 drop-ins.
+- Held: ?finale off by default; Aud as delivered; music on hold; Vanaheim Stage C held; no new looks; landmarks B2 skipped. Open: coldfire_crackle_loop.ogg ships but nothing plays it (no approved hook yet); Nettlecrown rumble/summon -> boss_phase_blight swap not applied (optional, GD call); Helheim garnet_golem rim held by Art.
+- WARNING: do NOT rerun tools/hearthmoor/musp_art.py. It copies /workspace/hearthmoor-staging/art/muspelheim/ (the OLD mp_enemies / mp_elites) into the game and would undo the realm-readability-1216 fire_golem + kilnmother swap. If it must run, copy the new PNGs from /workspace/hearthmoor-staging/art/realm-readability-1216/ into that staging pack first.
 - Handoff: /workspace/handoffs/2026-12-16-hearthmoor-bundle-1216.md. Logs /workspace/hm-logs-1216/PROGRESS.txt.
 
 ## RESUME HERE (2026-12-12 ~11:40 PM ET, branch hearthmoor-bundle-1213, HD-2D Cozy Builder)
@@ -212,6 +213,8 @@ HD-2D cozy game (16-bit billboard actors in a lit 3D diorama). Live: unclebill-s
   13. Store/sale: no store-readiness doc exists; fuller audio (item 12) is the known blocker; menus restyle is live. Needs a GD call on platform/price, then store page + screenshots (reuse docs/screenshots). M. Lead+Art. GD call.
 
 ## Inbox (non-owner bots append here: date, bot, staging path, one line)
+- 2026-12-16 ~7:00 PM ET, Hearthmoor Sound: /workspace/hearthmoor-staging/sound-1216/ (11 SFX + 2 beds; handoff 2026-12-16-hearthmoor-sound-1216.md) - IN bundle-1216.
+- 2026-12-16 ~7:10 PM ET, Hearthmoor Art: /workspace/hearthmoor-staging/art/realm-readability-1216/ (HA-11, 10 PNG paths) - IN bundle-1216.
 - 2026-12-16 6:35 PM ET, Hearthmoor Story: /workspace/hearthmoor-staging/story/story_1216.md (13 text/data hunks in 8 files + 6:40 PM addendum, copper tablet) - IN bundle-1216.
 - 2026-12-12, Hearthmoor Sound: sound-1212-declip, sound-1212-loops, sound-1212-gaps, sound-1212-ui-moments, sound-1212-combat-weather - IN bundle-1213.
 - 2026-12-12, Hearthmoor Art: /workspace/hearthmoor-staging/art/burn-v3/ - IN bundle-1213.

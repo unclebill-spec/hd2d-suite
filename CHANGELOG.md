@@ -8,6 +8,8 @@ Dates are America/New_York. Newest first. Keep this current with every change yo
 - Story-1216 (story_1216.md, text/data only): idle-line variants for 15 townsfolk in Asgard, Niflheim, Muspelheim and Helheim plus the Forge Quarter forgehand (rotate by day; the original line stays in the pool; post-clear reactions, quests and shops unchanged), 26 Lumi arrival lines, 2 Prism Vault field notes, 6 blurb rewrites, and GD's addendum: the Ember Witness is a "copper tablet".
 - Fix: creature field notes now count kills per foe name instead of per sprite role, so foes that share a sprite (Rift wraith / cold-fire wraith, Stone golem / Cave golem, Mirror Duelist / Your Reflection) each get their note on their own 3rd kill.
 - Checked: smoke_jotunheim's Solvi steps pass (185/185) since 785c0269 gave the ferryman his own id solvi_ferry; no change needed.
+- Audio (sound-1216, byte-identical, CC0, SFX only): 11 new clips: boss phase stings for Hrimgard (frost), Ormgar's frenzy roar, Vharzul (flame) and the Rotwood Blight Regent (blight); Forge bellows; Glowfrog Still fizzle and ingredient plop; companion join (unlock / swap); anvil ring (Dagna's festival and story strikes); new ambience beds for Muspelheim (muspelheim, lavafalls, caldera) and Vanaheim (vanaheim, vh_village, vh_garden). One-line hooks; ledger rows added.
+- Art (HA-11 realm-readability-1216, readability only): Muspelheim fire_golem (mp_enemies / mpenemy, 6 paths) and kilnmother (mp_elites / mpelite, 4 paths) inner-rim lift with colours already on the sheets. PNG only, same size, JSON unchanged; check-sprite PASS, palette 0 failing.
 - sw.js regenerated with build.write_pwa().
 
 ## 2026-12-12 (America/New_York): Hearthmoor bundle-1213 (branch hearthmoor-bundle-1213, off bundle-1212 80199d90, not live)
