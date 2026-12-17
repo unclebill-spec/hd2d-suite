@@ -25,11 +25,13 @@ export function unlock(G, id) {
   f.companions = { ...(f.companions || {}), [id]: 1 };
   if (!f.companion_active) f.companion_active = id;
   G.toast && G.toast(`${COMP[id]} is now one of your companions. (Bring one at a time: swap at the Guild desk or any inn.)`, 3.2);
+  G.audio && G.audio.sfx('companion_join');
   return true;
 }
 export function swap(G, id) {
   const f = flags(G.S); if (!owned(G.S).includes(id)) return false;
   f.companion_active = id; G.toast && G.toast(`${COMP[id]} walks with you now.${SWAP_LINE[id] ? ' ' + SWAP_LINE[id] : ''}`, 3);
+  G.audio && G.audio.sfx('companion_join');
   const F = G.svart && G.svart.follow; if (F && F.ctx) { try { F.attach(F.ctx, F.area); } catch (e) { /* the body only */ } }
   const L = G.alfheim && G.alfheim.lumi; if (L && L.ctx) { try { L.attach(L.ctx, L.area); } catch (e) { /* re-attach only toggles her body */ } }
   return true;

@@ -67,10 +67,16 @@ const SFX = {
   boss_defeat: [['boss_defeat'], 0.65, 0, 'defeat'], boss_phase_surge: [['boss_phase_surge'], 0.6, 0, 'boss_phase'],
   thunder_crack: [['thunder_crack'], 0.55, 1500, 'rumble'], thunder_roll_far: [['thunder_roll_far'], 0.45, 3000, 'rumble'],
   wind_gust: [['wind_gust'], 0.35, 6000, null], ember_pop: [['hearth_ember_pop'], 0.4, 200, 'spell'],
+  boss_phase_frost: [['boss_phase_frost'], 0.6, 0, 'boss_phase'], boss_frenzy_roar: [['boss_frenzy_roar'], 0.6, 0, 'boss_phase'],
+  boss_phase_flame: [['boss_phase_flame'], 0.6, 0, 'boss_phase'], boss_phase_blight: [['boss_phase_blight'], 0.6, 0, 'boss_phase'],
+  forge_bellows: [['forge_bellows'], 0.5, 0, 'spell'], still_fizzle: [['still_fizzle'], 0.45, 0, 'error'], still_plop: [['still_plop'], 0.45, 80, 'pickup'],
+  companion_join: [['companion_join'], 0.5, 0, 'quest'], anvil_ring: [['anvil_ring'], 0.5, 150, 'hit'],
 };
 // area -> ambience bed (looped on the ambient bus, so music ducks it like the plucks); Asgard exteriors per pack3/README
 const BEDS = { asgard: 'amb_asgard_loop', gs_hall: 'amb_asgard_loop', gs_temple: 'amb_asgard_loop', reliquary: 'amb_asgard_loop', reliquary2: 'amb_asgard_loop',
-  helheim: 'amb_helheim_loop', hh_shore: 'amb_helheim_loop', ossuary: 'amb_ossuary_loop', ossuary2: 'amb_ossuary_loop', plaza: 'amb_plaza_loop' };
+  helheim: 'amb_helheim_loop', hh_shore: 'amb_helheim_loop', ossuary: 'amb_ossuary_loop', ossuary2: 'amb_ossuary_loop', plaza: 'amb_plaza_loop',
+  muspelheim: 'amb_muspelheim_loop', lavafalls: 'amb_muspelheim_loop', caldera: 'amb_muspelheim_loop',
+  vanaheim: 'amb_vanaheim_loop', vh_village: 'amb_vanaheim_loop', vh_garden: 'amb_vanaheim_loop' };
 for (const k of ['grass', 'stone', 'wood', 'snow']) SFX['step_' + k] = [v('footstep_' + k, 3), 0.25, 0, null];
 for (const k of ['dirt', 'water']) SFX['step_' + k] = [v('footstep_' + k, 2), 0.25, 0, null];
 // footstep surface by area (no per-tile lookup exists; EVENT_MAP default: halls wood, snow realms snow, dungeons stone, else grass)

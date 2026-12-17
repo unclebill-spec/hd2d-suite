@@ -227,7 +227,7 @@ export class SvStory {
   qaDuelHit() { const G = this.G, C = G.combat, e = C.enemies.find((x) => x.sp.id === 'ilvar_duel'); if (!e) return false; e.hp = Math.round(e.D.hp * 0.26); C.damageEnemy(e, 5, { x: 0, z: 0 }, 0, '#fff'); return true; }
   strike() {
     const G = this.G, f = flags(G.S), ph = (this.t - this.t0) % 2.0, hit = this.auto || (ph >= 1.4 && ph <= 1.95);
-    if (hit) { f.st_hits = (f.st_hits || 0) + 1; G.toast(['Dagna: "Hm. Not bad."', 'Dagna: "That one sang. Do it again."', 'Dagna: "Three true."'][Math.min(2, f.st_hits - 1)] + ` (${f.st_hits}/3)`, 2.2); const c = this.ctx; if (c && c.effects) c.effects.spawn('ember_pop', ANVIL[0], c.heightAt(...[ANVIL[0], ANVIL[1]]) + 0.6, ANVIL[1]); }
+    if (hit) { f.st_hits = (f.st_hits || 0) + 1; G.audio && G.audio.sfx('anvil_ring'); G.toast(['Dagna: "Hm. Not bad."', 'Dagna: "That one sang. Do it again."', 'Dagna: "Three true."'][Math.min(2, f.st_hits - 1)] + ` (${f.st_hits}/3)`, 2.2); const c = this.ctx; if (c && c.effects) c.effects.spawn('ember_pop', ANVIL[0], c.heightAt(...[ANVIL[0], ANVIL[1]]) + 0.6, ANVIL[1]); }
     else G.toast(['Dagna: "You hit it like you owe it money."', 'Dagna: "Wait for the glow. The anvil talks. Listen."'][Math.floor(this.t) % 2], 2.2);
   }
   core(id) { const G = this.G; G.S.found = { ...(G.S.found || {}), [id]: 1 }; G.give('forge_core', 1); G.toast(`Forge-core ${found(G.S, ['fc_1', 'fc_2', 'fc_3'])}/3`, 1.8); }

@@ -84,7 +84,7 @@ export class SvFest {
   detach() { for (const f of this.fx) if (f) f.dur = f.t + 0.2; this.fx = []; }
   strike() {
     const G = this.G, S = G.S, st = this.sv.story, ph = (st.t - st.t0) % 2.0, hit = st.auto || (ph >= 1.4 && ph <= 1.95), w = S.forgefire;
-    if (hit) { w.strikes += 1; G.toast(['Dagna: "Hm. Not bad."', 'Dagna: "That one sang. Do it again."', 'Dagna: "Three true."'][Math.min(2, w.strikes - 1)] + ` (${w.strikes}/3)`, 2.2); const c = this.ctx; if (c && c.effects) c.effects.spawn('ember_pop', ANVIL[0], c.heightAt(ANVIL[0], ANVIL[1]) + 0.9, ANVIL[1]); G.refreshMarkers && G.refreshMarkers(); }
+    if (hit) { w.strikes += 1; G.audio && G.audio.sfx('anvil_ring'); G.toast(['Dagna: "Hm. Not bad."', 'Dagna: "That one sang. Do it again."', 'Dagna: "Three true."'][Math.min(2, w.strikes - 1)] + ` (${w.strikes}/3)`, 2.2); const c = this.ctx; if (c && c.effects) c.effects.spawn('ember_pop', ANVIL[0], c.heightAt(ANVIL[0], ANVIL[1]) + 0.9, ANVIL[1]); G.refreshMarkers && G.refreshMarkers(); }
     else G.toast('Dagna: "Wait for the glow. The anvil talks. Listen."', 2.2);
   }
   update(dt) {

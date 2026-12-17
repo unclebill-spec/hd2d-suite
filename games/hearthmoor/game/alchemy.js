@@ -264,7 +264,7 @@ export class Alchemy {
     const left = INGREDIENTS.filter((x) => have(S, x) - pot.filter((p) => p === x).length > 0);
     const name = (x) => (this.G.ITEMS && this.G.ITEMS[x] ? this.G.ITEMS[x].name : x.replace('_', ' '));
     const opts = [];
-    if (pot.length < 3) for (const x of left.slice(0, 5)) opts.push({ label: `Add ${name(x)} (${have(S, x) - pot.filter((p) => p === x).length})`, pick: () => { pot.push(x); return this.brewMenu(); } });
+    if (pot.length < 3) for (const x of left.slice(0, 5)) opts.push({ label: `Add ${name(x)} (${have(S, x) - pot.filter((p) => p === x).length})`, pick: () => { pot.push(x); this.G.audio && this.G.audio.sfx('still_plop'); return this.brewMenu(); } });
     if (pot.length >= 2) opts.push({ label: 'Stir!', pick: () => this.stir() });
     if (pot.length) opts.push({ label: 'Take the last one out', pick: () => { pot.pop(); return this.brewMenu(); } });
     opts.push({ label: 'Leave it', cancel: true, pick: () => { pot.length = 0; return null; } });
@@ -275,6 +275,7 @@ export class Alchemy {
     const [x, z] = OLD_GURGLE, gf = this.ctx && this.ctx.gamefx;
     if (r.short) return { pages: ["You're short on something for that one."] };
     if (r.fizzle) {
+      G.audio && G.audio.sfx('still_fizzle');
       const miss = Object.keys(HINTS).filter((k) => !(S.recipes || {})[k] && !(S.hints || {})[k]);
       const h = miss[0]; if (h) (S.hints = S.hints || {})[h] = 1;
       G.save && G.save(); return { pages: ['(Old Gurgle fizzles grey. Nothing is used.)', h ? HINTS[h] : pickA(FIZZLE_FALLBACK)] };

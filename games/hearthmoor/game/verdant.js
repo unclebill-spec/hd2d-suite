@@ -96,8 +96,8 @@ export class Verdant {
     if (this.boss && this.boss.state !== 'dead' && this.boss.state !== 'gone') {
       const e = this.boss, f = e.hp / e.D.hp;
       e.phaseN = f < REGENT.phases[1] ? 3 : f < REGENT.phases[0] ? 2 : 1;
-      if (e.phaseN >= 2 && !e.call2) { e.call2 = 1; G.toast && G.toast(REGENT_CALL[0], 3.2); }
-      if (e.phaseN >= 3 && !e.call3) { e.call3 = 1; G.toast && G.toast(REGENT_CALL[1], 3.2); }
+      if (e.phaseN >= 2 && !e.call2) { e.call2 = 1; G.audio && G.audio.sfx('boss_phase_blight'); G.toast && G.toast(REGENT_CALL[0], 3.2); }
+      if (e.phaseN >= 3 && !e.call3) { e.call3 = 1; G.audio && G.audio.sfx('boss_phase_blight'); G.toast && G.toast(REGENT_CALL[1], 3.2); }
       if (e.phaseN === 2) {   // rot-fog: Blight stacks outside the lit rim braziers' light
         const rims = (G.hollows.braziers || []).filter((b) => b.id.startsWith('rw_rim_') && found[b.id]);
         const safe = rims.some((b) => Math.hypot(p.x - b.pos[0], p.z - b.pos[1]) < 2.2);

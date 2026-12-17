@@ -253,7 +253,7 @@ export class Forge {
     if (!this.near()) return false;
     const G = this.G, S = G.S, F = (S.flags = S.flags || {});
     if (S.quests.temper !== 1 || !F.tp_scrap || F.tp_bellows) { G.toast && G.toast('The forge bellows. Tova keeps the fire fed.', 2.0); return true; }
-    F.tp_pumps = (F.tp_pumps || 0) + 1; this.burst('forge_sparks', -4.2, -8.6);
+    F.tp_pumps = (F.tp_pumps || 0) + 1; G.audio && G.audio.sfx('forge_bellows'); this.burst('forge_sparks', -4.2, -8.6);
     if (F.tp_pumps >= 3) { F.tp_bellows = 1; G.toast && G.toast('(The fire roars. Tova whistles, impressed.)', 2.4); } else G.toast && G.toast('(Whoomph. The forge mouth flares red.)', 1.6);
     G.drawLog && G.drawLog(); G.save && G.save(); return true;
   }

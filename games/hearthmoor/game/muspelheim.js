@@ -766,11 +766,11 @@ export class Muspelheim {
     const fr = e.hp / e.D.hp, ph = fr < e.D.phases[1] ? 3 : fr < e.D.phases[0] ? 2 : 1; e.phaseN = ph;
     this.bt -= dt; if (this.bt <= 0 && Math.hypot(e.a.x - p.x, e.a.z - p.z) < 13) { this.bt = ph === 1 ? 5.4 : 4.0; this.strike('pillar', p.x, p.z, 24, 1.0, 1.5); if (ph >= 2) this.strike('pillar', p.x + (Math.random() < 0.5 ? -2.4 : 2.4), p.z - 1.2, 24, 1.3, 1.5); }
     if (ph >= 2 && !e.p2) {
-      e.p2 = 1; G.toast('"The fire was mine before you!" Two flame elementals spiral out of the vents. The hall edges burn!', 3.4);
+      e.p2 = 1; G.audio && G.audio.sfx('boss_phase_flame'); G.toast('"The fire was mine before you!" Two flame elementals spiral out of the vents. The hall edges burn!', 3.4);
       THRONE.elems.forEach(([x, z], i) => this.foe({ id: 'vz_m' + (i + 1), role: 'flame_elemental', pos: [x, z] }, () => {}));
     }
     if (ph >= 2 && Math.abs(p.x) > 8.0 && p.z < -42 && !G.dlg) { this.edgeT = (this.edgeT || 0) + dt; if (this.edgeT > 1) { this.edgeT = 0; if (G.combat && G.combat.hurtPlayer && !this.fireRes()) G.combat.hurtPlayer(3, { x: p.x < 0 ? -9.4 : 9.4, z: p.z, fire: true }, 0.2); } }
-    if (ph >= 3 && !e.p3) { e.p3 = 1; e.p3t = 0; e.healT = 0; this.relit = [0, 0, 0]; this.snuffed = [0, 0, 0]; G.toast('"Light them. Light them all." The three Warden\'s lamps gutter back to life. Snuff them, or he mends!', 3.6); }
+    if (ph >= 3 && !e.p3) { e.p3 = 1; G.audio && G.audio.sfx('boss_phase_flame'); e.p3t = 0; e.healT = 0; this.relit = [0, 0, 0]; this.snuffed = [0, 0, 0]; G.toast('"Light them. Light them all." The three Warden\'s lamps gutter back to life. Snuff them, or he mends!', 3.6); }
     if (e.p3) {   // P3: the lamps relight one by one; each lit one mends him until you snuff it
       e.p3t += dt;
       LAMPS.forEach(([x, z], i) => {

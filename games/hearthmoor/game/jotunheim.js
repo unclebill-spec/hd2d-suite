@@ -899,7 +899,7 @@ export class Jotunheim {
   }
   tickOrmgar() {   // frenzy at 50% HP: faster, quicker swings, harder hits
     const e = this.orm; if (!e || e.state === 'dead' || e.state === 'gone' || e.frenzy || e.hp / e.D.hp >= 0.5) return;
-    e.frenzy = 1; e.D = { ...e.D, speed: e.D.speed * 1.35, cd: e.D.cd * 0.7, dmg: Math.round(e.D.dmg * 1.2) }; e.a.speed = e.D.speed;
+    e.frenzy = 1; this.G.audio && this.G.audio.sfx('boss_frenzy_roar'); e.D = { ...e.D, speed: e.D.speed * 1.35, cd: e.D.cd * 0.7, dmg: Math.round(e.D.dmg * 1.2) }; e.a.speed = e.D.speed;
     this.G.toast('Ormgar roars, "MORE!" Frenzy: he swings faster and harder.', 2.6);
     if (this.ctx.effects) this.ctx.effects.spawn('frost_puff', e.a.x, e.a.y + 1.2, e.a.z + 0.05);
   }
@@ -907,10 +907,10 @@ export class Jotunheim {
     const e = this.boss, c = this.ctx, p = c.player, G = this.G; if (!e || e.state === 'dead' || e.state === 'gone') { this.slideV = null; return; }
     const fr = e.hp / e.D.hp, ph = fr < e.D.phases[1] ? 3 : fr < e.D.phases[0] ? 2 : 1; e.phaseN = ph;
     if (ph >= 2 && !e.p2) {   // P2: the throne-room floor freezes (slide) and two ice golems rise
-      e.p2 = 1; this.slideV = [0, 0]; G.toast('"My hall. My ice." The throne-room floor freezes over and ice golems rise from the dais.', 3.4);
+      e.p2 = 1; G.audio && G.audio.sfx('boss_phase_frost'); this.slideV = [0, 0]; G.toast('"My hall. My ice." The throne-room floor freezes over and ice golems rise from the dais.', 3.4);
       [[-5.5, -48.0], [5.5, -48.0]].forEach(([x, z], i) => this.foe({ id: 'hr_m' + (i + 1), role: 'ice_golem', pos: [x, z] }, () => {}));
     }
-    if (ph >= 3 && !e.p3) { e.p3 = 1; e.p3t = 0; e.healT = 0; this.relit = [0, 0, 0]; this.snuffed = [0, 0, 0]; G.toast('"A king does not stay cold." The braziers you snuffed gutter back to life. Snuff them again!', 3.4); }
+    if (ph >= 3 && !e.p3) { e.p3 = 1; G.audio && G.audio.sfx('boss_phase_frost'); e.p3t = 0; e.healT = 0; this.relit = [0, 0, 0]; this.snuffed = [0, 0, 0]; G.toast('"A king does not stay cold." The braziers you snuffed gutter back to life. Snuff them again!', 3.4); }
     if (e.p3) {   // P3: the braziers relight one by one; each lit one mends him until you snuff it
       e.p3t += dt;
       THRONE_BRAZ.forEach(([x, z], i) => {
