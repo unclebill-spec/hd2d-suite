@@ -567,6 +567,110 @@ def finale_files():
     return sorted(set(art + mods + sfx))
 
 
+def _resolve_area_ref(base: Path, ref: str):
+    if not isinstance(ref, str) or not ref:
+        return None
+    if ref.startswith("shared/"):
+        return GAME / ref
+    if re.match(r"^(https?:|data:|blob:|/)", ref):
+        return None
+    return base / ref
+
+
+def area_shared_refs(area):
+    """shared/... paths one built area fetches: scene.json plus its actors.json and trees.json.
+
+    Sheet paths are resolved against the atlas json directory (a shared atlas keeps relative sheets under shared/).
+    Tree trunk / card paths are shared only when the JSON already says shared/; relative names stay on trees_base."""
+    scene_path = GAME / "areas" / area / "scene.json"
+    if not scene_path.is_file():
+        return set()
+    scene = json.loads(scene_path.read_text())
+    area_dir = scene_path.parent
+    found = set()
+
+    def consider(ref):
+        if isinstance(ref, str) and ref.startswith("shared/"):
+            found.add(ref)
+        return ref if isinstance(ref, str) else None
+
+    def disk(base, ref):
+        return _resolve_area_ref(base, ref) if isinstance(ref, str) else None
+
+    for key in ("palette", "trees_meta"):
+        consider(scene.get(key))
+    for key in ("atlas", "particles", "spells", "gamefx"):
+        block = scene.get(key)
+        if isinstance(block, dict):
+            consider(block.get("json"))
+            consider(block.get("image"))
+    for ob in scene.get("objects") or []:
+        if isinstance(ob, dict):
+            consider(ob.get("glb"))
+    atlas = scene.get("atlas") if isinstance(scene.get("atlas"), dict) else {}
+    actors_path = disk(area_dir, atlas.get("json"))
+    if actors_path and actors_path.is_file():
+        actors = json.loads(actors_path.read_text())
+        sheet_dir = actors_path.parent
+        under_shared = SHARED_ROOT in sheet_dir.parents or sheet_dir == SHARED_ROOT
+        if isinstance(actors.get("image"), str):
+            image = actors["image"]
+            if image.startswith("shared/"):
+                found.add(image)
+            elif under_shared and not re.match(r"^(https?:|data:|blob:|/)", image):
+                found.add((sheet_dir / image).resolve().relative_to(GAME).as_posix())
+        for sheet in (actors.get("sheets") or {}).values():
+            if not isinstance(sheet, dict):
+                continue
+            for sub in ("json", "image"):
+                raw = sheet.get(sub)
+                if not isinstance(raw, str) or not raw:
+                    continue
+                if raw.startswith("shared/"):
+                    found.add(raw)
+                elif under_shared and not re.match(r"^(https?:|data:|blob:|/)", raw):
+                    found.add((sheet_dir / raw).resolve().relative_to(GAME).as_posix())
+    trees_path = disk(area_dir, scene.get("trees_meta"))
+    if trees_path and trees_path.is_file():
+        trees = json.loads(trees_path.read_text())
+        for spec in (trees.get("trees") or {}).values():
+            if not isinstance(spec, dict):
+                continue
+            for sub in ("trunk", "lowpoly"):
+                consider(spec.get(sub))
+            for card in spec.get("cards") or []:
+                if isinstance(card, dict):
+                    consider(card.get("image"))
+    return found
+
+
+SHARED_ROOT = GAME / "shared"
+# art/ files the game fetches at runtime. Build-time realm packs (art/helheim, art/niflheim, ...) stay out of the precache.
+RUNTIME_ART_EXACT = {
+    "art/items.png",
+    "art/buttons.png",
+    "art/alfheim/lumi/lumi.png",
+    "art/alfheim/lumi/lumi_portrait.png",
+}
+RUNTIME_ART_PREFIX = ("art/fx/", "art/burn/", "art/minigames/", "art/vanaheim/icons/")
+
+
+def precache_art_file(rel: str) -> bool:
+    return rel in RUNTIME_ART_EXACT or rel.startswith(RUNTIME_ART_PREFIX)
+
+
+def precache_area_file(rel: str) -> bool:
+    """Drop unreferenced build leftovers (texel dumps, tree contact sheets, credits, *.base copies)."""
+    name = rel.rsplit("/", 1)[-1]
+    if "/public/art/texel/" in rel:
+        return False
+    if name in {"trees_preview.png", "CREDITS.txt"}:
+        return False
+    if name.endswith(".base.json") or name.endswith(".base.png"):
+        return False
+    return True
+
+
 def write_pwa():
     """sw.js (GENERATED; never hand-edit): split precache (GD call Oct 30). Live 01fd760 never activated: one cache.addAll of
     6430 files / ~267 MB in install runs past Chrome's ~5 min service-worker event limit (and addAll is all-or-nothing).
@@ -592,9 +696,16 @@ def write_pwa():
     fin = set(fin_list)
     shell = [ent(f) for f in ["index.html", "manifest.webmanifest"] + [f for d in ("engine", "vendor", "game", "icons", "art/ui") for f in ls(d)] if f not in fin]
     have = {e[0] for e in shell}
-    first = [ent(f) for f in [f for a in CORE_AREAS for f in ls(f"areas/{a}")] + ls("art") if f not in have and f not in fin]
+    plaza_shared = sorted(area_shared_refs(CORE_AREAS[0]))
+    core_shared = sorted(set().union(*(area_shared_refs(a) for a in CORE_AREAS)))
+    plaza_shared_set = set(plaza_shared)
+    shared_first = plaza_shared + [s for s in core_shared if s not in plaza_shared_set]
+    all_shared = ls("shared") if (GAME / "shared").is_dir() else []
+    core_area_files = [f for a in CORE_AREAS for f in ls(f"areas/{a}") if precache_area_file(f)]
+    art_files = [f for f in ls("art") if precache_art_file(f)]
+    first = [ent(f) for f in core_area_files + art_files + shared_first if f not in have and f not in fin]
     have |= {e[0] for e in first}
-    lazy = [ent(f) for f in ls("areas") + ls("audio") if f not in have and f not in fin]
+    lazy = [ent(f) for f in [f for f in ls("areas") if precache_area_file(f)] + ls("audio") + all_shared if f not in have and f not in fin]
     finale = [ent(f) for f in fin_list]
     areas = sorted({f.split("/")[1] for f, _, _ in lazy if f.startswith("areas/")})
     ver = lambda es: hashlib.sha1("".join(f + h for f, h, _ in es).encode()).hexdigest()[:10]
@@ -603,7 +714,8 @@ def write_pwa():
     (GAME / "sw.js").write_text("// GENERATED by build.py write_pwa(): split precache (small shell in install; first realm + lazy areas filled after activate). Never hand-edit.\n"
                                 f"const CORE = 'hearthmoor-core-{cv}';\nconst LAZY = 'hearthmoor-lazy-{lv}';\nconst FINALE = 'hearthmoor-finale-{fv}';\n"
                                 f"const SHELL_FILES = {j(shell)};\nconst FIRST_FILES = {j(first)};\nconst LAZY_FILES = {j(lazy)};\nconst FINALE_FILES = {j(finale)};\n"
-                                f"const CORE_AREAS = {j(CORE_AREAS)};\nconst LAZY_AREAS = {j(areas)};\n" + SW_JS)
+                                f"const CORE_AREAS = {j(CORE_AREAS)};\nconst LAZY_AREAS = {j(areas)};\n"
+                                f"const PLAZA_SHARED = new Set({j(plaza_shared)});\n" + SW_JS)
     mb = lambda es: round(sum(e[2] for e in es) / 1e6, 1)
     print(f"pwa: install shell {len(shell)} files {mb(shell)} MB, first realm {len(first)} files {mb(first)} MB (hearthmoor-core-{cv}), "
           f"lazy {len(lazy)} files {mb(lazy)} MB (hearthmoor-lazy-{lv}), "
@@ -670,7 +782,7 @@ self.addEventListener('install', (e) => {
   tell({ type: 'hm-sw-update', core: CORE }).catch(() => {});
   log('install', CORE, `${SHELL_FILES.length} shell files`);
   // the first area is cached at install so an offline reload right after a fresh install can boot the title/picker
-  e.waitUntil(fill(CORE, [...SHELL_FILES, ...FIRST_FILES.filter(([f]) => f.startsWith('areas/' + CORE_AREAS[0] + '/'))], { kind: 'shell', conc: 6, budget: 240000 }).then(async ({ failed }) => {
+  e.waitUntil(fill(CORE, [...SHELL_FILES, ...FIRST_FILES.filter(([f]) => f.startsWith('areas/' + CORE_AREAS[0] + '/') || PLAZA_SHARED.has(f))], { kind: 'shell', conc: 6, budget: 240000 }).then(async ({ failed }) => {
     const must = ['index.html', 'game/game.js', 'engine/main.js'];   // the rest of a short shell is refetched on use if a request failed
     if (failed.some((f) => must.includes(f))) throw new Error('hearthmoor shell incomplete: ' + failed.slice(0, 5).join(', '));
     log('install done'); await self.skipWaiting();

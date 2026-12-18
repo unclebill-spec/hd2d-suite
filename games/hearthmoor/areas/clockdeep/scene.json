@@ -3,16 +3,16 @@
  "about": "The Clockwork Deep: a vertical dungeon below the Great Forge, built by dwarves and gnomes nine centuries ago to tend Gorrak's prison. Brass gear-trains taller than houses, steam, rails and chain-lifts; lit by furnace bellies, ember cracks and cold-blue binding runes. One long hall, rooms in order from the south: C0 The Lift, C1 Gearworks Hall, C2 The Drive Shaft, C3 The Glowpool Cistern (later rooms C4-C8 and the boss continue north).",
  "biome": "cozy-village",
  "seed": 157,
- "palette": "public/art/palette/cozy-village/biome.json",
+ "palette": "shared/palette/cbbd1356_biome.json",
  "atlas": {
-  "image": "public/art/sprite/actors.png",
+  "image": "shared/sprite/c10b7f42_actors.webp",
   "json": "public/art/sprite/actors.json"
  },
  "particles": {
   "image": "public/art/particles/particles.png",
   "json": "public/art/particles/particles.json"
  },
- "trees_meta": "public/art/trees/trees.json",
+ "trees_meta": "shared/trees/dc3010d1_trees.json",
  "trees_base": "public/art/trees/",
  "camera": {
   "fov": 24,
@@ -40,7 +40,7 @@
  },
  "shadow_box": 22,
  "spells": {
-  "image": "public/art/spells/spells.png",
+  "image": "public/art/spells/spells.webp",
   "json": "public/art/spells/spells.json"
  },
  "grades": {
@@ -666,7 +666,7 @@
    "rot": 0
   },
   {
-   "glb": "public/art/kit/orb_standing_blue.glb",
+   "glb": "shared/kit/270cad71_orb_standing_blue.glb",
    "pos": [
     -4.6,
     0.0,
@@ -675,7 +675,7 @@
    "rot": 0
   },
   {
-   "glb": "public/art/kit/orb_standing_blue.glb",
+   "glb": "shared/kit/270cad71_orb_standing_blue.glb",
    "pos": [
     4.6,
     0.0,
@@ -801,7 +801,7 @@
    "rot": 0
   },
   {
-   "glb": "public/art/kit/glow_pool.glb",
+   "glb": "shared/kit/ef091cae_glow_pool.glb",
    "pos": [
     0.0,
     2.4,
@@ -810,7 +810,7 @@
    "rot": 0
   },
   {
-   "glb": "public/art/kit/glow_pool.glb",
+   "glb": "shared/kit/ef091cae_glow_pool.glb",
    "pos": [
     -3.0,
     2.4,
@@ -819,7 +819,7 @@
    "rot": 0
   },
   {
-   "glb": "public/art/kit/glow_pool.glb",
+   "glb": "shared/kit/ef091cae_glow_pool.glb",
    "pos": [
     3.2,
     2.4,
@@ -909,7 +909,7 @@
    "rot": 0
   },
   {
-   "glb": "public/art/kit/gear_wall.glb",
+   "glb": "shared/kit/6485a44e_gear_wall.glb",
    "pos": [
     -5.2,
     0.0,
@@ -919,7 +919,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/gear_wall.glb",
+   "glb": "shared/kit/6485a44e_gear_wall.glb",
    "pos": [
     5.2,
     0.0,
@@ -929,7 +929,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/gear_wall.glb",
+   "glb": "shared/kit/6485a44e_gear_wall.glb",
    "pos": [
     -5.2,
     1.2,
@@ -939,7 +939,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/gear_wall.glb",
+   "glb": "shared/kit/6485a44e_gear_wall.glb",
    "pos": [
     5.2,
     1.2,
@@ -949,7 +949,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/gear_wall.glb",
+   "glb": "shared/kit/6485a44e_gear_wall.glb",
    "pos": [
     -5.2,
     2.4,
@@ -959,7 +959,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/gear_wall.glb",
+   "glb": "shared/kit/6485a44e_gear_wall.glb",
    "pos": [
     5.2,
     2.4,
@@ -969,7 +969,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/rune_lamp.glb",
+   "glb": "shared/kit/a4a57360_rune_lamp.glb",
    "pos": [
     -1.8,
     0.03,
@@ -979,7 +979,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/rune_lamp.glb",
+   "glb": "shared/kit/a4a57360_rune_lamp.glb",
    "pos": [
     1.8,
     0.03,
@@ -989,7 +989,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/rune_lamp.glb",
+   "glb": "shared/kit/a4a57360_rune_lamp.glb",
    "pos": [
     -3.0,
     2.43,
@@ -999,7 +999,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/rune_lamp.glb",
+   "glb": "shared/kit/a4a57360_rune_lamp.glb",
    "pos": [
     3.0,
     2.43,
@@ -1009,7 +1009,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/crystal_cluster.glb",
+   "glb": "shared/kit/2b51d408_crystal_cluster.glb",
    "pos": [
     -5.6,
     2.4,
@@ -1019,7 +1019,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/crystal_cluster.glb",
+   "glb": "shared/kit/2b51d408_crystal_cluster.glb",
    "pos": [
     5.6,
     2.4,
@@ -1029,7 +1029,7 @@
    "svart_art": true
   },
   {
-   "glb": "public/art/kit/peg_empty.glb",
+   "glb": "shared/kit/73616d22_peg_empty.glb",
    "pos": [
     2.0,
     2.43,
@@ -1040,7 +1040,7 @@
    "pz": "c2:peg:D"
   },
   {
-   "glb": "public/art/kit/peg_filled.glb",
+   "glb": "shared/kit/542335e1_peg_filled.glb",
    "pos": [
     2.0,
     2.43,
@@ -1052,7 +1052,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/peg_empty.glb",
+   "glb": "shared/kit/73616d22_peg_empty.glb",
    "pos": [
     2.8,
     2.43,
@@ -1063,7 +1063,7 @@
    "pz": "c2:peg:A"
   },
   {
-   "glb": "public/art/kit/peg_filled.glb",
+   "glb": "shared/kit/542335e1_peg_filled.glb",
    "pos": [
     2.8,
     2.43,
@@ -1075,7 +1075,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/peg_empty.glb",
+   "glb": "shared/kit/73616d22_peg_empty.glb",
    "pos": [
     2.0,
     2.43,
@@ -1086,7 +1086,7 @@
    "pz": "c2:peg:C"
   },
   {
-   "glb": "public/art/kit/peg_filled.glb",
+   "glb": "shared/kit/542335e1_peg_filled.glb",
    "pos": [
     2.0,
     2.43,
@@ -1098,7 +1098,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/peg_empty.glb",
+   "glb": "shared/kit/73616d22_peg_empty.glb",
    "pos": [
     2.8,
     2.43,
@@ -1109,7 +1109,7 @@
    "pz": "c2:peg:F"
   },
   {
-   "glb": "public/art/kit/peg_filled.glb",
+   "glb": "shared/kit/542335e1_peg_filled.glb",
    "pos": [
     2.8,
     2.43,
@@ -1121,7 +1121,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/peg_empty.glb",
+   "glb": "shared/kit/73616d22_peg_empty.glb",
    "pos": [
     2.8,
     2.43,
@@ -1132,7 +1132,7 @@
    "pz": "c2:peg:B"
   },
   {
-   "glb": "public/art/kit/peg_filled.glb",
+   "glb": "shared/kit/542335e1_peg_filled.glb",
    "pos": [
     2.8,
     2.43,
@@ -1144,7 +1144,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/peg_empty.glb",
+   "glb": "shared/kit/73616d22_peg_empty.glb",
    "pos": [
     2.0,
     2.43,
@@ -1155,7 +1155,7 @@
    "pz": "c2:peg:E"
   },
   {
-   "glb": "public/art/kit/peg_filled.glb",
+   "glb": "shared/kit/542335e1_peg_filled.glb",
    "pos": [
     2.0,
     2.43,
@@ -1167,7 +1167,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/peg_empty.glb",
+   "glb": "shared/kit/73616d22_peg_empty.glb",
    "pos": [
     3.6,
     2.43,
@@ -1178,7 +1178,7 @@
    "pz": "c2:peg:W"
   },
   {
-   "glb": "public/art/kit/peg_filled.glb",
+   "glb": "shared/kit/542335e1_peg_filled.glb",
    "pos": [
     3.6,
     2.43,
@@ -1190,7 +1190,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/cog_medium.glb",
+   "glb": "shared/kit/1b7b854d_cog_medium.glb",
    "pos": [
     2.0,
     2.89,
@@ -1201,7 +1201,7 @@
    "pz": "c2:cog:c2:D"
   },
   {
-   "glb": "public/art/kit/cog_small.glb",
+   "glb": "shared/kit/268af4bf_cog_small.glb",
    "pos": [
     2.8,
     2.89,
@@ -1212,7 +1212,7 @@
    "pz": "c2:cog:c2:F"
   },
   {
-   "glb": "public/art/kit/cog_medium.glb",
+   "glb": "shared/kit/1b7b854d_cog_medium.glb",
    "pos": [
     3.6,
     2.89,
@@ -1223,7 +1223,7 @@
    "pz": "c2:cog:c2:W"
   },
   {
-   "glb": "public/art/kit/cog_small.glb",
+   "glb": "shared/kit/268af4bf_cog_small.glb",
    "pos": [
     1.0,
     2.48,
@@ -1234,7 +1234,7 @@
    "pz": "c2:cog:c2:s1"
   },
   {
-   "glb": "public/art/kit/cog_medium.glb",
+   "glb": "shared/kit/1b7b854d_cog_medium.glb",
    "pos": [
     1.0,
     2.48,
@@ -1245,7 +1245,7 @@
    "pz": "c2:cog:c2:m1"
   },
   {
-   "glb": "public/art/kit/lever_up.glb",
+   "glb": "shared/kit/42d0b3e9_lever_up.glb",
    "pos": [
     3.2,
     2.43,
@@ -1256,7 +1256,7 @@
    "pz": "c2:lv:up"
   },
   {
-   "glb": "public/art/kit/lever_down.glb",
+   "glb": "shared/kit/76213432_lever_down.glb",
    "pos": [
     3.2,
     2.43,
@@ -1268,7 +1268,7 @@
    "hidden": true
   },
   {
-   "glb": "public/art/kit/gear_wall.glb",
+   "glb": "shared/kit/6485a44e_gear_wall.glb",
    "pos": [
     -2.8,
     2.43,
@@ -1290,7 +1290,7 @@
    "pz": "c2:chest"
   },
   {
-   "glb": "public/art/kit/forge_brazier.glb",
+   "glb": "shared/kit/254aa955_forge_brazier.glb",
    "pos": [
     -3.5,
     0.03,
@@ -1720,7 +1720,7 @@
   "props": 29
  },
  "gamefx": {
-  "image": "public/art/gamefx/gamefx.png",
-  "json": "public/art/gamefx/gamefx.json"
+  "image": "shared/gamefx/f5dc75c5_gamefx.webp",
+  "json": "shared/gamefx/74d5f554_gamefx.json"
  }
 }

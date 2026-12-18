@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "actors.webp",
  "size": [
   560,
   3456
@@ -23983,23 +23983,23 @@
  "sheets": {
   "boss": {
    "json": "boss.json",
-   "image": "boss.png"
+   "image": "boss.webp"
   },
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "lumi": {
-   "json": "lumi.json",
-   "image": "lumi.png"
+   "json": "shared/sprite/64bf2b85_lumi.json",
+   "image": "shared/sprite/756942f2_lumi.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/b6c731c9_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   }
  }
 }

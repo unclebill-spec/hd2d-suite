@@ -64,13 +64,26 @@ def run_musp_art():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _resolve_gamefx_ref(area_dir, areas_root, ref):
+    """shared/ is fetched from the game root (the parent of this areas directory).
+
+    Any other relative ref stays under the area. A temp areas tree still works:
+    its parent is that copy's game root. Non-shared refs, including the synthetic
+    cropped PNG, never leave the area directory.
+    """
+    if isinstance(ref, str) and ref.startswith("shared/"):
+        return Path(areas_root).parent / ref
+    return Path(area_dir) / ref
+
+
 def gamefx_image_problems(areas=None):
     """Real-PNG problems for every scene.json gamefx pair under an areas directory.
 
-    The json `size` is only a claim. This opens each PNG and returns {area: [problems]}
+    The json `size` is only a claim. This opens each image and returns {area: [problems]}
     when that claim disagrees with the file, a row's y+h falls past the real height,
     or a row is fully transparent. An empty dict means every pair passed. `areas`
     defaults to this game's areas/. The school-row list stays a separate step.
+    A shared/ ref resolves from the game root, the same way the engine does.
     """
     root = Path(areas) if areas is not None else GAME / "areas"
     bad = {}
@@ -79,7 +92,10 @@ def gamefx_image_problems(areas=None):
         g = sc.get("gamefx")
         if not g:
             continue
-        problems = _gamefx_pair_problems(sp.parent / g["json"], sp.parent / g["image"])
+        problems = _gamefx_pair_problems(
+            _resolve_gamefx_ref(sp.parent, root, g["json"]),
+            _resolve_gamefx_ref(sp.parent, root, g["image"]),
+        )
         if problems:
             bad[sp.parent.name] = problems
     return bad
@@ -399,11 +415,12 @@ def steps(b, url, T, size, errors, rep, stub=None, shots=None):
         SCH = ["fire_wave", "magma_pool", "ember_swarm", "flame_ward", "magma_hound"]
         rows = ["fire_wave", "magma_pool", "ember_swarm", "flame_ward", "hound_summon", "fire_wave_l", "fire_wave_u", "fire_wave_d", "ember_mote"]
         miss = {}
-        for sp in sorted((GAME / "areas").glob("*/scene.json")):
+        areas_root = GAME / "areas"
+        for sp in sorted(areas_root.glob("*/scene.json")):
             sc = json.loads(sp.read_text())
             if not sc.get("gamefx"):
                 continue
-            m = json.loads((sp.parent / sc["gamefx"]["json"]).read_text())
+            m = json.loads(_resolve_gamefx_ref(sp.parent, areas_root, sc["gamefx"]["json"]).read_text())
             bad = [k for k in rows if k not in m["effects"] or (m["effects"][k]["row"] + 1) * m["cell"] > m["size"][1]]
             if bad:
                 miss[sp.parent.name] = bad

@@ -3,16 +3,16 @@
  "about": "The Thorngarden (Stage B): an overgrown walled garden. Bramble edges and four thorn walls ring a clear coven-circle arena; three frost-thorn roots feed it.",
  "biome": "cozy-village",
  "seed": 4712,
- "palette": "public/art/palette/cozy-village/biome.json",
+ "palette": "shared/palette/cbbd1356_biome.json",
  "atlas": {
-  "image": "public/art/sprite/actors.png",
+  "image": "public/art/sprite/actors.webp",
   "json": "public/art/sprite/actors.json"
  },
  "particles": {
   "image": "public/art/particles/particles.png",
   "json": "public/art/particles/particles.json"
  },
- "trees_meta": "public/art/trees/trees.json",
+ "trees_meta": "shared/trees/dc3010d1_trees.json",
  "trees_base": "public/art/trees/",
  "camera": {
   "fov": 24,
@@ -40,7 +40,7 @@
  },
  "shadow_box": 22,
  "spells": {
-  "image": "public/art/spells/spells.png",
+  "image": "public/art/spells/spells.webp",
   "json": "public/art/spells/spells.json"
  },
  "grades": {
@@ -68,7 +68,7 @@
   }
  },
  "gamefx": {
-  "image": "public/art/gamefx/gamefx.png",
+  "image": "public/art/gamefx/gamefx.webp",
   "json": "public/art/gamefx/gamefx.json"
  },
  "fx": [

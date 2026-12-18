@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "shared/sprite/82b89bdd_actors.webp",
  "size": [
   560,
   4480
@@ -27620,36 +27620,36 @@
  },
  "sheets": {
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "mpfolk": {
-   "json": "mpfolk.json",
-   "image": "mpfolk.png"
+   "json": "shared/sprite/53872fed_mpfolk.json",
+   "image": "shared/sprite/1318196a_mpfolk.png"
   },
   "mpgiant": {
-   "json": "mpgiant.json",
-   "image": "mpgiant.png"
+   "json": "shared/sprite/a46e5b58_mpgiant.json",
+   "image": "shared/sprite/c6aff844_mpgiant.webp"
   },
   "mpenemy": {
-   "json": "mpenemy.json",
-   "image": "mpenemy.png"
+   "json": "shared/sprite/c48063fe_mpenemy.json",
+   "image": "shared/sprite/602ac38c_mpenemy.webp"
   },
   "kindle": {
-   "json": "kindle.json",
-   "image": "kindle.png"
+   "json": "shared/sprite/ef13d293_kindle.json",
+   "image": "shared/sprite/d840348d_kindle.png"
   },
   "kindle_safe": {
-   "json": "kindle_safe.json",
-   "image": "kindle_safe.png"
+   "json": "shared/sprite/e2cb8b4a_kindle_safe.json",
+   "image": "shared/sprite/a034784e_kindle_safe.png"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/b6c731c9_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   }
  }
 }

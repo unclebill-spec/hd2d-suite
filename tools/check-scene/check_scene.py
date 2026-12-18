@@ -122,6 +122,13 @@ def lum(a):
 _SHEETS, _SHEET_ROOT = {}, []
 
 
+def resolve_ref(root, sroot, ref):
+    """shared/ paths live at the game root; every other ref stays under the area dir."""
+    if isinstance(ref, str) and ref.startswith("shared/"):
+        return root / ref
+    return sroot / ref
+
+
 def _frames(pg, n=3, timeout=20.0):
     """wait until the engine has drawn n more frames: fixed sleeps alone read rects that were never set on a loaded box
     (plaza's second gamefx page under load ~20 drew no frame in 1 s)"""
@@ -135,7 +142,7 @@ def sprite_check(shot, atlas, r, block_tol=6):
     """shot: HxWx3 uint8 screenshot, atlas: RGBA uint8, r: actor rect (screenshot px)."""
     if r.get("atlas") and _SHEET_ROOT:   # a boss role drawn on its own sheet (bigger native frames): compare with that sheet
         if r["atlas"] not in _SHEETS:
-            _SHEETS[r["atlas"]] = np.array(Image.open(_SHEET_ROOT[0] / r["atlas"]).convert("RGBA"))
+            _SHEETS[r["atlas"]] = np.array(Image.open(resolve_ref(_SHEET_ROOT[0], _SHEET_ROOT[1], r["atlas"])).convert("RGBA"))
         atlas = _SHEETS[r["atlas"]]
     k = int(r["k"]); fx, fy = r["frame"]; fw, fh = r["w"] // k, r["h"] // k
     x0, y0 = int(round(r["x"])), int(round(r["y"]))
@@ -545,8 +552,8 @@ def run(root, out, size=(1280, 720), timeout=120, scene_dir="", params="", phone
     out.mkdir(parents=True, exist_ok=True)
     sroot = root / scene_dir if scene_dir else root
     scene = json.loads((sroot / "scene.json").read_text())
-    atlas = np.array(Image.open(sroot / scene["atlas"]["image"]).convert("RGBA"))
-    _SHEET_ROOT[:] = [sroot]
+    atlas = np.array(Image.open(resolve_ref(root, sroot, scene["atlas"]["image"])).convert("RGBA"))
+    _SHEET_ROOT[:] = [root, sroot]
     pre = (params + "&") if params else ""
     cam_spec = scene.get("camera", {})
     srv = _serve(root)
@@ -622,7 +629,7 @@ def run(root, out, size=(1280, 720), timeout=120, scene_dir="", params="", phone
             # ---- spell effects: frozen lineup, sharp-pass crops
             fx = None
             if scene.get("spells"):
-                fx_atlas = np.array(Image.open(sroot / scene["spells"]["image"]).convert("RGBA"))
+                fx_atlas = np.array(Image.open(resolve_ref(root, sroot, scene["spells"]["image"])).convert("RGBA"))
                 pg.evaluate("window.__hd2d.setTime('dusk')")
                 pg.wait_for_timeout(600)
                 # particles off for the lineup: a firefly drifting over a frozen effect is not a blurred effect
@@ -669,7 +676,7 @@ def run(root, out, size=(1280, 720), timeout=120, scene_dir="", params="", phone
             # ---- game effects (portal, pickups, quest tags): same frozen lineup on the gamefx atlas
             gfx = None
             if scene.get("gamefx"):
-                g_atlas = np.array(Image.open(sroot / scene["gamefx"]["image"]).convert("RGBA"))
+                g_atlas = np.array(Image.open(resolve_ref(root, sroot, scene["gamefx"]["image"])).convert("RGBA"))
                 pg.evaluate("window.__hd2d.setTime('dusk')")
                 pg.wait_for_timeout(500)
                 # paged lineup (one row of <= 7 per page); older runtimes without gamefxPages have one page

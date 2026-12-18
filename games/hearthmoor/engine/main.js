@@ -111,7 +111,7 @@ function engineToast(msg, s = 2.4) {
 //   opts.noPadKeys   the G / H keyboard toggles (on-screen pad, left-hand flip) are off; the pad buttons and the controller's Select still work
 export async function boot(opts = {}) {
   const base = opts.base ?? '';
-  const R = (u) => (u && !/^(https?:|data:|blob:|\/)/.test(u) ? base + u : u);
+  const R = (u) => (u && !/^(https?:|data:|blob:|\/|shared\/)/.test(u) ? base + u : u);
   const hooks = opts.hooks || {};
   const ac = new AbortController(), sig = { signal: ac.signal };
   let alive = true;
@@ -124,8 +124,9 @@ export async function boot(opts = {}) {
   // extra sprite sheets (boss roles drawn natively at their own frame size), paths relative to the atlas json
   const sheetDir = scene.atlas.json.replace(/[^/]*$/, '');
   const sheets = {};
+  const shPath = (u) => (u && /^(https?:|data:|blob:|\/|shared\/)/.test(u) ? u : sheetDir + u);
   for (const [n, sh] of Object.entries(atlasMeta.sheets || {})) {
-    sheets[n] = { meta: await (await fetch(R(sheetDir + sh.json))).json(), image: await loadImage(R(sheetDir + sh.image)), path: sheetDir + sh.image };
+    sheets[n] = { meta: await (await fetch(R(shPath(sh.json)))).json(), image: await loadImage(R(shPath(sh.image))), path: shPath(sh.image) };
   }
   const pMeta = scene.particles ? await (await fetch(R(scene.particles.json))).json() : null;
   const pImg = pMeta ? await loadImage(R(scene.particles.image)) : null;

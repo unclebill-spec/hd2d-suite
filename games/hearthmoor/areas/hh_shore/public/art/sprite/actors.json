@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "shared/sprite/88007d62_actors.webp",
  "size": [
   560,
   4480
@@ -26312,28 +26312,28 @@
  },
  "sheets": {
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "hhfolk": {
    "json": "hhfolk.json",
-   "image": "hhfolk.png"
+   "image": "shared/sprite/43493912_hhfolk.webp"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/fcf7a341_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   },
   "hhenemy": {
-   "json": "hhenemy.json",
-   "image": "hhenemy.png"
+   "json": "shared/sprite/3ef0a164_hhenemy.json",
+   "image": "shared/sprite/b4c00a5a_hhenemy.webp"
   },
   "solvi": {
-   "json": "solvi.json",
-   "image": "solvi.png"
+   "json": "shared/sprite/c421b5c4_solvi.json",
+   "image": "shared/sprite/59bf72dd_solvi.png"
   }
  }
 }

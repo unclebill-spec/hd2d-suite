@@ -2,7 +2,7 @@
  "tool": "hd2d spells",
  "biome": "cozy-village",
  "seed": 118,
- "image": "spells.png",
+ "image": "spells.webp",
  "cell": 32,
  "size": [
   256,

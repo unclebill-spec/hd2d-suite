@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "shared/sprite/c10b7f42_actors.webp",
  "size": [
   560,
   3200
@@ -23004,44 +23004,44 @@
  },
  "sheets": {
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "lumi": {
-   "json": "lumi.json",
-   "image": "lumi.png"
+   "json": "shared/sprite/64bf2b85_lumi.json",
+   "image": "shared/sprite/756942f2_lumi.png"
   },
   "svnpc": {
-   "json": "svnpc.json",
-   "image": "svnpc.png"
+   "json": "shared/sprite/f1d371c4_svnpc.json",
+   "image": "shared/sprite/93c71ac4_svnpc.png"
   },
   "dagna": {
-   "json": "dagna.json",
+   "json": "shared/sprite/59702ee0_dagna.json",
    "image": "dagna.png"
   },
   "svenemy": {
-   "json": "svenemy.json",
-   "image": "svenemy.png"
+   "json": "shared/sprite/75d1eb71_svenemy.json",
+   "image": "shared/sprite/6e2946a7_svenemy.png"
   },
   "dagna_safe": {
-   "json": "dagna_safe.json",
+   "json": "shared/sprite/62c894e6_dagna_safe.json",
    "image": "dagna_safe.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "rare_basilisk": {
-   "json": "rare_basilisk.json",
-   "image": "rare_basilisk.png"
+   "json": "shared/sprite/b4f0d748_rare_basilisk.json",
+   "image": "shared/sprite/c9b44e2e_rare_basilisk.webp"
   },
   "tobble": {
-   "json": "tobble.json",
-   "image": "tobble.png"
+   "json": "shared/sprite/c8616148_tobble.json",
+   "image": "shared/sprite/058d1025_tobble.png"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/b6c731c9_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   }
  }
 }

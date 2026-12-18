@@ -1,0 +1,146 @@
+{
+ "tool": "hd2d trees",
+ "biome": "cozy-village",
+ "seed": 3,
+ "credits": "canopy art: brileta-sprites (MIT, Mark Ayzenshtat)",
+ "trees": {
+  "oak_1": {
+   "type": "oak",
+   "height": 6.0,
+   "width": 5.0,
+   "trunk": "shared/trees/e23465bf_oak_1_trunk.glb",
+   "lowpoly": "shared/trees/43ab1777_oak_1_lowpoly.glb",
+   "cards": [
+    {
+     "image": "shared/trees/0609133a_oak_1_card0.png",
+     "w": 5.0,
+     "h": 4.5,
+     "offset": [
+      0.239,
+      1.8,
+      -0.55
+     ],
+     "tilt": 16,
+     "layer": "back"
+    },
+    {
+     "image": "shared/trees/d715e2b5_oak_1_card1.png",
+     "w": 4.667,
+     "h": 4.0,
+     "offset": [
+      -0.048,
+      1.8,
+      0.0
+     ],
+     "tilt": 16,
+     "layer": "mid"
+    },
+    {
+     "image": "shared/trees/2c6f9c05_oak_1_card2.png",
+     "w": 3.333,
+     "h": 2.833,
+     "offset": [
+      0.273,
+      2.267,
+      0.6
+     ],
+     "tilt": 16,
+     "layer": "front"
+    }
+   ],
+   "blocker": 0.45
+  },
+  "apple_2": {
+   "type": "apple",
+   "height": 4.8,
+   "width": 4.2,
+   "trunk": "shared/trees/b874b6a9_apple_2_trunk.glb",
+   "lowpoly": "shared/trees/557f92ac_apple_2_lowpoly.glb",
+   "cards": [
+    {
+     "image": "shared/trees/f415d562_apple_2_card0.png",
+     "w": 4.333,
+     "h": 3.667,
+     "offset": [
+      -0.251,
+      1.433,
+      -0.55
+     ],
+     "tilt": 16,
+     "layer": "back"
+    },
+    {
+     "image": "shared/trees/089e7649_apple_2_card1.png",
+     "w": 4.0,
+     "h": 3.333,
+     "offset": [
+      0.0,
+      1.267,
+      0.0
+     ],
+     "tilt": 16,
+     "layer": "mid"
+    },
+    {
+     "image": "shared/trees/53a41c47_apple_2_card2.png",
+     "w": 2.833,
+     "h": 2.333,
+     "offset": [
+      0.146,
+      1.567,
+      0.6
+     ],
+     "tilt": 16,
+     "layer": "front"
+    }
+   ],
+   "blocker": 0.45
+  },
+  "birch_3": {
+   "type": "birch",
+   "height": 6.4,
+   "width": 3.8,
+   "trunk": "shared/trees/5e028b11_birch_3_trunk.glb",
+   "lowpoly": "shared/trees/56acf199_birch_3_lowpoly.glb",
+   "cards": [
+    {
+     "image": "shared/trees/341c943b_birch_3_card0.png",
+     "w": 3.667,
+     "h": 4.667,
+     "offset": [
+      -0.235,
+      2.033,
+      -0.55
+     ],
+     "tilt": 16,
+     "layer": "back"
+    },
+    {
+     "image": "shared/trees/fd841223_birch_3_card1.png",
+     "w": 3.333,
+     "h": 4.167,
+     "offset": [
+      -0.29,
+      2.033,
+      0.0
+     ],
+     "tilt": 16,
+     "layer": "mid"
+    },
+    {
+     "image": "shared/trees/54607c0a_birch_3_card2.png",
+     "w": 2.5,
+     "h": 2.833,
+     "offset": [
+      0.237,
+      2.667,
+      0.6
+     ],
+     "tilt": 16,
+     "layer": "front"
+    }
+   ],
+   "blocker": 0.45
+  }
+ }
+}

@@ -486,7 +486,7 @@ async function loadArea(id, spawnKey, pos) {
   const ctx = G.ctx = G.game.ctx;
   G.storms.attach(ctx, id); G.combat.attach(ctx, id); G.rares.attach(ctx, id); G.burn.attach(ctx, id); G.rifts.attach(ctx, id); G.factions.attach(ctx, id); G.glow.attach(ctx, id); G.hollows.attach(ctx); G.harbor.attach(ctx, id); G.crossing.attach(ctx, id); G.alfheim.attach(ctx, id); G.svart.attach(ctx, id); G.jot.attach(ctx, id); G.musp.attach(ctx, id); G.nifl.attach(ctx, id); G.vana.attach(ctx, id); G.asg.attach(ctx, id); G.hel.attach(ctx, id); G.temple.attach(ctx, id); G.verdant.attach(ctx, id); G.garden.attach(ctx); G.lanterns.attach(ctx, id); G.forge.attach(ctx, id); G.alchemy.attach(ctx, id); G.weather.attach(ctx, id); G.loot.attach(ctx); G.shopUI.attach(ctx, id); PR.ensure(G.S); G.loot.restorePurse(id);   // [BURN] burn.attach is async and skips quietly if the files are missing
   // portrait source: this area's actor atlas
-  portraitImg = new Image(); portraitImg.src = AREAS[id] + ctx.scene.atlas.image;
+  portraitImg = new Image(); portraitImg.src = /^(https?:|data:|blob:|\/|shared\/)/.test(ctx.scene.atlas.image) ? ctx.scene.atlas.image : AREAS[id] + ctx.scene.atlas.image;
   // pickups already taken stay gone
   for (const pk of gm.pickups || []) if (G.S.picked[pk.fx] && ctx.fx[pk.fx]) { ctx.gamefx.remove(ctx.fx[pk.fx]); delete ctx.fx[pk.fx]; }
   applySwaps(ctx);

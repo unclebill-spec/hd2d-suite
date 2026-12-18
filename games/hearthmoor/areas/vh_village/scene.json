@@ -3,16 +3,16 @@
  "about": "Mossbrook village (Stage B): cottages and a toadstool stump-hall on the back lane, a market of cap and herb stalls, the Fizzing Spring well, hex-knots tied on lamp posts, villagers about their day.",
  "biome": "cozy-village",
  "seed": 4711,
- "palette": "public/art/palette/cozy-village/biome.json",
+ "palette": "shared/palette/cbbd1356_biome.json",
  "atlas": {
-  "image": "public/art/sprite/actors.png",
+  "image": "public/art/sprite/actors.webp",
   "json": "public/art/sprite/actors.json"
  },
  "particles": {
   "image": "public/art/particles/particles.png",
   "json": "public/art/particles/particles.json"
  },
- "trees_meta": "public/art/trees/trees.json",
+ "trees_meta": "shared/trees/dc3010d1_trees.json",
  "trees_base": "public/art/trees/",
  "camera": {
   "fov": 24,
@@ -68,7 +68,7 @@
   }
  },
  "gamefx": {
-  "image": "public/art/gamefx/gamefx.png",
+  "image": "public/art/gamefx/gamefx.webp",
   "json": "public/art/gamefx/gamefx.json"
  },
  "fx": [

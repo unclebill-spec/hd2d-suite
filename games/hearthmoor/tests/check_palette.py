@@ -2,11 +2,15 @@
 """Hearthmoor palette check: every opaque pixel of the shipped atlases must be a cozy-village biome colour, or an
 approved neon accent where neon is allowed.
 
-  effects   areas/*/public/art/{spells,particles,gamefx}/*.png and the art packs' gamefx atlases (art/*/gamefx*.png,
-            art/*/*_fx*.png): biome + NEON (red / violet / moss green / neon blue / cold fire) + ORB_NEON + FX_GD1030.
-            areas/<a>/public/art/gamefx/*.png also get AREA_FX_ALLOW[<a>] (per-area list, GD 2026-10-30).
+  effects   each area's scene spells/particles/gamefx image (shared/ from the game root, otherwise the area
+            directory; png and webp) plus any other areas/*/public/art/{spells,particles,gamefx}/*.{png,webp}, and
+            the art packs' gamefx atlases (art/*/gamefx*.png, art/*/*_fx*.png): biome + NEON (red / violet / moss
+            green / neon blue / cold fire) + ORB_NEON + FX_GD1030.
+            That area's gamefx images also get AREA_FX_ALLOW[<a>] (per-area list, GD 2026-10-30).
   orbs      orb lantern / glow-orb pieces (role or effect names starting orb_ / glow_orb): biome + NEON + ORB_NEON.
-  sprites   areas/*/public/art/sprite/*.png (actors, pets, bosses): biome only, plus check_sprite's scoped
+  sprites   each area's scene atlas and actors.json sheets (shared/ from the game root, otherwise beside actors.json;
+            png and webp; an 8-hex dedup prefix is ignored for sheet allow-lists) plus any other
+            areas/*/public/art/sprite/*.{png,webp} (actors, pets, bosses): biome only, plus check_sprite's scoped
             NEON_PETS_ALLOW for the three pets. ORB_NEON is NOT allowed here.
   menu/UI   art/ui/frame_*.png, art/ui/panel_frames.png, art/ui/pulse/*.png (the 2026-10 menu restyle frames, cursor and
             highlight): biome + NEON + UI_FILLS. UI_FILLS (ui_navy #1a1d3a, ui_indigo #2a2458) are allowed ONLY here,
@@ -93,11 +97,37 @@ AREA_FX_ALLOW = {
 }
 
 
+# Shared atlases are checked once per area that references them. The histogram depends only on the pixels.
+_COLOUR_CACHE = {}
+
+
 def colours(path, box=None):
+    key = (str(Path(path).resolve()), box)
+    hit = _COLOUR_CACHE.get(key)
+    if hit is not None:
+        return hit
     im = Image.open(path).convert("RGBA")
     if box:
         im = im.crop(box)
-    return Counter("#%02x%02x%02x" % p[:3] for p in (im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()) if p[3] > 0)
+    hit = Counter("#%02x%02x%02x" % p[:3] for p in (im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()) if p[3] > 0)
+    _COLOUR_CACHE[key] = hit
+    return hit
+
+
+def _resolve_ref(base, ref):
+    """shared/... lives at the game root; any other relative ref lives under base."""
+    if not isinstance(ref, str) or not ref:
+        return None
+    if ref.startswith("shared/"):
+        return GAME / ref
+    return base / ref
+
+
+def _logical_stem(stem):
+    """Sheet allow-lists use the original name before deduplication."""
+    if len(stem) > 9 and stem[8] == "_" and all(c in "0123456789abcdef" for c in stem[:8]):
+        return stem[9:]
+    return stem
 
 
 def main():
@@ -125,33 +155,78 @@ def main():
         ("boss_mordrath", "mordrath"), ("boss_mordrath", "mordrath_p2"), ("boss_mordrath", "mordrath_p3"))}
     fx_ok = pal | NEON | ORB_NEON | FX_GD1030
     for ar in areas:
-        art = GAME / "areas" / ar / "public/art"
+        area_dir = GAME / "areas" / ar
+        art = area_dir / "public/art"
+        scene_path = area_dir / "scene.json"
+        scene = json.loads(scene_path.read_text()) if scene_path.is_file() else {}
         for k in ("spells", "particles", "gamefx"):
-            for p in sorted((art / k).glob("*.png")):
-                judge(p, fx_ok | (AREA_FX_ALLOW.get(ar, set()) if k == "gamefx" else set()), "effect")
-        for p in sorted((art / "sprite").glob("*.png")):
-            jp = p.with_suffix(".json")
-            meta = json.loads(jp.read_text()) if jp.exists() else {}
+            seen = set()
+            block = scene.get(k) if isinstance(scene.get(k), dict) else {}
+            targets = []
+            ref = _resolve_ref(area_dir, block.get("image"))
+            if ref is not None and ref.is_file():
+                targets.append(ref)
+            folder = art / k
+            if folder.is_dir():
+                targets.extend(sorted(folder.glob("*.png")))
+                targets.extend(sorted(folder.glob("*.webp")))
+            extra = AREA_FX_ALLOW.get(ar, set()) if k == "gamefx" else set()
+            for img in targets:
+                img = img.resolve()
+                if img in seen:
+                    continue
+                seen.add(img)
+                # Virtual area path: vanaheim-gloom follows the area even when the file lives in shared/.
+                judge(img, fx_ok | extra | cs.area_palette(art / k / img.name), "effect")
+        seen = set()
+        atlas = scene.get("atlas") if isinstance(scene.get("atlas"), dict) else {}
+        atlas_json = _resolve_ref(area_dir, atlas.get("json"))
+        sheet_base = atlas_json.parent if atlas_json is not None else art / "sprite"
+        actors_meta = json.loads(atlas_json.read_text()) if atlas_json is not None and atlas_json.is_file() else {}
+        sprite_pairs = []
+
+        def add_sprite(img, jp):
+            if img is None or not img.is_file():
+                return
+            key = img.resolve()
+            if key in seen:
+                return
+            seen.add(key)
+            sprite_pairs.append((key, jp.resolve() if jp is not None and jp.is_file() else None))
+
+        add_sprite(_resolve_ref(area_dir, atlas.get("image")), atlas_json)
+        for sheet in (actors_meta.get("sheets") or {}).values():
+            if not isinstance(sheet, dict):
+                continue
+            add_sprite(_resolve_ref(sheet_base, sheet.get("image")), _resolve_ref(sheet_base, sheet.get("json")))
+        sprite_dir = art / "sprite"
+        if sprite_dir.is_dir():
+            for p in sorted(sprite_dir.glob("*.png")) + sorted(sprite_dir.glob("*.webp")):
+                add_sprite(p, p.with_suffix(".json"))
+        for img, jp in sprite_pairs:
+            meta = json.loads(jp.read_text()) if jp is not None else {}
+            stem = _logical_stem(img.stem)
+            area_pal = cs.area_palette(art / "sprite" / img.name)
             roles = meta.get("roles", {})
             if not roles or "frame" not in meta:
-                judge(p, pal, "sprite"); continue
+                judge(img, pal | area_pal, "sprite"); continue
             # per role row: pets get their scoped neon, orb roles get ORB_NEON, everything else biome only
             fw, fh = meta["frame"] if isinstance(meta["frame"], list) else (meta["frame"], meta["frame"])
-            im_w = Image.open(p).size[0]
+            im_w = Image.open(img).size[0]
             for r, rv in roles.items():
                 if "row" not in rv or rv.get("sheet"):
                     continue
-                allowed = pal | set(cs.NEON_PETS_ALLOW.get(r, ())) | set(SPRITE_NEON_GD1030.get(r, ())) | cs.area_palette(p)
-                allowed |= MOSS_GLOW_ALLOW.get((p.stem, r), set())
-                allowed |= HH_SHEET_NEON.get((p.stem, r), set())
-                if p.stem == "boss_nettlecrown":   # [VANAHEIM] scoped: this sheet + role only (check_sprite.VANA_NEON_ALLOW)
+                allowed = pal | set(cs.NEON_PETS_ALLOW.get(r, ())) | set(SPRITE_NEON_GD1030.get(r, ())) | area_pal
+                allowed |= MOSS_GLOW_ALLOW.get((stem, r), set())
+                allowed |= HH_SHEET_NEON.get((stem, r), set())
+                if stem == "boss_nettlecrown":   # [VANAHEIM] scoped: this sheet + role only (check_sprite.VANA_NEON_ALLOW)
                     allowed |= set(cs.VANA_NEON_ALLOW.get(r, ()))
                 if r.startswith(("orb_", "glow_orb")):
                     allowed |= NEON | ORB_NEON
                 n += 1
-                off = {c: v for c, v in colours(p, (0, rv["row"] * fh, im_w, (rv["row"] + 1) * fh)).items() if c not in allowed}
+                off = {c: v for c, v in colours(img, (0, rv["row"] * fh, im_w, (rv["row"] + 1) * fh)).items() if c not in allowed}
                 if off:
-                    fails.append(f"sprite: {p.relative_to(GAME)} role {r} off-palette "
+                    fails.append(f"sprite: {img.relative_to(GAME)} role {r} off-palette "
                                  + ", ".join(f"{k}x{v}" for k, v in sorted(off.items(), key=lambda kv: -kv[1])[:6]))
     for p in list((GAME / "art").glob("*/*fx*.png")) + [Path(x) for x in a.extra]:
         judge(p.resolve(), fx_ok, "effect")

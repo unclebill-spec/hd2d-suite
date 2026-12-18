@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "actors.webp",
  "size": [
   560,
   4480
@@ -23078,40 +23078,40 @@
  },
  "sheets": {
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "jtnpc": {
-   "json": "jtnpc.json",
-   "image": "jtnpc.png"
+   "json": "shared/sprite/7dd2ce4b_jtnpc.json",
+   "image": "shared/sprite/d3f2425c_jtnpc.webp"
   },
   "ulfar": {
-   "json": "ulfar.json",
-   "image": "ulfar.png"
+   "json": "shared/sprite/d928c543_ulfar.json",
+   "image": "shared/sprite/97f06dc9_ulfar.png"
   },
   "jtenemy": {
-   "json": "jtenemy.json",
-   "image": "jtenemy.png"
+   "json": "shared/sprite/16bc4467_jtenemy.json",
+   "image": "shared/sprite/c254193e_jtenemy.webp"
   },
   "flurry": {
-   "json": "flurry.json",
-   "image": "flurry.png"
+   "json": "shared/sprite/435b02a0_flurry.json",
+   "image": "shared/sprite/f58d42fd_flurry.png"
   },
   "flurry_safe": {
-   "json": "flurry_safe.json",
-   "image": "flurry_safe.png"
+   "json": "shared/sprite/29f9f7e1_flurry_safe.json",
+   "image": "shared/sprite/5cd4a6c4_flurry_safe.png"
   },
   "jtelite": {
    "json": "jtelite.json",
-   "image": "jtelite.png"
+   "image": "shared/sprite/f6580cdf_jtelite.webp"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/b6c731c9_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   }
  }
 }

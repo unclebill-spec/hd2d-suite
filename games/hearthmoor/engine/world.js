@@ -1,8 +1,10 @@
 // World (the blurred-able diorama): kit .glb pieces, layered-card trees, lights. Lit Lambert, never PBR chrome.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/meshopt_decoder.module.js';
 
 const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
 const texLoader = new THREE.TextureLoader();
 const glbCache = new Map();
 
@@ -53,7 +55,8 @@ export function litify(root, slots) {
 export async function buildTrees(scene, base, treesMeta, placements, rnd) {
   const out = [];
   const texCache = {};
-  const tex = (f) => texCache[f] ||= new Promise((res) => texLoader.load(base + f, (t) => {
+  const resPath = (f) => (f && /^(https?:|data:|blob:|\/|shared\/)/.test(f) ? f : base + f);
+  const tex = (f) => texCache[f] ||= new Promise((res) => texLoader.load(resPath(f), (t) => {
     t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
     t.colorSpace = THREE.SRGBColorSpace; res(t);
   }));
@@ -65,11 +68,11 @@ export async function buildTrees(scene, base, treesMeta, placements, rnd) {
     const s = pl.scale || 1;
     g.scale.setScalar(s);
     if (def.trunk) {
-      const trunk = litify(await loadGLB(base + def.trunk), { windows: [], lamps: [] });
+      const trunk = litify(await loadGLB(resPath(def.trunk)), { windows: [], lamps: [] });
       g.add(trunk);
     }
     if (def.lowpoly && pl.lowpoly) {
-      const lp = litify(await loadGLB(base + def.lowpoly), { windows: [], lamps: [] });
+      const lp = litify(await loadGLB(resPath(def.lowpoly)), { windows: [], lamps: [] });
       g.add(lp);
     } else {
       for (const c of def.cards) {

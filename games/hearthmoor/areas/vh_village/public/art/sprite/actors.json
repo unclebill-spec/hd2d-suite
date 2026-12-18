@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "actors.webp",
  "size": [
   560,
   3584
@@ -25409,44 +25409,44 @@
  },
  "sheets": {
   "boss": {
-   "json": "boss.json",
-   "image": "boss.png"
+   "json": "shared/sprite/f7074897_boss.json",
+   "image": "shared/sprite/6442a19d_boss.png"
   },
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "boss_nettlecrown": {
-   "json": "boss_nettlecrown.json",
-   "image": "boss_nettlecrown.png"
+   "json": "shared/sprite/3d28354d_boss_nettlecrown.json",
+   "image": "shared/sprite/de066b67_boss_nettlecrown.webp"
   },
   "thornnymph": {
-   "json": "thornnymph.json",
-   "image": "thornnymph.png"
+   "json": "shared/sprite/6ea2a001_thornnymph.json",
+   "image": "shared/sprite/d0ebaafc_thornnymph.png"
   },
   "thornhex": {
-   "json": "thornhex.json",
-   "image": "thornhex.png"
+   "json": "shared/sprite/72347b1d_thornhex.json",
+   "image": "shared/sprite/7e86577a_thornhex.png"
   },
   "oldmorel": {
-   "json": "oldmorel.json",
-   "image": "oldmorel.png"
+   "json": "shared/sprite/9fbb7805_oldmorel.json",
+   "image": "shared/sprite/37db5877_oldmorel.png"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/b6c731c9_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   },
   "lissvh": {
    "json": "lissvh.json",
    "image": "lissvh.png"
   },
   "moss_golem": {
-   "json": "moss_golem_glow.json",
-   "image": "moss_golem_glow.png"
+   "json": "shared/sprite/c88c9976_moss_golem_glow.json",
+   "image": "shared/sprite/a4b51313_moss_golem_glow.png"
   }
  }
 }

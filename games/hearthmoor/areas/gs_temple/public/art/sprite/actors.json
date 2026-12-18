@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "actors.webp",
  "size": [
   560,
   4480
@@ -26710,40 +26710,40 @@
  },
  "sheets": {
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "asfolk": {
    "json": "asfolk.json",
-   "image": "asfolk.png"
+   "image": "shared/sprite/8c608182_asfolk.webp"
   },
   "asenemy": {
-   "json": "asenemy.json",
-   "image": "asenemy.png"
+   "json": "shared/sprite/cceb2645_asenemy.json",
+   "image": "shared/sprite/f3488e39_asenemy.webp"
   },
   "assigrun": {
-   "json": "assigrun.json",
-   "image": "assigrun.png"
+   "json": "shared/sprite/6bd7e0c8_assigrun.json",
+   "image": "shared/sprite/5db0de84_assigrun.png"
   },
   "axfolk": {
-   "json": "axfolk.json",
-   "image": "axfolk.png"
+   "json": "shared/sprite/c8826c0c_axfolk.json",
+   "image": "shared/sprite/dd00341d_axfolk.png"
   },
   "axcent": {
-   "json": "axcent.json",
-   "image": "axcent.png"
+   "json": "shared/sprite/c97b5235_axcent.json",
+   "image": "shared/sprite/98ebb0cc_axcent.png"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/b6c731c9_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   },
   "anguard": {
-   "json": "anguard.json",
-   "image": "anguard.png"
+   "json": "shared/sprite/6fb8ff31_anguard.json",
+   "image": "shared/sprite/2533b755_anguard.png"
   }
  }
 }

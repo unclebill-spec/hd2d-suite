@@ -97,7 +97,7 @@
   }
  },
  "cols": 28,
- "image": "actors.png",
+ "image": "shared/sprite/9166d2a4_actors.webp",
  "size": [
   560,
   3584
@@ -25199,40 +25199,40 @@
  },
  "sheets": {
   "pets": {
-   "json": "pets.json",
-   "image": "pets.png"
+   "json": "shared/sprite/04a2f722_pets.json",
+   "image": "shared/sprite/1f2e1ad9_pets.png"
   },
   "verdant_actors": {
-   "json": "verdant_actors.json",
-   "image": "verdant_actors.png"
+   "json": "shared/sprite/69754499_verdant_actors.json",
+   "image": "shared/sprite/833f0060_verdant_actors.png"
   },
   "boss_blight_regent": {
-   "json": "boss_blight_regent.json",
-   "image": "boss_blight_regent.png"
+   "json": "shared/sprite/bfec7f2e_boss_blight_regent.json",
+   "image": "shared/sprite/60507893_boss_blight_regent.webp"
   },
   "boss_thornmother": {
-   "json": "boss_thornmother.json",
-   "image": "boss_thornmother.png"
+   "json": "shared/sprite/fc957acb_boss_thornmother.json",
+   "image": "shared/sprite/fa1cc119_boss_thornmother.png"
   },
   "boss_hjortur": {
-   "json": "boss_hjortur.json",
-   "image": "boss_hjortur.png"
+   "json": "shared/sprite/dff32d48_boss_hjortur.json",
+   "image": "shared/sprite/1d0eb945_boss_hjortur.webp"
   },
   "lumi": {
-   "json": "lumi.json",
-   "image": "lumi.png"
+   "json": "shared/sprite/64bf2b85_lumi.json",
+   "image": "shared/sprite/756942f2_lumi.png"
   },
   "tick": {
-   "json": "tick.json",
-   "image": "tick.png"
+   "json": "shared/sprite/d530fab6_tick.json",
+   "image": "shared/sprite/50078a18_tick.png"
   },
   "hhinkling": {
-   "json": "hhinkling.json",
-   "image": "hhinkling.png"
+   "json": "shared/sprite/b6c731c9_hhinkling.json",
+   "image": "shared/sprite/3c81c28f_hhinkling.png"
   },
   "moss_golem": {
-   "json": "moss_golem_glow.json",
-   "image": "moss_golem_glow.png"
+   "json": "shared/sprite/c88c9976_moss_golem_glow.json",
+   "image": "shared/sprite/a4b51313_moss_golem_glow.png"
   }
  }
 }
