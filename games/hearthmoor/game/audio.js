@@ -1,3 +1,5 @@
+import { BarkGate, barkUrl, dbToGain, BOSS_DUCK_DB } from './voice.js';
+import { BURST_PRESENT } from './burst_present.js';
 // Hearthmoor ambient audio: tiny procedural WebAudio (no files). A soft two-voice pad, music-box plucks on a
 // pentatonic scale, birds by day, crickets at night, a wind shimmer in Mossglen, and small event chimes.
 // Starts on the first user gesture; M toggles mute (saved).
@@ -93,7 +95,7 @@ export class Ambient {
     const v = parseFloat(localStorage.getItem('hearthmoor-music-vol')); this.musicVol = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.6;
     this.musicMuted = localStorage.getItem('hearthmoor-music-mute') === '1';
     const sv = parseFloat(localStorage.getItem('hearthmoor-sfx-vol')); this.sfxVol = Number.isFinite(sv) ? Math.min(1, Math.max(0, sv)) : 1;
-    this.bufs = {}; this.failed = {}; this.cur = null; this.battle = false; this.boss = false; this.battleT = 0; }
+    this.bufs = {}; this.failed = {}; this.cur = null; this.battle = false; this.boss = false; this.battleT = 0; this.voiceDuck = 1; }
   start() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -154,7 +156,89 @@ export class Ambient {
     m.g.gain.exponentialRampToValueAtTime(0.0001, t + XFADE); try { m.src.stop(t + XFADE + 0.05); } catch (e) { /* already stopped */ }
   }
   stopMusic() { this.fadeOut(this.cur); this.cur = null; this.duck(false); }
-  duck(on) { this.ducked = on; if (!this.amb) return; const t = this.ctx.currentTime; for (const n of [this.amb, this.ambEcho]) n.gain.setTargetAtTime(on ? DUCK : 1, t, 0.5); }
+  duck(on) {
+    this.ducked = on; if (!this.amb) return;
+    const t = this.ctx.currentTime, g = (on ? DUCK : 1) * (this.voiceDuck == null ? 1 : this.voiceDuck);
+    for (const n of [this.amb, this.ambEcho]) n.gain.setTargetAtTime(g, t, 0.5);
+  }
+  // Boss bark duck, multiplied onto the music duck so duck(on) keeps whichever state is current.
+  _voiceDuck(on) {
+    const next = on ? dbToGain(BOSS_DUCK_DB) : 1;
+    if (this.voiceDuck === next) return;
+    this.voiceDuck = next; if (!this.amb || !this.ctx) return;
+    const t = this.ctx.currentTime, g = (this.ducked ? DUCK : 1) * this.voiceDuck;
+    for (const n of [this.amb, this.ambEcho]) n.gain.setTargetAtTime(g, t, on ? 0.15 : 0.4);
+  }
+  _gate() { return this.barkGate || (this.barkGate = new BarkGate()); }
+  barkBuf(clipOrUrl) {
+    let url; try { url = barkUrl(clipOrUrl); } catch (e) { return Promise.resolve(null); }
+    if (!url) return Promise.resolve(null);
+    if (!BURST_PRESENT.has(url)) return Promise.resolve(null);
+    if (!this._barks) this._barks = new Map();
+    if (this._barks.has(url)) return Promise.resolve(this._barks.get(url)).then((b) => b || null, () => null);
+    if (!this.ctx) return Promise.resolve(null);
+    const p = fetchAudio(url).then((r) => { if (!r || !r.ok) throw new Error('bark'); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, no) => this.ctx.decodeAudioData(ab, ok, no)))
+      .then((b) => { this._barks.set(url, b || null); return b || null; })
+      .catch(() => { this._barks.set(url, null); return null; });
+    this._barks.set(url, p);
+    return p;
+  }
+  _finishBark(rec) {
+    this._live = (this._live || []).filter((x) => x !== rec);
+    if (rec.priority === 'boss' && !this._live.some((x) => x.priority === 'boss')) this._voiceDuck(false);
+    if (!this._live.length) this._gate().ended();
+  }
+  _killBark(rec) {
+    if (!this._live || !this._live.includes(rec)) return;
+    try { rec.src.onended = null; } catch (e) { /* already dropped */ }
+    try { rec.src.stop(); } catch (e) { /* already stopped */ }
+    this._finishBark(rec);
+  }
+  _stopNonBoss() { for (const rec of [...(this._live || [])]) if (rec.priority !== 'boss') this._killBark(rec); }
+  _playBark(buf, priority) {
+    if (!this.ctx || !buf) return false;
+    let src, g;
+    try {
+      src = this.ctx.createBufferSource(); g = this.ctx.createGain();
+      src.buffer = buf; g.gain.value = 1; src.connect(g); g.connect(this.sfxBus || this.master);
+    } catch (e) { return false; }
+    const rec = { src, priority };
+    src.onended = () => this._finishBark(rec);
+    (this._live || (this._live = [])).push(rec);
+    try { src.start(); } catch (e) { this._killBark(rec); return false; }
+    return true;
+  }
+  async playBark(clip, opts = {}) {
+    const o = opts || {}, speaker = o.speaker || '', priority = o.priority || 'combat';
+    if (priority === 'boss') return this.playBossBark(clip, { speaker });
+    if (!this.ctx) return false;
+    if (this._barkHold) return false;
+    const gate = this._gate(), d = gate.request({ speaker, priority });
+    if (!d.play) return false;
+    this._barkHold = true;
+    try {
+      const buf = await this.barkBuf(clip);
+      if (!buf) return false;
+      if (!gate.request({ speaker, priority }).play) return false;
+      if (!this._playBark(buf, priority)) return false;
+      gate.started(speaker, priority);
+      return true;
+    } catch (e) { return false; }
+    finally { this._barkHold = false; }
+  }
+  async playBossBark(clip, opts = {}) {
+    if (!this.ctx) return false;
+    const speaker = (opts && opts.speaker) || '';
+    let buf; try { buf = await this.barkBuf(clip); } catch (e) { return false; }
+    if (!buf) return false;
+    const gate = this._gate(), d = gate.request({ speaker, priority: 'boss' });
+    if (d.interrupt) this._stopNonBoss();
+    if (!this._playBark(buf, 'boss')) return false;
+    gate.started(speaker, 'boss');
+    this._voiceDuck(true);
+    return true;
+  }
   // per frame from game.js: engaged = a foe is chasing / attacking; boss = one of them is a boss (sticky until the battle ends)
   setBattle(engaged, boss, dt = 0) {
     this.battleT = engaged ? BATTLE_HOLD : Math.max(0, this.battleT - dt);

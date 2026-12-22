@@ -25,6 +25,8 @@ const EXTRA_SPELLS = ['boulder_toss', 'frost_rune', 'stone_skin', 'cold_fire', '
 import { Temple } from './temple.js';
 import { Verdant } from './verdant.js';
 import { Ambient } from './audio.js';
+import { attachHorizon } from '../engine/horizon.js';
+import { setDialoguePortrait, hideDialoguePortrait, showBossIntro, showCutsceneCG } from './burst_ui.js';
 import * as PR from './progress.js';
 import { HEROES, HERO, SPELLS, SUMMONS, CHARM_DMG, CHARM_CD } from './heroes.js';
 import { Combat, framePullFor, isTrial } from './combat.js';
@@ -337,6 +339,7 @@ function advanceDialogue() {
 }
 function closeDialogue() {
   if (G.dlg && G.dlg.picking) { choiceCancel(); return; }   // Esc / B on a choice page = the "not now" answer
+  hideDialoguePortrait();
   const d = G.dlg; G.dlg = null; $('dlg').hidden = true; document.body.classList.remove('dlgopen');
   if (d && d.then) d.then(G);
 }
@@ -364,12 +367,14 @@ function choicePick(i) {
   G.S.flags = G.S.flags || {};
   (G.S.chose = G.S.chose || {})[d.choice.id || d.npc.id] = i;
   const next = o.pick ? o.pick(G) : null;
-  if (next) openDialogue(d.npc, next); else { G.dlg = null; $('dlg').hidden = true; document.body.classList.remove('dlgopen'); }
+  if (next) openDialogue(d.npc, next); else { hideDialoguePortrait(); G.dlg = null; $('dlg').hidden = true; document.body.classList.remove('dlgopen'); }
   save();
 }
 function choiceCancel() { const d = G.dlg, k = d.choice.options.findIndex((o) => o.cancel); if (k >= 0) choicePick(k); else { d.picking = false; d.then = null; closeDialogue(); } }
 G.openDialogue = (npc, entry) => openDialogue(npc, entry);
-G.dropDialogue = () => { G.dlg = null; $('dlg').hidden = true; $('dlgChoices').hidden = true; document.body.classList.remove('dlgopen'); };
+G.dropDialogue = () => { hideDialoguePortrait(); G.dlg = null; $('dlg').hidden = true; $('dlgChoices').hidden = true; document.body.classList.remove('dlgopen'); };
+G.showBossIntro = showBossIntro;
+G.showCutsceneCG = showCutsceneCG;
 G.refreshMarkers = () => refreshMarkers(); G.drawLog = () => drawLog();
 G.dlgChoice = () => (G.dlg && G.dlg.picking ? { options: G.dlg.choice.options.map((o) => o.label), ci: G.dlg.ci } : null);
 G.choicePick = (i) => choicePick(i);
@@ -380,6 +385,7 @@ function sheetImage(src, onload) {
   return sheetImgs[src];
 }
 function drawPortrait(npc) {
+  setDialoguePortrait(npc);
   const cv = $('dlgFace'), g = cv.getContext('2d');
   g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
   // [ALFHEIM] a role with its own portrait sheet (npc.portrait = { src, cell:[w,h] }) draws its neutral cell at integer scale
@@ -496,6 +502,7 @@ async function loadArea(id, spawnKey, pos) {
   } else if (G.S.cat === 'follow') { const a = ctx.npc('cat'); a.behavior = 'follow'; a.speed = 2.4; }
   ensurePets(G.S); G.pets.attach(ctx, id);   // the active pet follows you into every area
   G.audio.setArea(id);
+  attachHorizon(ctx, id).catch(() => {});
   refreshMarkers();
   drawBag(); drawLog();
   document.title = `Hearthmoor · ${ctx.scene.name}`;
