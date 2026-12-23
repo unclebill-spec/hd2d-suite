@@ -27,6 +27,7 @@ import { Verdant } from './verdant.js';
 import { Ambient } from './audio.js';
 import { attachHorizon } from '../engine/horizon.js';
 import { setDialoguePortrait, hideDialoguePortrait, showBossIntro, showCutsceneCG } from './burst_ui.js';
+import { portraitNpc, burstTick, burstAreaLoaded, burstGreet } from './burst_story.js';
 import * as PR from './progress.js';
 import { HEROES, HERO, SPELLS, SUMMONS, CHARM_DMG, CHARM_CD } from './heroes.js';
 import { Combat, framePullFor, isTrial } from './combat.js';
@@ -320,6 +321,7 @@ function openDialogue(npc, entry) {
   G.dlg = { npc, pages: entry.pages, i: 0, then: entry.then, shown: 0, full: false, choice: entry.choice || null, ci: 0, picking: false };
   $('dlgName').textContent = npc.name || npc.role;
   drawPortrait(npc);
+  burstGreet(G, npc);
   $('dlg').hidden = false; document.body.classList.add('dlgopen');
   G.audio.sfx('blip');
   showPage();
@@ -385,7 +387,7 @@ function sheetImage(src, onload) {
   return sheetImgs[src];
 }
 function drawPortrait(npc) {
-  setDialoguePortrait(npc);
+  setDialoguePortrait(portraitNpc(npc, G));
   const cv = $('dlgFace'), g = cv.getContext('2d');
   g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
   // [ALFHEIM] a role with its own portrait sheet (npc.portrait = { src, cell:[w,h] }) draws its neutral cell at integer scale
@@ -503,6 +505,7 @@ async function loadArea(id, spawnKey, pos) {
   ensurePets(G.S); G.pets.attach(ctx, id);   // the active pet follows you into every area
   G.audio.setArea(id);
   attachHorizon(ctx, id).catch(() => {});
+  burstAreaLoaded(G, id);
   refreshMarkers();
   drawBag(); drawLog();
   document.title = `Hearthmoor · ${ctx.scene.name}`;
@@ -624,6 +627,7 @@ function onFrame(dt, ctx) {
   { const eng = G.combat.enemies.filter((e) => e.state === 'chase' || e.state === 'attack');   // music: battle / boss themes
     const bo = eng.find((e) => e.D.boss && !e.D.rare);   // [ASGARD 2026-10-31] pass the boss id: audio picks music_boss_<id>.ogg if it exists
     G.audio.setBattle(eng.length > 0 && !G.downed, bo ? String((bo.sp && (bo.sp.def || bo.sp.role)) || bo.id || true) : false, dt); }
+  burstTick(G, dt);
   { const pl = ctx && ctx.player, q = G.stepP, d = pl && q ? Math.hypot(pl.x - q[0], pl.z - q[1]) : 0;   // [SFX 2026-11-03] footsteps (audio/sfx footstep_*): a step every ~0.32 s while walking
     if (pl) G.stepP = [pl.x, pl.z]; const walk = d > 0.004 && d < 1 && !G.title && !G.busy && !G.dlg;
     G.stepT = walk ? (G.stepT || 0) + dt : 0.2; if (walk && G.stepT >= 0.32) { G.stepT = 0; G.audio.step && G.audio.step(); } }

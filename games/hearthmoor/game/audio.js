@@ -78,7 +78,11 @@ const SFX = {
 const BEDS = { asgard: 'amb_asgard_loop', gs_hall: 'amb_asgard_loop', gs_temple: 'amb_asgard_loop', reliquary: 'amb_asgard_loop', reliquary2: 'amb_asgard_loop',
   helheim: 'amb_helheim_loop', hh_shore: 'amb_helheim_loop', ossuary: 'amb_ossuary_loop', ossuary2: 'amb_ossuary_loop', plaza: 'amb_plaza_loop',
   muspelheim: 'amb_muspelheim_loop', lavafalls: 'amb_muspelheim_loop', caldera: 'amb_muspelheim_loop',
-  vanaheim: 'amb_vanaheim_loop', vh_village: 'amb_vanaheim_loop', vh_garden: 'amb_vanaheim_loop' };
+  vanaheim: 'amb_vanaheim_loop', vh_village: 'amb_vanaheim_loop', vh_garden: 'amb_vanaheim_loop',
+  niflheim: 'amb_niflheim_loop', nf_home: 'amb_niflheim_loop', iceglow: 'amb_niflheim_loop', frozenspire: 'amb_niflheim_loop', frozenspire2: 'amb_niflheim_loop', frozen_rift: 'amb_niflheim_loop',
+  svartalfheim: 'amb_svartalfheim_loop', forge_hall: 'amb_svartalfheim_loop', glowmines: 'amb_svartalfheim_loop', clockdeep: 'amb_svartalfheim_loop', clockdeep2: 'amb_svartalfheim_loop',
+  alfheim: 'amb_alfheim_loop', lumen_court: 'amb_alfheim_loop', wispwood: 'amb_alfheim_loop', prismvault: 'amb_alfheim_loop',
+  jotunheim: 'amb_jotunheim_blizzard_loop', jt_hall: 'amb_jotunheim_blizzard_loop', rimecaves: 'amb_jotunheim_blizzard_loop', barrow: 'amb_jotunheim_blizzard_loop', barrow2: 'amb_jotunheim_blizzard_loop' };
 for (const k of ['grass', 'stone', 'wood', 'snow']) SFX['step_' + k] = [v('footstep_' + k, 3), 0.25, 0, null];
 for (const k of ['dirt', 'water']) SFX['step_' + k] = [v('footstep_' + k, 2), 0.25, 0, null];
 // footstep surface by area (no per-tile lookup exists; EVENT_MAP default: halls wood, snow realms snow, dungeons stone, else grass)
