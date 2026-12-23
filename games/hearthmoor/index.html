@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="engine/hud.css">
 <link rel="stylesheet" href="game/game.css">
 <link rel="stylesheet" href="game/menu-classic.css">
+<link rel="stylesheet" href="game/menu-runeglass.css">
 <script>window.HD2D_MANUAL = true;</script>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
@@ -27,6 +28,10 @@
 <div id="hud">
   <div class="chip title" id="title">Hearthmoor</div>
   <button class="chip btn" id="btnPauseBag" title="Pause (Esc)" aria-label="Pause menu">⏸</button>
+  <button class="chip btn" id="btnFullHud" type="button" hidden title="Fullscreen" aria-label="Fullscreen" aria-pressed="false">
+    <svg class="fs-enter" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8a5a16" d="M2 2h8v8H7.2V4.8H2zM14 2h8v8h-2.8V4.8H14zM2 14h5.2v2.8H10V22H2zM16.8 14H22v8h-8v-2.8h2.8z"/><path fill="#f2c24a" d="M3 3h6v6H8V5H3zM15 3h6v6h-1V5h-5zM3 15h4v1H9v5H3zM17 15h4v6h-6v-1h2z"/><path fill="#fff1b8" d="M3 3h6v1.5H4.5V9H3zM18.5 3H21v6h-1.5V4.5H15V3zM3 19.5V21h6v-1.5H4.5V15H3zM15 19.5h4.5V15H21v6h-6z"/></svg>
+    <svg class="fs-exit" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#8a5a16" d="M8 3v5H3v3h8V3H8zm8 0h-3v8h8V8h-5V3zM3 13v3h5v5h3v-8H3zm10 0v8h3v-5h5v-3h-8z"/><path fill="#f2c24a" d="M9 4v4H5v2h6V4H9zm6 0h-2v6h6V8h-4V4zM5 14v2h4v4h2v-6H5zm8 0v6h2v-4h4v-2h-6z"/><path fill="#fff1b8" d="M9 4v2H7v2h4V4H9zm8 0h-2v2h2v2h2V6h-2V4zM5 14h4v2H7v2H5v-4zm8 0h2v2h2v2h-4v-4z"/></svg>
+  </button>
   <div class="chip bag" id="bag" data-hud><span class="empty">bag: empty</span></div>
   <div class="chip vitals" id="vitals" data-hud hidden>
     <span class="vrow"><b>HP</b><span class="bar hp"><i id="hpFill"></i></span><em id="hpTxt">90</em></span>
@@ -66,7 +71,6 @@
     <div class="head"><b>Quest log</b><span id="logCount">Lantern Eve errands 0/3</span><button class="x" id="logClose" title="Close (J / Esc)">✕</button></div>
     <ul id="logList"></ul>
     <div class="hunt"><h4>Hunt log <span id="huntCount">0 found</span></h4><ul id="huntList"></ul><p class="rifts" id="riftCount"></p></div>
-    <div class="codex"><h4>Lore <span id="codexCount"></span></h4><ul id="codexList"></ul></div>
     <p class="spells" id="logSpells"></p>
     <p class="tip" id="logTip">Hero screen, spellbook, gear: I / B / G · 🎮 Y or LB / RB here · tap the vitals chip</p>
   </div>
@@ -101,12 +105,43 @@
     <p class="tip">← → choose · Enter / A pick · Y / N</p>
   </div>
 </div>
-<div id="heroui" hidden>
+<div id="heroui" hidden data-hub="hero" data-journal="main" data-almanac="factions">
   <div class="card hero" data-scroll>
-    <div class="head"><span id="heroHead"></span><button class="x" id="heroClose" title="Close (I / Esc)">✕</button></div>
-    <div class="tabs" id="heroTabs"><button class="wbtn sm">Stats</button><button class="wbtn sm">Skills</button><button class="wbtn sm">Spells</button><button class="wbtn sm">Gear</button><button class="wbtn sm">Factions</button></div>
-    <div id="heroBody"></div>
-    <p class="tip">← → tabs (LB / RB) · ↑ ↓ choose · Enter / A spend / change / equip · X scrap · R / Y socket a gem (T / RT next gem) · Esc / B close</p>
+    <div class="head"><span id="heroHead"></span><button class="x" id="heroClose" title="Close (Esc / B)">✕</button></div>
+    <div class="hub" id="hub">
+      <nav id="hubRail" class="hubrail" aria-label="Menu">
+        <div class="hubwho"><span class="medallion"><img id="hubFace" alt="" hidden></span><b id="hubName"></b><span id="hubLv"></span><span class="hubhp"><i id="hubHp"></i></span><span id="hubGold"></span></div>
+        <button type="button" class="wbtn sm" data-hub="hero"><svg class="emb" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#8a5a16" d="M12 1.8 3.5 5v6.6c0 5 3.4 8.8 8.5 10.6 5.1-1.8 8.5-5.6 8.5-10.6V5z"/><path fill="#f2c24a" d="M12 4.2 6 6.6v4.6c0 3.6 2.4 6.4 6 7.8 3.6-1.4 6-4.2 6-7.8V6.6z"/><path fill="#8a5a16" d="M8.6 11.2c.3-2.2 1.6-3.6 3.4-3.6s3.1 1.4 3.4 3.6v1.2H8.6z"/></svg>Hero</button>
+        <button type="button" class="wbtn sm" data-hub="gear"><svg class="emb" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#8a5a16" d="m14 2 8 8-1.7 1.7-2.1-2.1-7.4 7.4 1.5 1.5-2 2-2.4-1.3L6 21.1 4.9 20l1.9-1.9-1.3-2.4 2-2 1.5 1.5 7.4-7.4-2.1-2.1z"/><path fill="#f2c24a" d="m15.2 3.8 5 5-1 1-5-5z"/></svg>Gear &amp; Bag</button>
+        <button type="button" class="wbtn sm" data-hub="spells"><svg class="emb" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#8a5a16" d="m12 1.5 2.6 6.4 6.8.6-5.2 4.4 1.6 6.6L12 16.1 6.2 19.5l1.6-6.6L2.6 8.5l6.8-.6z"/><path fill="#f2c24a" d="m12 4.8 1.6 4 4.2.4-3.2 2.7 1 4.1L12 13.6 8.4 15.9l1-4.1L6.2 9.2l4.2-.4z"/></svg>Spells</button>
+        <button type="button" class="wbtn sm" data-hub="journal"><svg class="emb" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#8a5a16" d="M2.5 4h8.2v16.2H5A2.5 2.5 0 0 1 2.5 17.7zM13.3 4H21.5v13.7a2.5 2.5 0 0 1-2.5 2.5h-5.7z"/><path fill="#f2c24a" d="M4 5.6h5.6V18H5.2A1.2 1.2 0 0 1 4 16.8zM14.4 5.6H20V17.2a1.2 1.2 0 0 1-1.2 1.2h-4.4z"/></svg>Journal</button>
+        <button type="button" class="wbtn sm" data-hub="almanac"><svg class="emb" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#8a5a16" d="M6 3h11.2A2.8 2.8 0 0 1 20 5.8V8H5.2V5.2A2.2 2.2 0 0 1 7.4 3zM4 8.6h16V18a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path fill="#f2c24a" d="M7.2 4.6h9.4c.7 0 1.2.6 1.2 1.2V7.2H6.4V5.6c0-.6.4-1 1-1zM5.6 10.2h12.8V17.4c0 1.1-.9 2-2 2H7.6c-1.1 0-2-.9-2-2z"/><path fill="#8a5a16" d="M8 12.4h8v1.3H8zm0 2.6h5.5v1.3H8z"/></svg>Almanac</button>
+        <button type="button" class="wbtn sm" data-hub="camp"><svg class="emb" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#8a5a16" d="M12 2.2 2.2 21h19.6z"/><path fill="#f2c24a" d="M12 6.4 6.4 19.2h11.2z"/><path fill="#fff1b8" d="M12 11.4c1.4 1.7 2.1 2.8 2.1 3.8 0 1.2-.9 2.1-2.1 2.1s-2.1-.9-2.1-2.1c0-1 .7-2.1 2.1-3.8z"/></svg>Camp</button>
+      </nav>
+      <div id="hubMain" class="hubmain">
+        <div id="hubPlay">
+          <div class="tabs" id="heroTabs"><button class="wbtn sm">Stats</button><button class="wbtn sm">Skills</button><button class="wbtn sm">Spells</button><button class="wbtn sm">Gear</button><button class="wbtn sm">Factions</button></div>
+          <div id="heroBody"></div>
+        </div>
+        <div id="hubJournal" hidden>
+          <div id="chapterBanner" class="chapter"><p class="kicker">Chapter</p><h3 id="chapterTitle"></h3><p id="chapterNext"></p><p id="chapterHeard" hidden></p></div>
+          <div class="tabs" id="journalTabs">
+            <button type="button" class="wbtn sm on" data-j="main">Main</button>
+            <button type="button" class="wbtn sm" data-j="errands">Errands</button>
+            <button type="button" class="wbtn sm" data-j="hunts">Hunts</button>
+          </div>
+        </div>
+        <div id="hubAlmanac" hidden>
+          <div class="tabs" id="almanacTabs">
+            <button type="button" class="wbtn sm on" data-al="factions">Factions</button>
+            <button type="button" class="wbtn sm" data-al="lore">Lore</button>
+          </div>
+          <div class="codex" id="codexBlock"><h4>Lore <span id="codexCount"></span></h4><ul id="codexList"></ul></div>
+        </div>
+        <div id="hubCamp" hidden></div>
+      </div>
+    </div>
+    <p class="tip" id="hubTip" data-glyphs><span class="gl-kb">Q / E switch menu · arrows choose · Enter select · Esc close</span><span class="gl-pad">LB / RB switch menu · d-pad choose · A select · B close</span><span class="gl-touch">Tap a tab to switch · tap a row to choose · tap X to close</span></p>
   </div>
 </div>
 <div id="shopui" hidden>
@@ -114,7 +149,7 @@
     <div class="head"><span id="shopHead"></span><button class="x" id="shopClose" title="Close (Esc)">✕</button></div>
     <div class="tabs" id="shopTabs"><button class="wbtn sm">Buy</button><button class="wbtn sm">Sell</button></div>
     <div id="shopBody"></div>
-    <p class="tip" id="shopTip">← → buy / sell (LB / RB) · ↑ ↓ choose · Enter / A buy or sell · Esc / B close</p>
+    <p class="tip" id="shopTip" data-glyphs><span class="gl-kb">Left / right buy or sell · arrows choose · Enter buy or sell · Esc close</span><span class="gl-pad">LB / RB buy or sell · d-pad choose · A buy or sell · B close</span><span class="gl-touch">Tap a tab to buy or sell · tap a row to choose · tap X to close</span></p>
   </div>
 </div>
 <div id="opts" hidden>

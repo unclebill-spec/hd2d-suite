@@ -1,6 +1,8 @@
 // Pause menu. Reuses the Options card (#opts), the hero screen (setHeroUI) and the save slots.
 // The game freezes through G.pause (same places as G.opts) plus the sim time scale.
 
+import { heroPortrait } from './menu_fit.js';
+
 const TABS = 5;
 
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -116,7 +118,9 @@ export function attachPause(G) {
     const slots = [1, 2, 3].map((n) => {
       const info = G.slotInfo ? G.slotInfo(n) : null;
       const label = info ? `Load slot ${n}: ${esc(info.hero)} Lv ${esc(info.lv)}${n === G.slot ? ' · last' : ''}` : `Slot ${n}: empty`;
-      return `<button class="wbtn sm" data-act="loadslot" data-slot="${n}">${label}</button>`;
+      const face = info ? heroPortrait(info.cls) : '';
+      const img = face ? `<img class="slotface" alt="" src="${esc(face)}">` : '';
+      return `<button class="wbtn sm" data-act="loadslot" data-slot="${n}">${img}${label}</button>`;
     }).join('');
     pane.innerHTML = `<h4>Save / Load / Quit</h4>
       <div class="rowbtns">
@@ -149,6 +153,23 @@ export function attachPause(G) {
     if (tabN != null && G.hui) { G.hui.tab = tabN; G.hui.i = 0; }
     if (G.setHeroUI) G.setHeroUI(true);
   }
+  const CAMP_SUB = [0, 1, 4];
+  function campSub(d) {
+    let i = CAMP_SUB.indexOf(tab);
+    if (i < 0) i = 0;
+    i = (i + d + CAMP_SUB.length) % CAMP_SUB.length;
+    setTab(CAMP_SUB[i]);
+  }
+  function hostCamp() {
+    parkOpts();
+    root.hidden = false;
+    setTab(0);
+  }
+  function unhostCamp() {
+    if (G.pause) return;
+    unparkOpts();
+    root.hidden = true;
+  }
   function loadSlot(n) {
     const s = G.readSave ? G.readSave(n) : null;
     if (!s) { if (G.toast) G.toast('That slot is empty.'); return; }
@@ -160,7 +181,7 @@ export function attachPause(G) {
     if (G.resume) G.resume(s);
   }
   function act(name, btn) {
-    if (name === 'resume') setPause(false);
+    if (name === 'resume') { if (G.opts && !G.pause && G.setOpts) G.setOpts(false); else setPause(false); }
     else if (name === 'log') { setPause(false); if (G.setLog) G.setLog(true); }
     else if (name === 'hero') openHero(0);
     else if (name === 'gear') openHero(3);
@@ -186,6 +207,10 @@ export function attachPause(G) {
   function setPause(open) {
     open = !!open;
     if (open === !!G.pause) { if (open) { setTab(tab); } return; }
+    if (!G._hubInner && G.openHub) {
+      if (open) { G.openHub('camp'); return; }
+      if (G.hub) { G.closeHub(); return; }
+    }
     if (open && !canOpen()) return;
     if (open && G.opts && G.setOpts) G.setOpts(false);
     G.pause = open;
@@ -205,8 +230,10 @@ export function attachPause(G) {
   function pausePad(name) {
     if (name === 'select') return false;
     if (name === 'y') { openHero(null); return true; }
-    if (name === 'lb' || name === 'left') { setTab(tab - 1); return true; }
-    if (name === 'rb' || name === 'right') { setTab(tab + 1); return true; }
+    if (name === 'lb') { if (G.hubCycle) G.hubCycle(-1); else setTab(tab - 1); return true; }
+    if (name === 'rb') { if (G.hubCycle) G.hubCycle(1); else setTab(tab + 1); return true; }
+    if (name === 'left') { campSub(-1); return true; }
+    if (name === 'right') { campSub(1); return true; }
     if (name === 'up') { focus -= 1; paintFocus(); return true; }
     if (name === 'down') { focus += 1; paintFocus(); return true; }
     if (name === 'a') { pressFocus(); return true; }
@@ -214,9 +241,16 @@ export function attachPause(G) {
     return true;
   }
   function pauseKey(k) {
-    if (k === 'escape') setPause(false);
-    else if (k === 'arrowleft') setTab(tab - 1);
-    else if (k === 'arrowright') setTab(tab + 1);
+    if (k === 'escape' || k === 'b') setPause(false);
+    else if (k === 'o' && G.openHub) G.openHub('camp', { opts: true });
+    else if (k === 'i' && G.openHub) { if (G.hui && G.hui.tab !== 0 && G.hui.tab !== 1) { G.hui.tab = 0; G.hui.i = 0; } G.openHub('hero', { keepTab: true }); }
+    else if (k === 'g' && G.openHub) { if (G.hui) { G.hui.tab = 3; G.hui.i = 0; } G.openHub('gear', { keepTab: true }); }
+    else if (k === 'h' && G.openHub) { if (G.hui) { G.hui.tab = 4; G.hui.i = 0; } G.openHub('almanac', { keepTab: true }); }
+    else if ((k === 'j' || k === 'l') && G.openHub) G.openHub('journal');
+    else if (k === 'q' && G.hubCycle) G.hubCycle(-1);
+    else if (k === 'e' && G.hubCycle) G.hubCycle(1);
+    else if (k === 'arrowleft') campSub(-1);
+    else if (k === 'arrowright') campSub(1);
     else if (k === 'arrowup') { focus -= 1; paintFocus(); }
     else if (k === 'arrowdown') { focus += 1; paintFocus(); }
     else if (k === 'enter' || k === ' ') pressFocus();
@@ -238,4 +272,8 @@ export function attachPause(G) {
   G.setPause = setPause;
   G.pausePad = pausePad;
   G.pauseKey = pauseKey;
+  G.pauseSetTab = setTab;
+  G.campSub = campSub;
+  G.hostCamp = hostCamp;
+  G.unhostCamp = unhostCamp;
 }

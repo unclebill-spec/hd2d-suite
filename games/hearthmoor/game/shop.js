@@ -2,6 +2,7 @@
 // Sefa's Lantern Pack, the travelling night merchant (night hours only: socket gems + rarer, socketed gear).
 // The shop is a parchment / wood panel like the hero screen: keys, controller and touch all drive the same rows.
 import * as LO from './loot.js';
+import { shopDetailHTML, mountArrows } from './menu_fit.js';
 
 export const GOODS = {
   tonic: { name: 'Hearth tonic', about: 'Drink (U, right-stick click, or tap it in the bag): heals 60 HP.', price: 12 },
@@ -202,7 +203,8 @@ export class Shop {
   }
   show(id) {
     const G = this.G;
-    if (G.title || G.busy || G.picking || G.heroUI) return false;
+    if (G.title || G.busy || G.picking || G.downed) return false;
+    if (G.closeHub) G.closeHub();
     LO.ensure(G.S);
     this.open = id; this.tab = 0; this.i = 0; this.confirm = -1; G.shop = true;
     if (SHOPS[id].bank) this.bank = readBank();
@@ -231,7 +233,7 @@ export class Shop {
     const hint = D.bank ? (this.tab === 0 ? 'Enter / A / tap deposit · shared by all three save slots · ← → or LB / RB: vault' : 'Enter / A / tap take out · ← → or LB / RB: deposit')
       : this.tab === 0 ? 'Enter / A / tap buy · ← → or LB / RB: sell tab' : 'Enter / A / tap sell (Epic and Legendary ask twice) · ← → or LB / RB: buy tab';
     body.innerHTML = `<p class="pts">${hint}</p>` + (rows.length ? '' : '<p class="pts">nothing in the bag to sell yet</p>')
-      + rows.map((r, k) => {
+      + `<div class="split shopsplit"><div class="shoprows">` + rows.map((r, k) => {
         if (D.bank) {
           const rar = r.it ? r.it.rar : -1;
           return `<div class="row gear${rar >= 0 ? ' r' + rar : ' good'}${k === this.i ? ' sel' : ''}" data-k="${k}">`
@@ -243,13 +245,43 @@ export class Shop {
         return `<div class="row gear${rar >= 0 ? ' r' + rar : ' good'}${k === this.i ? ' sel' : ''}" data-k="${k}">`
           + `<em class="iname">${r.it ? `<i class="ic" data-ic="${k}"></i>` : r.kind === 'gem' ? `<i class="gm" data-gm="${r.id}"></i>` : `<i class="gd" data-gd="${r.id}"></i>`}${r.name}${r.kind === 'good' || r.kind === 'gem' ? ` <small>(have ${r.have})</small>` : ''}</em>`
           + `<span>${r.about}</span><span class="bb"><button class="wbtn sm plus" data-buy="${k}" ${cant ? 'disabled' : ''}>${label}</button></span></div>`;
-      }).join('');
+      }).join('') + `</div><aside class="detail" id="shopDetail"></aside></div>`;
     body.querySelectorAll('[data-ic]').forEach((el) => { const it = rows[+el.dataset.ic].it; const cv = LO.iconCanvas(it.slot, it.rar, 2, it.gems, it.up || 0); cv.className = 'gicon'; el.replaceWith(cv); });
     body.querySelectorAll('[data-gm]').forEach((el) => { const cv = LO.iconCanvas('gem', 0, 2, [el.dataset.gm]); cv.className = 'gicon'; el.replaceWith(cv); });
     body.querySelectorAll('[data-gd]').forEach((el) => { const cv = goodIcon(el.dataset.gd, 2); cv.className = 'gicon gd'; el.replaceWith(cv); });
     body.querySelectorAll('[data-buy]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); this.i = +b.dataset.buy; this.act(); }; });
     body.querySelectorAll('.row').forEach((r) => { r.onclick = () => { this.i = +r.dataset.k; this.confirm = -1; this.draw(); }; });
     const sel = body.querySelector('.row.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+    const pick = rows[this.i] || null;
+    let shown = pick;
+    if (shown && !D.bank) {
+      const cant = !!(shown.cant || (shown.kind !== 'sell' && ((S.gold || 0) < shown.price || (shown.kind === 'gear' && S.bag.length >= LO.BAG_MAX))));
+      if (cant !== !!shown.cant) shown = Object.assign({}, shown, { cant });
+    }
+    const detail = $('shopDetail');
+    if (detail) {
+      detail.innerHTML = shopDetailHTML(S, shown, !!D.bank);
+      mountArrows(detail);
+      detail.querySelectorAll('[data-ic]').forEach((el) => {
+        const [sl, r, gs] = el.dataset.ic.split(':');
+        const cv = LO.iconCanvas(sl, +r, 2, gs ? gs.split(',').map((g) => (g === '-' ? null : g)) : null, +(el.dataset.up || 0));
+        cv.className = 'gicon';
+        el.replaceWith(cv);
+      });
+    }
+    const shopAct = $('shopAct');
+    if (shopAct) {
+      const idx = this.i;
+      shopAct.onclick = (e) => { e.stopPropagation(); this.i = idx; this.act(); };
+    }
+    const shopBack = $('shopBack');
+    if (shopBack) shopBack.onclick = (e) => {
+      e.stopPropagation();
+      const list = body.querySelector('.shoprows');
+      if (list) { list.tabIndex = -1; list.focus(); }
+      const row = body.querySelector('.row.sel');
+      if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+    };
   }
   act() {
     const G = this.G, S = G.S, r = this.rows()[this.i]; if (!r) return false;

@@ -48,6 +48,8 @@ import * as LO from './loot.js';
 import { attachArrows } from './gear_arrows.js';
 import { Shop, drinkTonic, goodIconURL } from './shop.js';
 import { attachPause } from './pause.js';
+import { attachHub } from './hub.js';
+import { attachMenuFit, noteHeard, gearDetailHTML, mountArrows } from './menu_fit.js';
 import { attachMinimap } from './minimap.js';
 import { Pets, PETS, ensurePets, petAura, forageExtra } from './pets.js';
 import { registerSW, startBootProgress, bootDone, startBackgroundFill, ensureArea } from './loader.js';   // GD call Oct 30: split precache + boot bar
@@ -246,6 +248,8 @@ function drawLog() {
   drawCodex();
   const sp = $('logSpells');
   if (sp) sp.textContent = 'Spell slots: ' + slots().map((s) => spellName(s)).join(' · ') + '  ·  Charms known: ' + G.S.spells.map((s) => SPELL_NAMES[s] || s).join(' · ');
+  G.paintWho && G.paintWho();
+  G.paintChapter && G.paintChapter();
 }
 // the hunt log (Stage 5 part 2): every rare you have felled (name in its element colour, kills, first day) + rifts sealed
 function drawHunt() {
@@ -293,7 +297,13 @@ function spellBlurb(id) {
 function spellName(id) { return (SPELLS[id] && SPELLS[id].name) || SPELL_NAMES[id] || String(id).replace(/_/g, ' '); }
 G.spellName = spellName;
 function flashLog() { const b = $('btnLog'); b.classList.add('ping'); setTimeout(() => b.classList.remove('ping'), 1600); }
-function setLog(open) { G.log = open; $('log').hidden = !open; $('btnLog').classList.toggle('on', open); if (open) drawLog(); }
+function setLog(open) {
+  if (!G._hubInner && G.openHub) {
+    if (open) { G.openHub('journal'); return; }
+    if (G.hub === 'journal' || G.log) { G.closeHub(); return; }
+  }
+  G.log = open; $('log').hidden = !open; $('btnLog').classList.toggle('on', open); if (open) drawLog();
+}
 G.setLog = setLog;
 let toastT = 0, toastPrio = false;
 const toastQ = [];   // toasts that arrive while a priority toast (a faction rank-up) is up wait their turn instead of replacing it
@@ -318,6 +328,7 @@ G.popText = (txt, at, col) => G.combat.number(txt, at.x, at.y + 0.9, at.z, col);
 // ------------------------------------------------------------------ dialogue (carved-wood frame, parchment page)
 let portraitImg = null;
 function openDialogue(npc, entry) {
+  if (G.closeHub) G.closeHub();
   G.dlg = { npc, pages: entry.pages, i: 0, then: entry.then, shown: 0, full: false, choice: entry.choice || null, ci: 0, picking: false };
   $('dlgName').textContent = npc.name || npc.role;
   drawPortrait(npc);
@@ -331,6 +342,7 @@ function showPage() {
   $('dlgText').textContent = ''; $('dlgChoices').hidden = true; d.picking = false;
   $('dlgMore').textContent = d.i < d.pages.length - 1 ? '▼' : '✕';
   $('dlgPage').textContent = `${d.i + 1}/${d.pages.length}`;
+  noteHeard(G, d.npc, d.pages[d.i]);
 }
 function advanceDialogue() {
   const d = G.dlg; if (!d) return;
@@ -377,7 +389,7 @@ G.openDialogue = (npc, entry) => openDialogue(npc, entry);
 G.dropDialogue = () => { hideDialoguePortrait(); G.dlg = null; $('dlg').hidden = true; $('dlgChoices').hidden = true; document.body.classList.remove('dlgopen'); };
 G.showBossIntro = showBossIntro;
 G.showCutsceneCG = showCutsceneCG;
-G.refreshMarkers = () => refreshMarkers(); G.drawLog = () => drawLog();
+G.refreshMarkers = () => refreshMarkers(); G.drawLog = () => drawLog(); G.drawHero = () => drawHero();
 G.dlgChoice = () => (G.dlg && G.dlg.picking ? { options: G.dlg.choice.options.map((o) => o.label), ci: G.dlg.ci } : null);
 G.choicePick = (i) => choicePick(i);
 const OWN_FACES = {};   // [ALFHEIM] own portrait sheets by url
@@ -683,7 +695,7 @@ const hooks = {
   // fun pass (2026-10-29): the engine's night-lamp catch plays the existing soft wind-shimmer chime; its light swell obeys the flashes toggle
   onLampFlare: () => { G.audio.sfx('lampchime'); G.lampChimes = (G.lampChimes || 0) + 1; },
   allowFlash: () => flashOK(),
-  blockInput: () => !!(G.dlg || G.busy || G.title || G.log || G.downed || G.opts || G.pause || G.picking || G.heroUI || G.shop || G.asking || WHEEL.open || G.hollows.busy() || G.intro.blocking()),
+  blockInput: () => !!(G.dlg || G.busy || G.title || G.log || G.downed || G.opts || G.pause || G.picking || G.heroUI || G.shop || G.asking || G.hub || WHEEL.open || G.hollows.busy() || G.intro.blocking()),
   rollMods: () => { const M = G.combat.M; return { speed: M.rollSpeed, iframes: M.rollIframes }; },
   onCast: (name) => {
     const C = G.combat, s0 = C.cd.spell || 0, c0 = C.cd.charm || 0, ok = C.cast(name);
@@ -755,12 +767,28 @@ const hooks = {
     if (G.asking) { if (name === 'left' || name === 'right' || name === 'up' || name === 'down') askMove(); else if (name === 'a') askPick(ASK.yes); else if (name === 'b') askPick(false); return true; }
     if (G.heroUI) { heroPad(name); return true; }
     if (G.shop) { G.shopUI.pad(name); return true; }
-    if (G.opts) { if (name === 'y') cycleWeather(); else if (name === 'b' || name === 'start' || name === 'a') setOpts(false); return true; }
+    if (G.opts) {
+      if (name === 'y') cycleWeather();
+      else if (name === 'lb' && G.hubCycle) G.hubCycle(-1);
+      else if (name === 'rb' && G.hubCycle) G.hubCycle(1);
+      else if (name === 'left' && G.campSub) G.campSub(-1);
+      else if (name === 'right' && G.campSub) G.campSub(1);
+      else if (name === 'b' || name === 'start' || name === 'a') setOpts(false);
+      return true;
+    }
     if (G.busy || G.downed) return true;
     if (G.intro.active && name === 'b') { if (G.log) setLog(false); else G.intro.skip(); return true; }   // B closes the quest log on top first, else skips the Lantern Eve opening
     if (G.dlg && G.dlg.picking) { if (name === 'up') choiceMove(-1); else if (name === 'down') choiceMove(1); else if (name === 'a') choicePick(G.dlg.ci); else if (name === 'b') choiceCancel(); return true; }
     if (G.dlg) { if (name === 'a') advanceDialogue(); else if (name === 'b') closeDialogue(); return name !== 'select'; }
-    if (G.log) { if (name === 'y' || name === 'rb' || name === 'lb') { setLog(false); setHeroUI(true); return true; } if (name === 'a' || name === 'b' || name === 'start') setLog(false); return name !== 'select'; }
+    if (G.log) {
+      if (name === 'lb' && G.hubCycle) { G.hubCycle(-1); return true; }
+      if (name === 'rb' && G.hubCycle) { G.hubCycle(1); return true; }
+      if (name === 'y') { if (G.openHub) G.openHub('hero'); else { setLog(false); setHeroUI(true); } return true; }
+      if (name === 'left' && G.journalSub) { G.journalSub(-1); return true; }
+      if (name === 'right' && G.journalSub) { G.journalSub(1); return true; }
+      if (name === 'a' || name === 'b' || name === 'start') setLog(false);
+      return name !== 'select';
+    }
     if (G.pause) return G.pausePad ? G.pausePad(name) : true;
     if (name === 'start') { if (G.setPause) G.setPause(true); return true; }
     if (name === 'rs') { G.drinkTonic(); return true; }   // right-stick click drinks a tonic
@@ -787,6 +815,19 @@ const WHEEL = { open: false, x0: 0, y0: 0, sel: -1, timer: null };
 // controller: hold Y for 0.35 s -> the same slow-time wheel; the left stick (or d-pad) picks, letting go of Y casts
 const PADW = { on: false, t: 0, f: 0, fired: false };   // f = drawn-frame count at the press (a frame hitch must not turn a tap into a hold)
 function padWheel() {
+  let st = { x: 0, y: 0, mag: 0 };
+  try {
+    for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) {
+      if (!gp) continue;
+      let x = gp.axes[0] || 0, y = gp.axes[1] || 0;
+      const b = (i) => gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5);
+      const axOn = (gp.axes || []).some((v) => Math.abs(v) > 0.4);
+      const btnOn = (gp.buttons || []).some((bb) => bb && (bb.pressed || bb.value > 0.5));
+      if (axOn || btnOn) G.notePad && G.notePad();
+      if (Math.hypot(x, y) < 0.35) { x = (b(15) ? 1 : 0) - (b(14) ? 1 : 0); y = (b(13) ? 1 : 0) - (b(12) ? 1 : 0); }
+      if (Math.hypot(x, y) > st.mag) st = { x, y, mag: Math.hypot(x, y) };
+    }
+  } catch (e) { /* no gamepad access */ }
   if (!PADW.on) return;
   if (!PADW.fired) {
     if (performance.now() - PADW.t < 350 || ((window.__hd2d && window.__hd2d.frames) || 0) - PADW.f < 3) return;
@@ -795,16 +836,6 @@ function padWheel() {
     return;
   }
   if (!WHEEL.open) return;
-  let st = { x: 0, y: 0, mag: 0 };
-  try {
-    for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) {
-      if (!gp) continue;
-      let x = gp.axes[0] || 0, y = gp.axes[1] || 0;
-      const b = (i) => gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5);
-      if (Math.hypot(x, y) < 0.35) { x = (b(15) ? 1 : 0) - (b(14) ? 1 : 0); y = (b(13) ? 1 : 0) - (b(12) ? 1 : 0); }
-      if (Math.hypot(x, y) > st.mag) st = { x, y, mag: Math.hypot(x, y) };
-    }
-  } catch (e) { /* no gamepad access */ }
   if (st.mag > 0.4) moveWheel(WHEEL.x0 + st.x / st.mag * 60, WHEEL.y0 + st.y / st.mag * 60);
 }
 G.padWheel = PADW;
@@ -869,11 +900,53 @@ function doInstall(tipId) {
                     : 'Use your browser menu: "Install app" or "Add to Home screen". Hearthmoor then works offline.';
   if (tip) { tip.textContent = msg; tip.hidden = false; }
 }
+function isFull() {
+  try { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  catch (e) { return false; }
+}
+function swallow(p) {
+  try { if (p && typeof p.then === 'function') p.then(() => {}, () => {}); }
+  catch (e) { /* ignore */ }
+}
+function syncFullBtn() {
+  let on = false;
+  try { on = isFull(); } catch (e) { on = false; }
+  for (const id of ['btnFull', 'btnFullT', 'btnFullHud']) {
+    const b = $(id); if (!b) continue;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (id === 'btnFullHud') {
+      b.title = on ? 'Exit fullscreen' : 'Fullscreen';
+      b.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
+    } else b.textContent = on ? '⛶ Exit' : '⛶ Fullscreen';
+  }
+}
+function syncFullAvail() {
+  let ok = false;
+  try { ok = !!canFull(); } catch (e) { ok = false; }
+  for (const id of ['btnFull', 'btnFullT', 'btnFullHud']) { const b = $(id); if (b) b.hidden = !ok; }
+}
 function toggleFull() {
-  const d = document, el = d.documentElement;
-  if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
-  const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' });
-  if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not supported */ } }).catch(() => {});
+  try {
+    const d = document, el = d.documentElement;
+    if (isFull()) {
+      const exit = d.exitFullscreen || d.webkitExitFullscreen;
+      if (typeof exit === 'function') swallow(exit.call(d));
+      return;
+    }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (typeof req !== 'function') return;
+    let p;
+    try { p = req.call(el, { navigationUI: 'hide' }); }
+    catch (e) { try { p = req.call(el); } catch (e2) { return; } }
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        try {
+          const o = screen.orientation;
+          if (o && typeof o.lock === 'function') swallow(o.lock('landscape'));
+        } catch (e) { /* not supported */ }
+      }, () => {});
+    }
+  } catch (e) { /* swallow */ }
 }
 function syncDisplay() {
   const p = getDisplay();
@@ -881,11 +954,15 @@ function syncDisplay() {
   const t = $('btnDisplayT'); if (t) t.textContent = 'Display: ' + DISPLAY_PRESETS[p].label;
 }
 function setOpts(open) {
+  if (!G._hubInner && G.openHub) {
+    if (open) { G.openHub('camp', { opts: true }); return; }
+    if (G.opts || (G.hub === 'camp' && !G.pause)) { G.closeHub(); return; }
+  }
   if (open && G.pause && G.setPause) G.setPause(false);
   G.opts = open;
   if ($('opts') && !(G.pause && !open)) $('opts').hidden = !open;
   $('btnOpts').classList.toggle('on', open); syncAutoBtn(); syncModeBtn();
-  if (open) { syncDisplay(); syncInstall(); $('btnFull').hidden = !canFull(); }
+  if (open) { syncDisplay(); syncInstall(); syncFullAvail(); }
 }
 G.setOpts = setOpts;
 // extra glow lights (pooled point lights for spell pools, drops, lanterns): 3, or 2 on phones (lighter on the GPU).
@@ -947,7 +1024,10 @@ function wireOptions() {
   const order = Object.keys(DISPLAY_PRESETS);
   $('btnDisplayT').onclick = () => { setDisplay(order[(order.indexOf(getDisplay()) + 1) % order.length]); syncDisplay(); };
   $('btnFull').onclick = toggleFull; $('btnFullT').onclick = toggleFull;
-  $('btnFullT').hidden = !canFull();
+  if ($('btnFullHud')) $('btnFullHud').onclick = toggleFull;
+  document.addEventListener('fullscreenchange', syncFullBtn);
+  document.addEventListener('webkitfullscreenchange', syncFullBtn);
+  syncFullAvail(); syncFullBtn();
   $('btnInstall').onclick = () => doInstall('installTip'); $('btnInstallT').onclick = () => doInstall('installTipT');
   syncInstall(); syncDisplay();
   // rotate prompt: portrait phones only, dismissible, never blocks play (hidden for QA captures)
@@ -1061,7 +1141,7 @@ function wire() {
   syncSfx();
   if ($('btnPauseMenu')) $('btnPauseMenu').onclick = () => { if (G.setPause) G.setPause(true); };
   if ($('btnPauseBag')) $('btnPauseBag').onclick = () => { if (G.setPause) G.setPause(true); };
-  attachPause(G); attachMinimap(G);
+  attachPause(G); attachHub(G); attachMenuFit(G); attachMinimap(G);
   $('dlg').addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const row = e.target.closest && e.target.closest('#dlgChoices .choice');
@@ -1100,8 +1180,15 @@ function wire() {
     if (G.heroUI) { e.stopImmediatePropagation(); heroKey(k, e); return; }
     if (G.shop) { e.stopImmediatePropagation(); G.shopUI.key(k, e); return; }
     if (G.pause) { e.preventDefault(); e.stopImmediatePropagation(); if (G.pauseKey) G.pauseKey(k, e); return; }
+    if (G.hub && !G.heroUI && !G.pause && !G.dlg && !G.shop) {
+      if (k === 'q' && G.hubCycle) { e.preventDefault(); G.hubCycle(-1); return; }
+      if (k === 'e' && G.hubCycle) { e.preventDefault(); G.hubCycle(1); return; }
+      if (k === 'escape' || k === 'b') { e.preventDefault(); G.closeHub(); return; }
+      if (G.hub === 'journal' && (k === 'arrowleft' || k === 'arrowright') && G.journalSub) { G.journalSub(k === 'arrowleft' ? -1 : 1); return; }
+      if (G.opts && (k === 'arrowleft' || k === 'arrowright') && G.campSub) { G.campSub(k === 'arrowleft' ? -1 : 1); return; }
+    }
     if (k === 'u' && !hooks.blockInput()) { G.drinkTonic(); return; }
-    if (k === 'i') { setHeroUI(true); return; }
+    if (k === 'i') { if (HUI.tab !== 0 && HUI.tab !== 1) { HUI.tab = 0; HUI.i = 0; } setHeroUI(true); return; }
     if (k === 'b') { HUI.tab = 2; HUI.i = 0; setHeroUI(true); return; }   // spellbook
     if (k === 'g') { HUI.tab = 3; HUI.i = 0; setHeroUI(true); return; }   // gear + bag
     if (k === 'h') { HUI.tab = 4; HUI.i = 0; setHeroUI(true); return; }   // factions + merit
@@ -1313,10 +1400,18 @@ function defenseHTML(S, M) {   // gearfx: gear screen only. Resists are reductio
   return `<p class="pts def"><b>Defense</b><span class="vs">vs Lv ${lv}</span>${['fire', 'water', 'light', 'dark'].map(res).join('')}${bit('Avoid', M.avoid, C.avoid)}${bit('Rune %', M.runePct, C.runePct)}${bit('Spell Shield %', M.shieldPct, C.shieldPct)}${bit('Block', M.block, C.block)}${bit('Move', M.move, C.move, true)}${bit('Haste', M.haste, C.haste, true)}</p>`;
 }
 function setHeroUI(open) {
-  if (open && (G.title || G.busy || G.dlg || G.picking || G.shop)) return;
-  G.heroUI = open; $('heroui').hidden = !open;
-  if (open) { if (G.pause && G.setPause) G.setPause(false); if (G.log) setLog(false); if (G.opts) setOpts(false); PR.ensure(G.S); drawHero(); }
-  if (open && G.S.quests.eve_watch === 1) { G.S.flags.ew_bag = 1; refreshMarkers(); drawLog(); }
+  if (!G._hubInner && G.openHub) {
+    if (open) {
+      if (G.title || G.busy || G.dlg || G.picking || G.shop) return;
+      const map = ['hero', 'hero', 'spells', 'gear', 'almanac'];
+      G.openHub(map[HUI.tab] || 'hero', { keepTab: true });
+    } else G.closeHub();
+  } else if (!G.openHub) {
+    if (open && (G.title || G.busy || G.dlg || G.picking || G.shop)) return;
+    G.heroUI = open; $('heroui').hidden = !open;
+    if (open) { if (G.pause && G.setPause) G.setPause(false); if (G.log) setLog(false); if (G.opts) setOpts(false); PR.ensure(G.S); drawHero(); }
+  }
+  if (open && G.heroUI && G.S.quests.eve_watch === 1) { G.S.flags.ew_bag = 1; refreshMarkers(); drawLog(); }
 }
 G.setHeroUI = setHeroUI;
 G.openFactions = () => { HUI.tab = 4; HUI.i = 0; setHeroUI(true); };
@@ -1342,20 +1437,27 @@ function drawHero() {
     const NE = LO.SLOTS.length; HUI.n = NE + S.bag.length;   // gear14: 14 equipped rows, then the bag
     const rowOf = (it, k, label, btns, cmp = '') => {   // gearfx: Can't wear on the row and its tooltip; equip below refuses, scrap / bank / sell stay open
       const no = !!(it && !LO.canWear(S.cls, it)), desc = it ? LO.describe(it) : '', lore = it ? LO.loreOf(it) : '', tip = it ? `${LO.RARITY[it.rar].name} · ${desc}${no ? " · Can't wear" : ''}${lore ? ` · “${lore}”` : ''}` : '';
+      const eqBadge = (k < NE && it) ? '<b class="ebadge" title="Equipped">E</b>' : '';
       return `<div class="row gear${it ? ' r' + it.rar : ' none'}${no ? ' nowear' : ''}${k === HUI.i ? ' sel' : ''}" data-k="${k}"${tip ? ` title="${tip.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''}>`
-        + `<b>${LO.SLOT_LABEL[label] || label}</b><em class="iname">${it ? `<i class="ic" data-up="${it.up || 0}" data-ic="${it.slot}:${it.rar}:${(it.gems || []).map((g) => g || '-').join(',')}"></i>${it.name}` : '— empty —'}</em>`
+        + `<b>${LO.SLOT_LABEL[label] || label}</b><em class="iname">${eqBadge}${it ? `<i class="ic" data-up="${it.up || 0}" data-ic="${it.slot}:${it.rar}:${(it.gems || []).map((g) => g || '-').join(',')}"></i>${it.name}` : '— empty —'}</em>`
         + `<span>${it ? `<u>${LO.RARITY[it.rar].name}</u> · ${desc}` : ''}${no ? ' <b class="nowear">Can\'t wear</b>' : ''}${lore ? `<small class="lore">“${lore}”</small>` : ''}${cmp ? `<small class="cmp">${cmp}</small>` : ''}</span><span class="bb">${btns}</span></div>`;
     };
     const owned = LO.GEM_IDS.filter((g) => S.gems[g] > 0);
     if (!owned.includes(HUI.gem)) HUI.gem = owned[0] || null;
     const sockBtn = (it, k) => (it && (it.gems || []).includes(null) && HUI.gem ? `<button class="wbtn sm plus" data-sock="${k}">socket</button>` : '');
+    const selIt = HUI.i < NE ? S.gear[LO.SLOTS[HUI.i]] : S.bag[HUI.i - NE];
+    const gearHTML = selIt
+      ? gearDetailHTML(S, selIt, { worn: HUI.i < NE, action: HUI.i < NE ? 'Take off' : 'Equip', actId: 'gearAct', backId: 'gearBack' })
+      : gearDetailHTML(S, null);
     body.innerHTML = petStrip(S) + `<p class="pts">Gold ${S.gold} · bag ${S.bag.length} / ${LO.BAG_MAX} · Enter / A equip · X scrap for gold</p>`
       + `<p class="pts gems">${owned.length ? `gems: ${owned.map((g) => `<span class="gemtag${g === HUI.gem ? ' on' : ''}" style="--gc:${LO.GEMS[g].col}"${LO.LORE.gem[g] ? ` title="${LO.LORE.gem[g].replace(/"/g, '&quot;')}"` : ''}>◆ ${LO.GEMS[g].name} ×${S.gems[g]}</span>`).join(' ')}`
         + ` <button class="wbtn sm" id="gemCycle">gem ▸</button> · R / Y socket into the chosen row · T / RT next gem` : 'gems: none yet (golem cores, rift shards: beat foes, or ask the night merchant)'}</p>`
       + defenseHTML(S, M)
+      + `<div class="split gearsplit"><div class="bagrows">`
       + `<div class="gear14">${eq.map(([sl, it], k) => rowOf(it, k, sl, (it ? `<button class="wbtn sm plus" data-uneq="${sl}">take off</button>` : '') + sockBtn(it, k))).join('')}</div>`
       + (S.bag.length ? '<p class="pts">bag</p>' : '<p class="pts">bag is empty: beat enemies, walk over the beams</p>')
-      + S.bag.map((it, i) => rowOf(it, NE + i, LO.ringSlot(it.slot) ? 'ring' : it.slot, `<button class="wbtn sm plus" data-eq="${i}">equip</button>${sockBtn(it, NE + i)}<button class="wbtn sm plus" data-scrap="${i}">scrap</button>`, LO.compare(S, it))).join('');
+      + S.bag.map((it, i) => rowOf(it, NE + i, LO.ringSlot(it.slot) ? 'ring' : it.slot, `<button class="wbtn sm plus" data-eq="${i}">equip</button>${sockBtn(it, NE + i)}<button class="wbtn sm plus" data-scrap="${i}">scrap</button>`, LO.compare(S, it))).join('')
+      + `</div><aside class="detail" id="gearDetail">` + gearHTML + `</aside></div>`;
     body.querySelectorAll('[data-ic]').forEach((el) => { const [sl, r, gs] = el.dataset.ic.split(':'); const cv = LO.iconCanvas(sl, +r, 3, gs ? gs.split(',').map((g) => (g === '-' ? null : g)) : null, +(el.dataset.up || 0)); el.replaceWith(cv); cv.className = 'gicon'; });
     body.querySelectorAll('[data-sock]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); HUI.i = +b.dataset.sock; heroSocket(); }; });
     const gc = $('gemCycle'); if (gc) gc.onclick = (e) => { e.stopPropagation(); gemCycle(); };
@@ -1364,6 +1466,22 @@ function drawHero() {
     body.querySelectorAll('[data-uneq]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); if (LO.unequip(S, b.dataset.uneq)) { save(); drawHero(); } }; });
     body.querySelectorAll('[data-scrap]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); HUI.i = LO.SLOTS.length + +b.dataset.scrap; heroScrap(); }; });
     const sel = body.querySelector('.row.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+    const gearDetail = $('gearDetail');
+    if (gearDetail) mountArrows(gearDetail);
+    const gearAct = $('gearAct');
+    if (gearAct) gearAct.onclick = (e) => {
+      e.stopPropagation();
+      const btn = HUI.i < NE ? body.querySelector(`[data-uneq="${LO.SLOTS[HUI.i]}"]`) : body.querySelector(`[data-eq="${HUI.i - NE}"]`);
+      if (btn) btn.click();
+    };
+    const gearBack = $('gearBack');
+    if (gearBack) gearBack.onclick = (e) => {
+      e.stopPropagation();
+      const list = body.querySelector('.bagrows');
+      if (list) { list.tabIndex = -1; list.focus(); }
+      const row = body.querySelector('.row.sel');
+      if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+    };
   } else if (HUI.tab === 4) {
     facMigrate(S);
     HUI.n = FAC_IDS.length;
@@ -1403,6 +1521,8 @@ function drawHero() {
     const sel = body.querySelector('.row.sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
   }
   body.querySelectorAll('.row').forEach((r) => { r.onclick = () => { HUI.i = +r.dataset.k; drawHero(); }; });
+  G.paintWho && G.paintWho();
+  G.paintChapter && G.paintChapter();
 }
 function heroAct() {
   const S = G.S, b = $('heroBody').querySelector(`.row[data-k="${HUI.i}"] button`);
@@ -1442,11 +1562,13 @@ function petStrip(S) {
 }
 function petFeed() { const r = G.pets.feed(); if (r.ok) { save(); G.combat.refresh && G.combat.refresh(); } else toast(r.why === 'no pet' ? 'No pet yet.' : 'No Den biscuits. Signe sells them at the Stray Den.', 2); drawHero(); return r; }
 G.petFeed = petFeed;
-function heroTab(d) { HUI.tab = (HUI.tab + d + 5) % 5; HUI.i = 0; drawHero(); }
+function heroTab(d) { HUI.tab = (HUI.tab + d + 5) % 5; HUI.i = 0; if (G.hubSync) G.hubSync(); drawHero(); }
 function heroMove(d) { HUI.i = Math.max(0, Math.min((HUI.n || 1) - 1, HUI.i + d)); drawHero(); }
 function heroPad(name) {
   if (name === 'b' || name === 'start') setHeroUI(false);
-  else if (name === 'lb' || name === 'left') heroTab(-1); else if (name === 'rb' || name === 'right') heroTab(1);
+  else if (name === 'lb') { if (G.hubCycle) G.hubCycle(-1); else heroTab(-1); }
+  else if (name === 'rb') { if (G.hubCycle) G.hubCycle(1); else heroTab(1); }
+  else if (name === 'left') heroTab(-1); else if (name === 'right') heroTab(1);
   else if (name === 'up') heroMove(-1); else if (name === 'down') heroMove(1);
   else if (name === 'x' && HUI.tab === 3) heroScrap();
   else if (name === 'y' && HUI.tab === 3) heroSocket();
@@ -1455,12 +1577,30 @@ function heroPad(name) {
   else if (name === 'a' || name === 'x') heroAct();
 }
 function heroKey(k, e) {
-  if (k === 'escape' || k === 'i' || k === 'b' || k === 'g' || k === 'h') setHeroUI(false);
-  else if (HUI.tab === 3 && (k === 'x' || k === 'delete' || k === 'backspace')) { e.preventDefault(); heroScrap(); }
-  else if (HUI.tab === 3 && k === 'r') heroSocket();
-  else if (HUI.tab === 3 && k === 't') gemCycle();
-  else if (HUI.tab === 3 && k === 'p') petFeed();
-  else if (k === 'arrowleft' || k === 'a' || k === 'q') heroTab(-1); else if (k === 'arrowright' || k === 'd' || k === 'e') heroTab(1);
+  if (k === 'escape' || k === 'b') { setHeroUI(false); return; }
+  if (k === 'i') {
+    if (G.hub === 'hero') { setHeroUI(false); return; }
+    if (HUI.tab !== 0 && HUI.tab !== 1) { HUI.tab = 0; HUI.i = 0; }
+    setHeroUI(true); return;
+  }
+  if (k === 'g') {
+    if (G.hub === 'gear') { setHeroUI(false); return; }
+    HUI.tab = 3; HUI.i = 0; setHeroUI(true); return;
+  }
+  if (k === 'h') {
+    if (G.hub === 'almanac') { setHeroUI(false); return; }
+    HUI.tab = 4; HUI.i = 0; setHeroUI(true); return;
+  }
+  if (k === 'j' || k === 'l') { if (G.openHub) G.openHub('journal'); return; }
+  if (k === 'o') { if (G.openHub) G.openHub('camp', { opts: true }); return; }
+  if (HUI.tab === 3 && (k === 'x' || k === 'delete' || k === 'backspace')) { e.preventDefault(); heroScrap(); return; }
+  if (HUI.tab === 3 && k === 'r') { heroSocket(); return; }
+  if (HUI.tab === 3 && k === 't') { gemCycle(); return; }
+  if (HUI.tab === 3 && k === 'p') { petFeed(); return; }
+  if (k === 'q') { if (G.hubCycle) G.hubCycle(-1); else heroTab(-1); return; }
+  if (k === 'e') { if (G.hubCycle) G.hubCycle(1); else heroTab(1); return; }
+  if (k === 'arrowleft' || k === 'a') heroTab(-1);
+  else if (k === 'arrowright' || k === 'd') heroTab(1);
   else if (k === 'arrowup' || k === 'w') heroMove(-1); else if (k === 'arrowdown' || k === 's') heroMove(1);
   else if (k === 'enter' || k === ' ' || k === 'f') { e.preventDefault(); heroAct(); }
 }
@@ -1469,7 +1609,7 @@ function wireLeveling() {
   $('btnMode').onclick = () => { const i = PR.MODE_IDS.indexOf(G.S.mode); G.S.mode = PR.MODE_IDS[(i + 1) % 3]; syncModeBtn(); save(); toast(MODE_TIP[G.S.mode], 3); };
   $('btnAuto').onclick = () => { G.S.autoLevel = !G.S.autoLevel; if (G.S.autoLevel) PR.autoSpend(G.S); syncAutoBtn(); save(); };
   $('heroClose').onclick = () => setHeroUI(false);
-  document.querySelectorAll('#heroTabs button').forEach((b, k) => { b.onclick = () => { HUI.tab = k; HUI.i = 0; drawHero(); }; });
+  document.querySelectorAll('#heroTabs button').forEach((b, k) => { b.onclick = () => { HUI.tab = k; HUI.i = 0; if (G.hubSync) G.hubSync(); drawHero(); }; });
   $('vitals').addEventListener('click', () => setHeroUI(true));
   // touch: tap the on-screen bag to look at the sigil (Lanterns Down step 1a)
   $('bag').addEventListener('click', () => {

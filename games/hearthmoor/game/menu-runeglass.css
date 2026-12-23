@@ -1,0 +1,820 @@
+/* Look A "Moonlit Rune-Glass" (2026-12). Colours, frames, and filigree only.
+   Layout, phone fixes, and the Nov 2026 HUD positions stay in menu-classic.css / game.css / hud.css.
+   Cinzel is not bundled (art/ui/fonts has Atkinson, Jacquarda, Pixelify); headers use Georgia.
+   Body stays Atkinson Hyperlegible via menu-classic.css. No looping motion is added here, so the
+   2026-11 reduced-motion switches (body.rm and prefers-reduced-motion) keep working. */
+:root {
+  --hm-navy-0: rgba(12, 17, 44, .90);
+  --hm-navy-1: rgba(26, 20, 60, .92);
+  --hm-gold: #f2c24a;
+  --hm-gold-hi: #fff1b8;
+  --hm-gold-lo: #c8922a;
+  --hm-cyan: #2ab4ff;
+  --hm-violet: #a45cf0;
+  --hm-text: #eef1ff;
+  --hm-muted: #c9cff0;
+  --hm-scrim: rgba(8, 12, 28, .72);
+  --hm-orn: 30px;
+  --hm-head: Georgia, "Times New Roman", serif;
+  --hm-cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path fill='%238a5a16' d='M1 1l.8 21.5 6.2-6 3.6 10 4.2-1.6-3.8-10.2 8.6-.8z'/><path fill='%23f2c24a' d='M3.2 3.2l.4 16.2 4.8-4.6 2.6 7.2 2.1-.8-2.7-7.4 6.6-.6z'/><path fill='%23fff1b8' d='M5 5.2l.2 7.6 3.4-1.4z'/><path fill='%236e5318' d='M16.2 16.4h8.2l1.2 2.2h-10.6z'/><path fill='%23f2c24a' d='M17.2 18.6h6.4v7.2h-6.4z'/><path fill='%23fff6cc' d='M18.8 20h3.2v4.2h-3.2z'/><path fill='%23ffe08a' d='M18.6 18.6h3.6l-1.8-2.6z'/></svg>") 1 1, auto;
+  --hm-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.22'/></svg>");
+  --hm-c-tl: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='%238a5a16' d='M1 30V7c0-3.3 2.7-6 6-6h23v8H11v21z'/><path fill='%23f2c24a' d='M3 28V9c0-3.3 2.7-6 6-6h19v6H11v19z'/><path fill='%23fff1b8' d='M5 16V11h12v2.2H7.2V16z'/><path fill='%23c8922a' d='M14 14h14v4.2H18.2V28h-4.2z'/><path fill='%23fff1b8' d='M17 17h9v2.2h-6.8V26h-2.2z'/><circle cx='30' cy='30' r='3.3' fill='%232ab4ff'/><circle cx='30' cy='30' r='1.5' fill='%23fff6cc'/><path fill='%236e5318' d='M36 34h12l2.2 3.2H36z'/><path fill='%23f2c24a' d='M37.2 37.2h8.6v9.2h-8.6z'/><path fill='%23fff6cc' d='M39.2 39.2h4.6v5.2h-4.6z'/><path fill='%23ffe08a' d='M39 37.2h5l-2.5-3.2z'/><path fill='%238a5a16' d='M40.4 46.4h2.4v5h-2.4z'/></svg>");
+  --hm-c-tr: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g transform='translate(64,0) scale(-1,1)'><path fill='%238a5a16' d='M1 30V7c0-3.3 2.7-6 6-6h23v8H11v21z'/><path fill='%23f2c24a' d='M3 28V9c0-3.3 2.7-6 6-6h19v6H11v19z'/><path fill='%23fff1b8' d='M5 16V11h12v2.2H7.2V16z'/><path fill='%23c8922a' d='M14 14h14v4.2H18.2V28h-4.2z'/><path fill='%23fff1b8' d='M17 17h9v2.2h-6.8V26h-2.2z'/><circle cx='30' cy='30' r='3.3' fill='%232ab4ff'/><circle cx='30' cy='30' r='1.5' fill='%23fff6cc'/><path fill='%236e5318' d='M36 34h12l2.2 3.2H36z'/><path fill='%23f2c24a' d='M37.2 37.2h8.6v9.2h-8.6z'/><path fill='%23fff6cc' d='M39.2 39.2h4.6v5.2h-4.6z'/><path fill='%23ffe08a' d='M39 37.2h5l-2.5-3.2z'/><path fill='%238a5a16' d='M40.4 46.4h2.4v5h-2.4z'/></g></svg>");
+  --hm-c-bl: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g transform='translate(0,64) scale(1,-1)'><path fill='%238a5a16' d='M1 30V7c0-3.3 2.7-6 6-6h23v8H11v21z'/><path fill='%23f2c24a' d='M3 28V9c0-3.3 2.7-6 6-6h19v6H11v19z'/><path fill='%23fff1b8' d='M5 16V11h12v2.2H7.2V16z'/><path fill='%23c8922a' d='M14 14h14v4.2H18.2V28h-4.2z'/><path fill='%23fff1b8' d='M17 17h9v2.2h-6.8V26h-2.2z'/><circle cx='30' cy='30' r='3.3' fill='%232ab4ff'/><circle cx='30' cy='30' r='1.5' fill='%23fff6cc'/><path fill='%236e5318' d='M36 34h12l2.2 3.2H36z'/><path fill='%23f2c24a' d='M37.2 37.2h8.6v9.2h-8.6z'/><path fill='%23fff6cc' d='M39.2 39.2h4.6v5.2h-4.6z'/><path fill='%23ffe08a' d='M39 37.2h5l-2.5-3.2z'/><path fill='%238a5a16' d='M40.4 46.4h2.4v5h-2.4z'/></g></svg>");
+  --hm-c-br: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g transform='translate(64,64) scale(-1,-1)'><path fill='%238a5a16' d='M1 30V7c0-3.3 2.7-6 6-6h23v8H11v21z'/><path fill='%23f2c24a' d='M3 28V9c0-3.3 2.7-6 6-6h19v6H11v19z'/><path fill='%23fff1b8' d='M5 16V11h12v2.2H7.2V16z'/><path fill='%23c8922a' d='M14 14h14v4.2H18.2V28h-4.2z'/><path fill='%23fff1b8' d='M17 17h9v2.2h-6.8V26h-2.2z'/><circle cx='30' cy='30' r='3.3' fill='%232ab4ff'/><circle cx='30' cy='30' r='1.5' fill='%23fff6cc'/><path fill='%236e5318' d='M36 34h12l2.2 3.2H36z'/><path fill='%23f2c24a' d='M37.2 37.2h8.6v9.2h-8.6z'/><path fill='%23fff6cc' d='M39.2 39.2h4.6v5.2h-4.6z'/><path fill='%23ffe08a' d='M39 37.2h5l-2.5-3.2z'/><path fill='%238a5a16' d='M40.4 46.4h2.4v5h-2.4z'/></g></svg>");
+  --hm-i-lantern: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M9 2h6l1.2 3H7.8z'/><path fill='%23f2c24a' d='M7 5h10v8.2a5 5 0 0 1-10 0z'/><path fill='%23fff1b8' d='M9.2 7h5.6v5.2H9.2z'/><path fill='%236e5318' d='M10.6 18.2h2.8V22h-2.8z'/><path fill='%232ab4ff' d='M10.4 9.2h3.2v2.2h-3.2z'/></svg>");
+  --hm-i-pad: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M9 2h6v5h5v6h-5v5H9v-5H4V7h5z'/><path fill='%23f2c24a' d='M10 4h4v4.2h4.2V14H14v4h-4v-4H5.8V8.2H10z'/><path fill='%23fff1b8' d='M11 5h2v4h4v2h-4v4h-2v-4H7V9h4z'/></svg>");
+  --hm-i-helm: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M3 14.2C3.4 7.6 7 4 12 4s8.6 3.6 9 10.2V17H3z'/><path fill='%23f2c24a' d='M5 14c.3-5 3-8 7-8s6.7 3 7 8v1.6H5z'/><path fill='%23fff1b8' d='M8 11.2c.7-2.2 2.1-3.4 4-3.4 1.4 0 2.5.6 3.2 1.6'/><path fill='%232ab4ff' d='M8 13.2h8v2.2H8z'/><path fill='%236e5318' d='M2.5 17h19v3.2h-19z'/></svg>");
+  --hm-i-book: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M3 4h8v16H5.5A2.5 2.5 0 0 1 3 17.5z'/><path fill='%23f2c24a' d='M4.2 5.2h6v13.2H5.6c-.8 0-1.4-.6-1.4-1.4z'/><path fill='%238a5a16' d='M13 4h8v13.5a2.5 2.5 0 0 1-2.5 2.5H13z'/><path fill='%23fff1b8' d='M14.2 5.2H20v12.2h-5.8z'/><path fill='%23a45cf0' d='M11 3.2l.9 1.8 2 .3-1.5 1.3.4 1.9L11 7.6 9.2 8.5l.4-1.9L8.1 5.3l2-.3z'/></svg>");
+  --hm-i-chest: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%236e5318' d='M3 8h18v3.2H3z'/><path fill='%23f2c24a' d='M4 6.2h16v3.2H4z'/><path fill='%23fff1b8' d='M4 6.2h16v1.4H4z'/><path fill='%238a5a16' d='M3 11h18v9H3z'/><path fill='%23f2c24a' d='M4.2 12.2h15.6v6.6H4.2z'/><path fill='%23fff1b8' d='M4.2 12.2h15.6v2.2H4.2z'/><path fill='%236e5318' d='M10.2 14.2h3.6v3.2h-3.6z'/><path fill='%23ffe08a' d='M11.2 15.4h1.6v1.2h-1.6z'/></svg>");
+  --hm-i-bars: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M3 14h4.2V21H3zM10 8h4.2v13H10zM17 3h4.2v18H17z'/><path fill='%23f2c24a' d='M3.8 14.8h2.6v5.2H3.8zM10.8 8.8h2.6v11.2h-2.6zM17.8 3.8h2.6V20h-2.6z'/><path fill='%23fff1b8' d='M3.8 14.8h2.6v1.6H3.8zM10.8 8.8h2.6v1.8h-2.6zM17.8 3.8h2.6v2h-2.6z'/></svg>");
+  --hm-i-star: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M12 1.6l2.7 6.2 6.7.6-5.1 4.4 1.6 6.5L12 16.2 6.1 19.3l1.6-6.5L2.6 8.4l6.7-.6z'/><path fill='%23f2c24a' d='M12 4l2 4.6 5 .5-3.8 3.3 1.2 4.8L12 15l-4.4 2.2 1.2-4.8L5 9.1l5-.5z'/><path fill='%23fff1b8' d='M12 4l1.1 2.6-2.4.7z'/></svg>");
+  --hm-i-bag: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%236e5318' d='M8 7.2h8v2.2H8z'/><path fill='%238a5a16' d='M9 5.2a3 3 0 0 1 6 0v2H9z'/><path fill='%23f2c24a' d='M5 9.2h14v10H5z'/><path fill='%23fff1b8' d='M5 9.2h14v3H5z'/><path fill='%238a5a16' d='M10.2 13h3.6v3.4h-3.6z'/><path fill='%23ffe08a' d='M11.2 14h1.6v1.6h-1.6z'/></svg>");
+  --hm-i-banner: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M3 3h6.2v15.2L6.1 16.2 3 18.2zM14.8 3H21v15.2l-3.1-2L14.8 18.2z'/><path fill='%23f2c24a' d='M4.2 4.2h3.8V15l-1.9-1.2L4.2 15zM16 4.2h3.8V15l-1.9-1.2L16 15z'/><path fill='%23fff1b8' d='M4.2 4.2h3.8v2.2H4.2zM16 4.2h3.8v2.2H16z'/><path fill='%232ab4ff' d='M4.2 7.2h3.8v1.6H4.2z'/><path fill='%23a45cf0' d='M16 7.2h3.8v1.6H16z'/></svg>");
+  --hm-i-coins: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><ellipse cx='9' cy='16' rx='5.2' ry='3.1' fill='%238a5a16'/><ellipse cx='9' cy='14.8' rx='5.2' ry='3.1' fill='%23f2c24a'/><ellipse cx='9' cy='13.8' rx='3' ry='1.4' fill='%23fff1b8'/><ellipse cx='15' cy='10.2' rx='5.2' ry='3.1' fill='%238a5a16'/><ellipse cx='15' cy='9' rx='5.2' ry='3.1' fill='%23f2c24a'/><ellipse cx='15' cy='8' rx='3' ry='1.4' fill='%23fff1b8'/></svg>");
+  --hm-i-pouch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238a5a16' d='M8 6h8l2.2 4.2V19H5.8V10.2z'/><path fill='%23f2c24a' d='M9 7.2h6l1.6 3.2V17.6H7.4v-7.2z'/><path fill='%23fff1b8' d='M9 7.2h6v2.4H9z'/><path fill='%236e5318' d='M11 11.4h2v4.2h-2z'/><path fill='%23ffe08a' d='M11.4 12.2h1.2v2.2h-1.2z'/></svg>");
+}
+
+/* lantern cursor: replaces the parchment pixel cursors. Static (no bob) so reduced-motion stays quiet. */
+html, body, canvas, #view,
+button, .btn, .wbtn, [role="button"], a, .slotcard, .card, input[type="range"],
+#dlg, #log .x, #opts .head .x, #heroui .x, #shopui .x, #pause .head .x,
+#hud .vitals, #dlg .choice, #introSkip, #rotate button, #minimap, #hud #btnFullHud {
+  cursor: var(--hm-cursor);
+}
+
+/* scrim: solid dim + vignette everywhere. Blur only for a fine mouse pointer. */
+#pause, #log, #opts, #heroui, #shopui, #autolv {
+  background:
+    radial-gradient(ellipse at center, rgba(8, 10, 30, .28) 0%, rgba(4, 5, 18, .55) 100%),
+    var(--hm-scrim);
+}
+#titlescreen {
+  background:
+    radial-gradient(ellipse at center, rgba(8, 10, 30, .34) 0%, rgba(4, 5, 18, .62) 100%),
+    var(--hm-scrim);
+}
+#wheel { background: rgba(8, 12, 28, .55); }
+@media (hover: hover) and (pointer: fine) {
+  #pause, #log, #opts, #heroui, #shopui, #autolv, #titlescreen {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+}
+/* options parked inside the pause card must not stack a second scrim or blur */
+#pause #opts { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* glass cards: gold double edge, cyan/violet hairline, sheen, grain, recessed bevel, four knot corners */
+#pause .card, #heroui .card, #shopui .card, #log .card, #opts .card, #autolv .card, #dlg .frame, .plaque {
+  background-image:
+    var(--hm-c-tl), var(--hm-c-tr), var(--hm-c-bl), var(--hm-c-br),
+    linear-gradient(180deg, rgba(255, 241, 184, .16), rgba(255, 241, 184, 0) 26%),
+    var(--hm-grain),
+    linear-gradient(165deg, var(--hm-navy-0) 0%, var(--hm-navy-1) 58%, rgba(14, 12, 40, .94) 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  background-size: var(--hm-orn) var(--hm-orn), var(--hm-orn) var(--hm-orn), var(--hm-orn) var(--hm-orn), var(--hm-orn) var(--hm-orn), auto, 128px 128px, auto;
+  background-position: left 3px top 3px, right 3px top 3px, left 3px bottom 3px, right 3px bottom 3px, 0 0, 0 0, 0 0;
+  background-color: rgba(12, 17, 44, .94);
+  color: var(--hm-text);
+  border: 2px solid var(--hm-gold);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px #6e5318,
+    0 0 0 4px rgba(10, 12, 34, .88),
+    0 0 0 5px rgba(242, 194, 74, .55),
+    inset 0 1px 0 rgba(255, 241, 184, .32),
+    inset 0 0 0 1px rgba(42, 180, 255, .62),
+    inset 0 0 0 2px rgba(164, 92, 240, .32),
+    inset 0 -12px 20px rgba(0, 0, 0, .32),
+    0 18px 40px rgba(0, 0, 0, .45);
+}
+#pause #opts .card {
+  background: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (max-height: 460px) {
+  :root { --hm-orn: 22px; }
+}
+
+/* headers: gold gradient serif. Body stays Atkinson (menu-classic !important on the rest). */
+#pause .head b, #log .head b, #opts .head b, #autolv .head b,
+#heroHead > b, #shopHead > b, .plaque h1, .plaque h2 {
+  font-family: var(--hm-head) !important;
+  background-image: linear-gradient(180deg, var(--hm-gold-hi), var(--hm-gold) 55%, var(--hm-gold-lo));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--hm-gold);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55));
+}
+#pause .head, #log .head, #opts .head, #heroui .head, #shopui .head, #autolv .head {
+  background: transparent;
+  color: var(--hm-gold);
+  box-shadow: inset 0 -1px 0 rgba(242, 194, 74, .38);
+  padding-left: 36px;
+  padding-right: 36px;
+}
+#log .head span, #heroHead, #shopHead { color: var(--hm-muted); }
+#dlg .name {
+  font-family: var(--hm-head) !important;
+  font-size: 14px;
+  color: var(--hm-gold-hi);
+  background: rgba(12, 17, 44, .92);
+  border: 1px solid var(--hm-gold);
+  box-shadow: 0 0 0 1px rgba(42, 180, 255, .55), inset 0 1px 0 rgba(255, 241, 184, .35);
+  padding: 2px 12px;
+}
+
+/* menu body >= 14px, tabular figures */
+#dlg, #log, #opts, #heroui, #shopui, #autolv, #pause, #titlescreen, #wheel, #rotate,
+#hud .clock, #hud .vitals, #hud .bag, #log .head span, .plaque .info {
+  font-variant-numeric: tabular-nums;
+}
+#dlg, #log, #opts, #heroui, #shopui, #autolv, #pause, #titlescreen, #wheel, #rotate { font-size: 14px; }
+#pause table, #pause th, #pause td, #pause .tip, #pause .sum, #pause h4,
+#log li, #log .spells, #log .rifts, #log .head span, #huntList li, #huntList li span,
+#codexList li, #codexList li span, #log .hunt h4, #log .codex h4, #log .hunt h4 span, #log .codex h4 span,
+#heroBody .row, #shopBody .row, #heroBody .pts, #shopBody .pts, #heroBody .tierhd,
+#heroBody .gear14 .row.gear > b, #heroBody .gear14 .row.gear > span:not(.bb),
+#heroBody .row.gear small.cmp, #heroBody .row.gear small.lore, #heroBody .pts.def, #heroBody .pts.def b,
+#heroBody .row.fac small, #heroBody .row.node.locked .plus, #heroHead .tag, #shopHead .tag,
+.tip, .wbtn.sm, #opts .lab, #dlg .foot, #dlg .choice, .plaque .info, .plaque .keys, .plaque .modetip, .plaque .sub,
+.detail, .detail .tag, .detail .kit, #titlescreen .card, #titlescreen .card b, #titlescreen .card i,
+.slotcard .st, .slotcard .st b, .slotcard .st em, .slotcard .st i, #wheel .slot, #wheel .mid {
+  font-size: 14px;
+}
+#dlg p { font-size: 16px; color: var(--hm-text); }
+#pause, #pause .card, #log, #log .card, #opts, #opts .card, #heroui, #heroui .card,
+#shopui, #shopui .card, #autolv, #autolv .card, #autolv .card p, #dlg, #dlg .frame, #dlg .page,
+.plaque, .detail, .tip, #opts .lab, #pause table, #pause th, #pause .sum, #log li, #log .spells {
+  color: var(--hm-text);
+}
+#pause th, #log .hunt h4, #log .codex h4, #heroBody .tierhd, .tip, #opts .lab, #pause .tip, .plaque .sub, .plaque .keys, .plaque .info {
+  color: var(--hm-muted);
+}
+#pause h4, #log li b { color: var(--hm-gold-hi); }
+#log li.done b { color: #5cf0a0; }
+#log li.todo { opacity: .72; }
+#log li, #pause th, #pause td { border-bottom-color: rgba(150, 160, 230, .22); }
+#log .hunt h4, #log .codex h4 { border-top-color: rgba(242, 194, 74, .35); }
+#huntList li i { border-color: var(--hm-gold); background: rgba(12, 17, 44, .65); }
+
+/* chunky two-tone tab emblems (filled gold, not wire outlines) */
+#pause .tabs, #heroTabs, #shopTabs { flex-wrap: wrap; }
+#pauseTabs .wbtn::before, #heroTabs .wbtn::before, #shopTabs .wbtn::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 0;
+  vertical-align: -3px;
+  background: center / contain no-repeat;
+  image-rendering: auto;
+}
+#pauseTabs .wbtn:nth-child(1)::before { background-image: var(--hm-i-lantern); }
+#pauseTabs .wbtn:nth-child(2)::before { background-image: var(--hm-i-pad); }
+#pauseTabs .wbtn:nth-child(3)::before { background-image: var(--hm-i-helm); }
+#pauseTabs .wbtn:nth-child(4)::before { background-image: var(--hm-i-book); }
+#pauseTabs .wbtn:nth-child(5)::before { background-image: var(--hm-i-chest); }
+#heroTabs .wbtn:nth-child(1)::before { background-image: var(--hm-i-bars); }
+#heroTabs .wbtn:nth-child(2)::before { background-image: var(--hm-i-star); }
+#heroTabs .wbtn:nth-child(3)::before { background-image: var(--hm-i-book); }
+#heroTabs .wbtn:nth-child(4)::before { background-image: var(--hm-i-bag); }
+#heroTabs .wbtn:nth-child(5)::before { background-image: var(--hm-i-banner); }
+#shopTabs .wbtn:nth-child(1)::before { background-image: var(--hm-i-coins); }
+#shopTabs .wbtn:nth-child(2)::before { background-image: var(--hm-i-pouch); }
+
+/* buttons, selection wash, focus */
+.wbtn, #rotate button, #log .x, #opts .head .x, #heroui .x, #shopui .x, #pause .head .x, #autolv .wbtn {
+  background: rgba(22, 24, 64, .72);
+  color: var(--hm-text);
+  border: 1px solid rgba(200, 210, 255, .45);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 184, .22), 0 2px 0 rgba(0, 0, 0, .35);
+}
+.wbtn.on, #autolv .wbtn.on, #heroTabs .wbtn.on, #shopTabs .wbtn.on, #opts .wbtn.on, #pauseTabs .wbtn.on, .btn.on {
+  background: linear-gradient(90deg, rgba(164, 92, 240, .62), rgba(42, 180, 255, .34));
+  color: #fff;
+  border-color: rgba(127, 212, 255, .9);
+  box-shadow: inset 0 0 12px rgba(80, 160, 255, .35), 0 0 10px rgba(120, 90, 255, .28);
+}
+.wbtn.warn { background: linear-gradient(180deg, #ffe28a, #e2ad36); color: #1c1430; border-color: #fff1b8; }
+#heroBody .row, #shopBody .row, #dlg .choice, #wheel .slot, .slotcard, #titlescreen .card, .detail, #dlg .page {
+  background: rgba(255, 255, 255, .04);
+  color: var(--hm-text);
+  border-color: rgba(150, 160, 230, .28);
+}
+#heroBody .row.sel, #shopBody .row.sel, #dlg .choice.sel, #wheel .slot.on, .slotcard.on, #titlescreen .card.sel {
+  background: linear-gradient(90deg, rgba(164, 92, 240, .50), rgba(42, 180, 255, .22) 70%, rgba(42, 180, 255, .05));
+  border-color: #7fd4ff;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(90, 160, 255, .4), inset 0 0 10px rgba(164, 92, 240, .32);
+}
+#heroBody .row.got { background: rgba(92, 240, 160, .12); }
+#dlg .page {
+  background: linear-gradient(180deg, rgba(10, 14, 40, .72), rgba(16, 14, 46, .8));
+  box-shadow: inset 0 1px 0 rgba(255, 241, 184, .16), inset 0 0 0 1px rgba(42, 180, 255, .22);
+}
+#dlg .choice .k, #dlg .foot { color: var(--hm-gold-hi); }
+#dlg .choice .k { background: rgba(12, 17, 44, .9); border: 1px solid var(--hm-gold); }
+#dlg .face { background: rgba(14, 18, 48, .8); border-color: var(--hm-gold); box-shadow: 0 0 0 1px rgba(42, 180, 255, .45); }
+#heroHead .tag, #shopHead .tag, .detail .tag {
+  background: rgba(12, 17, 44, .72);
+  color: #9fd8ff;
+  border-color: rgba(242, 194, 74, .55);
+}
+#heroHead .tag.ttl, #shopHead .tag.gold { color: var(--hm-gold); background: rgba(12, 17, 44, .85); }
+#titlescreen .card i, #titlescreen .card b, .detail b { color: var(--hm-gold-hi); }
+.detail .tag.demigod { background: linear-gradient(180deg, #ffe28a, #e2ad36); color: #1c1430; }
+
+/* rarity + compare stay readable on navy; item art keeps its real sprites */
+#heroBody .row.r0 .iname, #shopBody .row.r0 .iname { color: #d5d8ee; }
+#heroBody .row.r1 .iname, #heroBody .row.r1 u, #shopBody .row.r1 .iname, #shopBody .row.r1 u { color: #7fd4ff; }
+#heroBody .row.r2 .iname, #heroBody .row.r2 u, #shopBody .row.r2 .iname, #shopBody .row.r2 u { color: #d4a8ff; }
+#heroBody .row.r3 .iname, #heroBody .row.r3 u, #shopBody .row.r3 .iname, #shopBody .row.r3 u { color: var(--hm-gold); }
+#heroBody .row.r4 .iname, #heroBody .row.r4 u, #shopBody .row.r4 .iname, #shopBody .row.r4 u { color: #ffb4ea; }
+#heroBody .row.gear small.cmp b.up { color: #5cf0a0; }
+#heroBody .row.gear small.cmp b.dn { color: #ff7a7a; }
+#heroBody .nowear, #shopBody .nowear { color: #ff7a7a; }
+#heroBody .gemtag { background: rgba(12, 17, 44, .72); color: var(--hm-text); border-color: rgba(242, 194, 74, .45); }
+#heroBody .row.fac .fbar { background: rgba(8, 12, 28, .72); border-color: rgba(242, 194, 74, .45); }
+#heroBody .pts.def, #shopBody .row small, #shopBody .row.good .iname { color: var(--hm-muted); }
+#bag .ico, #bag img.ico, #heroBody canvas.gicon, #shopBody canvas.gicon {
+  box-shadow: 0 0 0 1px rgba(242, 194, 74, .7);
+  border-radius: 3px;
+  background-color: rgba(14, 18, 48, .45);
+}
+#opts .musicvol input, #opts .grid input { accent-color: var(--hm-gold); }
+
+#pause :focus-visible, #log :focus-visible, #opts :focus-visible, #heroui :focus-visible,
+#shopui :focus-visible, #autolv :focus-visible, #dlg :focus-visible, #titlescreen :focus-visible,
+#hud :focus-visible {
+  outline: 2px solid var(--hm-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(42, 180, 255, .75), 0 0 0 4px rgba(164, 92, 240, .45);
+}
+
+/* HUD reskin: navy / gold glass. Positions, sizes, and the hidden Save / Opts / Pause chips stay put. */
+#hud { color: var(--hm-text); }
+#hud .chip {
+  background: linear-gradient(180deg, rgba(20, 26, 62, .94), rgba(12, 17, 44, .92));
+  color: var(--hm-text);
+  border: 2px solid var(--hm-gold);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 184, .38), inset 0 0 0 1px rgba(42, 180, 255, .32), 0 1px 0 rgba(0, 0, 0, .35);
+}
+#hud .title { color: var(--hm-gold-hi); }
+#hud .clock { color: var(--hm-text); }
+#hud .dial { background: var(--hm-gold); border-color: var(--hm-cyan); box-shadow: inset 0 0 0 2px rgba(12, 17, 44, .35); }
+#hud .vitals { color: #9fd8ff; }
+.vrow b, .vrow em { color: var(--hm-text); }
+.vrow.lit { color: var(--hm-gold); }
+.bar { background: rgba(8, 12, 28, .8); border-color: rgba(242, 194, 74, .7); }
+.vitals.glowlit { box-shadow: inset 0 0 0 2px var(--hm-gold); }
+#bag .gearchip { color: var(--hm-muted); }
+#bag .goldchip { color: var(--hm-gold); }
+#bag .empty { color: var(--hm-muted); }
+.slot b, .rslot b { color: var(--hm-gold-hi); }
+#hud .hint {
+  color: var(--hm-text);
+  text-shadow: 0 1px 0 #070b18, 1px 0 0 #070b18, -1px 0 0 #070b18, 0 -1px 0 #070b18;
+}
+#minimap {
+  border-color: var(--hm-gold);
+  background: rgba(12, 17, 44, .9);
+  box-shadow: inset 0 0 0 1px rgba(42, 180, 255, .45), 0 0 0 1px rgba(164, 92, 240, .35);
+}
+#hud #btnSpell {
+  background: linear-gradient(180deg, rgba(28, 32, 74, .96), rgba(12, 17, 44, .94));
+  color: var(--hm-gold-hi);
+  border: 2px solid var(--hm-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 241, 184, .45), 0 0 0 1px rgba(42, 180, 255, .4), 0 2px 0 rgba(0, 0, 0, .4);
+}
+.say, .toast, .prompt, #introSkip, #rotate, #bossbar {
+  background: linear-gradient(180deg, rgba(20, 26, 62, .94), rgba(12, 17, 44, .92));
+  color: var(--hm-text);
+  border-color: var(--hm-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 241, 184, .3), inset 0 0 0 1px rgba(42, 180, 255, .28);
+}
+.say b, #bossbar b { color: var(--hm-gold-hi); }
+.prompt { color: #9fd8ff; }
+#bossbar span { background: rgba(8, 12, 28, .85); border-color: rgba(242, 194, 74, .55); }
+#boot { background: #0c112c; color: var(--hm-text); }
+#wheel .slot { color: var(--hm-text); }
+#wheel .mid { color: var(--hm-gold-hi); }
+#fxlayer .bark { background: rgba(12, 17, 44, .92); color: var(--hm-text); border-color: var(--hm-gold); }
+#fxlayer .bark b { color: var(--hm-gold-hi); }
+
+/* Fullscreen chip. Tall screens: top band, left of the clock, clear of the 132px minimap (right 10 + 132 = 142)
+   and of the quests column under the clock. Short landscape (quests chip slides to right:104px, stick zone
+   covers the lower-left 58%): park just right of the vitals and above that zone, clear of minimap / #btnSpell. */
+#hud #btnFullHud {
+  position: absolute;
+  left: auto;
+  right: 156px;
+  top: max(10px, env(safe-area-inset-top));
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: linear-gradient(180deg, rgba(22, 28, 64, .96), rgba(12, 17, 44, .94));
+  color: var(--hm-gold);
+  border: 2px solid var(--hm-gold);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 184, .45), inset 0 0 0 1px rgba(42, 180, 255, .5), 0 0 0 1px rgba(164, 92, 240, .35);
+}
+#hud #btnFullHud svg { width: 18px; height: 18px; display: block; pointer-events: none; }
+#hud #btnFullHud .fs-exit { display: none; }
+#hud #btnFullHud[aria-pressed="true"] .fs-enter { display: none; }
+#hud #btnFullHud[aria-pressed="true"] .fs-exit { display: block; }
+#hud #btnFullHud[hidden], body.titled #hud #btnFullHud { display: none !important; }
+@media (pointer: coarse) {
+  #hud #btnFullHud, #hud #btnFullHud:not([hidden]) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #hud #btnFullHud svg { width: 22px; height: 22px; }
+  #pause .wbtn, #opts .wbtn, #heroui .wbtn, #shopui .wbtn, #autolv .wbtn, #log .x, #pause .head .x,
+  #opts .head .x, #heroui .x, #shopui .x, #titlescreen .wbtn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-height: 460px) {
+  #hud #btnFullHud {
+    right: auto;
+    left: calc(max(10px, env(safe-area-inset-left)) + 318px);
+    top: 92px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+  #dlg .more { animation: none; }
+}
+body.rm .toast, body.rm #dlg .more, body.rm .slot.new, body.rm .btn.ping,
+body.rm #hud .vitals.lvup, body.rm .vitals.low .bar.hp, body.rm .vitals.tired .bar.st { animation: none; }
+
+/* Hub: one card, hosted log and pause sit inside it (no second scrim or frame). */
+#heroui .card.hero { width: min(820px, 96vw); align-items: stretch; }
+#heroui .hub { display: flex; gap: 10px; align-items: stretch; min-height: 0; width: 100%; }
+#hubRail { display: flex; flex-direction: column; gap: 4px; flex: 0 0 7.6rem; }
+#hubRail .wbtn { text-align: left; width: 100%; }
+#hubMain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#hubAlmanac { order: -1; }
+#hubPlay[hidden], #hubJournal[hidden], #hubAlmanac[hidden], #hubCamp[hidden] { display: none !important; }
+#log.hosted, #pause.hosted {
+  position: static;
+  display: block;
+  background: none;
+  inset: auto;
+  z-index: auto;
+  width: auto;
+  height: auto;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#log.hosted[hidden], #pause.hosted[hidden] { display: none !important; }
+#log.hosted .card, #pause.hosted .card {
+  width: auto;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  background-image: none;
+}
+#pause.hosted #pauseFoot { display: none; }
+#pause.hosted #pauseTabs button:nth-child(3),
+#pause.hosted #pauseTabs button:nth-child(4) { display: none; }
+#codexBlock h4 {
+  margin: 10px 0 4px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--hm-muted);
+  border-top: 1px solid rgba(242, 194, 74, .35);
+  padding-top: 6px;
+}
+#codexList { list-style: none; margin: 0; padding: 8px 0; }
+#codexList li { padding: 7px 0; border-bottom: 1px solid rgba(150, 160, 230, .22); color: var(--hm-text); }
+#codexList li b { display: block; color: var(--hm-gold-hi); }
+#heroui[data-hub="journal"][data-journal="main"] #logList li:not(.story),
+#heroui[data-hub="journal"][data-journal="main"] #log .hunt,
+#heroui[data-hub="journal"][data-journal="errands"] #logList li.story,
+#heroui[data-hub="journal"][data-journal="errands"] #log .hunt,
+#heroui[data-hub="journal"][data-journal="hunts"] #logList,
+#heroui[data-hub="journal"][data-journal="hunts"] #logSpells { display: none; }
+#heroui[data-hub="almanac"][data-almanac="lore"] #hubPlay { display: none !important; }
+#heroui[data-hub="almanac"][data-almanac="factions"] #codexBlock { display: none; }
+@media (max-width: 520px) and (orientation: portrait) {
+  #heroui .hub { flex-direction: column; }
+  #hubRail { flex-direction: row; flex-wrap: wrap; flex-basis: auto; }
+  #hubRail .wbtn { width: auto; flex: 1 1 30%; flex-direction: row; }
+}
+
+/* Rail portrait, journal chapter, camp slot faces, input glyphs. */
+.hubwho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 8px;
+  text-align: center;
+  color: var(--hm-text);
+  font-size: 14px;
+}
+.medallion {
+  display: block;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  border: 3px double var(--hm-gold);
+  box-shadow: 0 0 0 2px var(--hm-gold-lo);
+  background: rgba(12, 17, 44, .85);
+}
+.medallion img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#hubName { font-family: var(--hm-head), Georgia, serif; color: var(--hm-gold-hi); font-size: 15px; line-height: 1.2; }
+#hubLv, #hubGold { color: var(--hm-muted); font-size: 14px; }
+.hubhp {
+  display: block;
+  width: 72px;
+  height: 8px;
+  margin: 2px 0;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--hm-gold-lo);
+  background: rgba(12, 17, 44, .85);
+}
+#hubHp { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8c2a2a, var(--hm-gold)); }
+.chapter {
+  margin: 0 0 10px;
+  padding: 2px 0 8px 12px;
+  border-left: 3px solid var(--hm-gold);
+}
+.chapter .kicker {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--hm-gold);
+}
+#chapterTitle {
+  margin: 0;
+  font-family: var(--hm-head), Georgia, serif;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--hm-gold-hi);
+}
+#chapterNext, #chapterHeard { margin: 4px 0 0; font-size: 14px; color: var(--hm-muted); }
+.slotface {
+  width: 28px;
+  height: 28px;
+  margin-right: 6px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  border: 1px solid var(--hm-gold);
+}
+[data-glyphs] { font-size: 14px; line-height: 1.35; }
+[data-glyphs] .gl-pad,
+[data-glyphs] .gl-touch { display: none; }
+html[data-input="gamepad"] [data-glyphs] .gl-kb,
+html[data-input="gamepad"] [data-glyphs] .gl-touch { display: none; }
+html[data-input="gamepad"] [data-glyphs] .gl-pad { display: inline; }
+html[data-input="touch"] [data-glyphs] .gl-kb,
+html[data-input="touch"] [data-glyphs] .gl-pad { display: none; }
+html[data-input="touch"] [data-glyphs] .gl-touch { display: inline; }
+@media (max-width: 520px) and (orientation: portrait) {
+  .hubwho { flex: 1 1 100%; }
+  .medallion { width: 64px; height: 64px; }
+}
+
+/* Gear and shop: list and live stat pane side by side. */
+#shopui .card { width: min(820px, 96vw); align-items: stretch; }
+.split { display: flex; gap: 10px; align-items: flex-start; }
+.split > .bagrows, .split > .shoprows { flex: 1 1 55%; min-width: 0; }
+.split > .detail {
+  flex: 1 1 45%;
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  padding: 8px;
+  border: 1px solid rgba(242, 194, 74, .45);
+  border-radius: 6px;
+  background: rgba(12, 17, 44, .92);
+  color: var(--hm-text);
+  font: 400 14px/1.4 var(--bd, system-ui);
+}
+.split > .detail,
+.split > .detail p,
+.split > .detail span,
+.split > .detail b,
+.split > .detail button { font-size: 14px; }
+.split > .detail h3 { margin: 0; font-size: 16px; color: var(--hm-gold-hi); }
+.split > .detail .dline {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto auto auto auto auto;
+  gap: 2px 6px;
+  align-items: center;
+}
+.split > .detail .up { color: #5cf0a0; }
+.split > .detail .dn { color: #ff7a7a; }
+.split > .detail .flat { color: var(--hm-muted); }
+.ebadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2em;
+  height: 1.2em;
+  padding: 0 .28em;
+  border-radius: 999px;
+  background: #f2c24a;
+  color: #1c1430;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+.gacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gacts .wbtn { min-height: 44px; font-size: 14px; }
+@media (max-width: 520px) and (orientation: portrait) {
+  .split { flex-direction: column; }
+}
+
+/* Part C: desktop rail, phone-landscape side-by-side, touch targets, tab emblems. */
+#heroui, #shopui {
+  box-sizing: border-box;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+#hubRail .emb {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  display: block;
+}
+#hubRail .wbtn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+#gearDetail, #shopDetail,
+#gearDetail p, #shopDetail p,
+#gearDetail span, #shopDetail span,
+#gearDetail b, #shopDetail b,
+#gearDetail small, #shopDetail small,
+#gearDetail li, #shopDetail li,
+#gearDetail button, #shopDetail button {
+  font-size: 14px;
+}
+
+/* Shared shell: card fills the viewport and the list / detail panes scroll inside it. */
+@media (min-width: 1000px),
+       (max-height: 460px) and (orientation: landscape),
+       (max-width: 999px) and (orientation: landscape) {
+  #heroui .card.hero, #shopui .card.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+    box-sizing: border-box;
+    min-height: 0;
+  }
+  #heroui .card.hero > .head, #heroui .card.hero > .tip,
+  #shopui .card.hero > .head, #shopui .card.hero > .tip, #shopui .card.hero > .tabs { flex: 0 0 auto; }
+  #heroui .hub { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  #hubMain {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #hubPlay, #hubJournal, #hubCamp { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  #hubAlmanac { flex: 0 0 auto; }
+  #heroui[data-hub="almanac"][data-almanac="lore"] #hubAlmanac { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  #shopui .card.hero > #shopBody,
+  #heroui[data-hub="gear"] #hubPlay { overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  #shopBody, #heroui[data-hub="gear"] #heroBody {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #shopBody > :not(.split), #heroui[data-hub="gear"] #heroBody > :not(.split) { flex: 0 0 auto; }
+  #heroui .split, #shopui .split {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+    flex-direction: row;
+  }
+  .split > .bagrows, .split > .shoprows {
+    flex: 1 1 55%;
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+  }
+  .split > .detail {
+    flex: 1 1 45%;
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+    position: relative;
+    top: auto;
+    align-self: stretch;
+  }
+}
+
+@media (min-width: 1000px) {
+  #heroui .card.hero, #shopui .card.hero {
+    width: min(1180px, 96vw);
+    max-height: calc(100vh - 24px);
+  }
+  #hubRail {
+    flex: 0 0 210px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  #heroui .hub { flex-direction: row; }
+}
+
+/* Phone landscape: icon rail, panes stay side by side, card uses the short height. */
+@media (max-height: 460px) and (orientation: landscape),
+       (max-width: 999px) and (orientation: landscape) {
+  #heroui, #shopui { align-items: stretch; }
+  #heroui .card.hero, #shopui .card.hero {
+    width: min(1180px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 8px));
+    max-height: calc(100dvh - 8px);
+    flex: none;
+    align-self: stretch;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  #heroui .hub { flex-direction: row; gap: 6px; }
+  #hubRail {
+    flex: 0 0 60px;
+    width: 60px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  #hubRail .hubwho { flex: 0 0 auto; width: 100%; margin: 0; gap: 1px; }
+  #hubRail .medallion { width: 40px; height: 40px; }
+  #hubLv, #hubGold, #hubName { display: none; }
+  #hubRail .hubhp { width: 36px; height: 4px; margin: 0; }
+  #hubRail .wbtn {
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 1px;
+    width: 100%;
+    min-height: 44px;
+    padding: 2px 1px;
+    font-size: 12px;
+    line-height: 1.05;
+    text-align: center;
+    white-space: normal;
+  }
+  #heroui .head, #shopui .head { padding: 2px 26px; }
+  #heroui .tip, #shopui .tip { margin: 2px 4px 0; }
+  #heroTabs, #shopTabs, #journalTabs, #almanacTabs { margin: 2px 0; gap: 4px; }
+  .split { gap: 6px; }
+  #heroui .split, #shopui .split { flex-direction: row; }
+}
+
+@media (max-height: 400px) and (orientation: landscape) {
+  #hubRail .wbtn { min-height: 40px; }
+  #hubRail .hubhp { display: none; }
+  #hubRail { gap: 1px; }
+}
+
+/* Wide windows keep the portrait header and word labels even when short. */
+@media (min-width: 1000px) {
+  #heroui .card.hero, #shopui .card.hero {
+    width: min(1180px, 96vw);
+    max-height: calc(100vh - 24px);
+  }
+  #hubRail { flex: 0 0 210px; width: 210px; overflow: visible; }
+  #hubLv, #hubGold, #hubName { display: block; }
+  #hubRail .hubhp { display: block; width: 72px; height: 8px; }
+  #hubRail .medallion { width: 84px; height: 84px; }
+  #hubRail .hubwho { margin: 0 0 8px; }
+  #hubRail .wbtn {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 14px;
+    line-height: 1.2;
+    text-align: left;
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  #heroui .wbtn, #shopui .wbtn, #pause .wbtn, #log .wbtn, #opts .wbtn,
+  #heroui .row, #shopui .row,
+  #heroTabs .wbtn, #shopTabs .wbtn, #journalTabs .wbtn, #almanacTabs .wbtn,
+  #pauseTabs button, #hubRail .wbtn {
+    min-height: 44px;
+  }
+  #heroui, #heroui *,
+  #shopui, #shopui *,
+  #pause, #pause *,
+  #log, #log *,
+  #opts, #opts *,
+  #hud, #hud * {
+    cursor: auto !important;
+  }
+  #heroBody .row.sel, #shopBody .row.sel {
+    border-color: #f2c24a;
+    outline: 2px solid #f2c24a;
+    outline-offset: 1px;
+    box-shadow: inset 0 0 0 2px #f2c24a;
+  }
+}
+@media (pointer: coarse) and (max-height: 400px) and (orientation: landscape) {
+  #hubRail .wbtn { min-height: 40px; }
+}
+
+/* Visual QA fixes (Dec 23): one close per card, no duplicate inner tabs, readable phone-landscape gear, fullscreen chip clear of the hero. */
+#log.hosted > .card > .head, #pause.hosted > .card > .head { display: none; }
+#log.hosted { display: block; }
+#log.hosted > .card { width: auto; max-width: none; margin: 0; align-items: stretch; }
+#heroui #heroTabs > button:nth-child(n+3) { display: none; }
+#heroui:not([data-hub="hero"]) #heroTabs { display: none; }
+.split > .detail .dtop { display: flex; align-items: center; gap: 10px; }
+.split > .detail .dtop canvas.gicon, .split > .detail canvas.gicon { width: 56px; height: 56px; flex: none; }
+#heroBody .bagrows .gear14 { grid-template-columns: minmax(0, 1fr); }
+@media (max-height: 460px) and (orientation: landscape),
+       (max-width: 999px) and (orientation: landscape) {
+  .split > .detail .dtop canvas.gicon, .split > .detail canvas.gicon { width: 36px; height: 36px; }
+  #hubRail .wbtn { white-space: nowrap; font-size: 11px; padding-left: 0; padding-right: 0; }
+  #heroui[data-hub="gear"] #heroBody > :not(.split) { font-size: 12px; line-height: 1.25; margin: 1px 0; }
+}
+@media (max-height: 460px) {
+  #hud #btnFullHud {
+    right: auto;
+    left: calc(max(10px, env(safe-area-inset-left)) + 226px);
+    top: 84px;
+  }
+}
+
+/* Visual QA fixes 2 (Dec 23): bag rows inside the split list stack slot / name / stats so names and stats stay readable; detail actions stay in view. */
+#heroBody .bagrows > .row.gear {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "slot bb" "name bb" "desc desc";
+  gap: 1px 8px;
+  align-items: start;
+}
+#heroBody .bagrows > .row.gear > b { grid-area: slot; font-size: 11px; opacity: .85; text-transform: capitalize; }
+#heroBody .bagrows > .row.gear > .iname { grid-area: name; min-width: 0; overflow: visible; white-space: normal; display: flex; align-items: center; gap: 5px; }
+#heroBody .bagrows > .row.gear > span:not(.bb) { grid-area: desc; min-width: 0; font-size: 12px; line-height: 1.3; }
+#heroBody .bagrows > .row.gear > .bb { grid-area: bb; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 4px; align-self: center; justify-content: center; }
+#heroBody .bagrows > .row.gear > .bb .wbtn { white-space: nowrap; }
+.split > .detail .gacts { position: sticky; bottom: -8px; background: rgba(12, 17, 44, .97); padding: 6px 0 4px; margin-bottom: -4px; z-index: 1; }
+
+/* Visual QA fix 3 (Dec 23): hint lines kept the parchment theme's dark ink (#7a2c22 / #3a2a1c / #5a3e26) on the midnight panels; use the muted rune-glass text color. */
+#heroBody .pts, #shopBody .pts, #heroBody .pts.gems, #heroBody .row.fac small { color: var(--hm-muted); }
+
+/* Visual QA fix 4 (Dec 23): phone landscape gear/shop detail is a flex column, so Back/Equip sit at the bottom in normal flow and never cover the stat-delta lines (667x375 hid them under the sticky bar). */
+@media (max-height: 460px) and (orientation: landscape),
+       (max-width: 999px) and (orientation: landscape) {
+  .split > .detail { display: flex; flex-direction: column; }
+  .split > .detail > * { flex: 0 0 auto; }
+  .split > .detail .gacts { position: static; margin-top: auto; margin-bottom: 0; padding-bottom: 0; background: none; }
+}
+/* Visual QA fix 4b (Dec 23): reclaim vertical room on phone landscape so the stat lines and Back/Equip both fit in the detail pane. */
+@media (max-height: 460px) and (orientation: landscape),
+       (max-width: 999px) and (orientation: landscape) {
+  .split > .detail { margin: 0; padding: 4px 8px; }
+  .split > .detail .dtop p.kicker, .split > .detail p.kicker { margin: 3px 0; }
+  .split > .detail .gacts { margin-top: auto; padding-top: 4px; }
+}

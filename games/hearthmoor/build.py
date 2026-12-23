@@ -709,7 +709,7 @@ def write_pwa():
     Burst paths (art/portraits/, art/cgs/, art/horizons/, audio/sfx/barks/) are not precached. BURST_LAZY holds hashes of
     the files that exist; the fetch handler stores a successful response in LAZY and an upgrade copies ones whose hash matches."""
     man = {"name": "Hearthmoor", "short_name": "Hearthmoor", "description": "A cozy HD-2D action RPG: village errands, lantern light, and the Rainbow Rift to the Nine Realms.",
-           "start_url": "./index.html", "scope": "./", "display": "fullscreen", "orientation": "any",
+           "start_url": "./index.html", "scope": "./", "display": "fullscreen", "orientation": "landscape",
            "background_color": "#1b1716", "theme_color": "#4a2e20",
            "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
                      {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},

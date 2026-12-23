@@ -56,6 +56,7 @@ const EQUAL = [
   '...........',
 ];
 
+export function arrowMark(dir, scale) { return arrowCanvas(dir > 0 ? 1 : dir < 0 ? -1 : 0, scale || 2); }
 export function arrowDir(item, gear) { return compareToEquipped(item, gear); }
 export function arrowKind(item, gear) {
   const d = arrowDir(item, gear);
@@ -186,7 +187,9 @@ function openTip(it, gear, rect) {
 function hideTip() { if (tipEl) tipEl.hidden = true; }
 
 function bagRows(body) {
-  return [...body.children].filter((el) => el.classList && el.classList.contains('row') && el.classList.contains('gear'));
+  const host = body.querySelector('.bagrows');
+  const root = host || body;
+  return [...root.children].filter((el) => el.classList && el.classList.contains('row') && el.classList.contains('gear'));
 }
 
 function markBag(G) {

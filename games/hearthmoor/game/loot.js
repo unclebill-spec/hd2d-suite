@@ -453,6 +453,50 @@ export function compare(S, it) {
   for (const id of pb) if (!pa.includes(id)) out.push(`<b class="dn">- ${procName(id)}</b>`);
   return `vs ${cur.name}: ${out.length ? out.join(' ') : 'about the same'}`;
 }
+// Structured equipped -> candidate lines for the gear detail pane. Same totals as compare().
+const LINE_LABEL = {
+  meleeMul: 'Melee', spellMul: 'Spells', hpAdd: 'HP', stAdd: 'Stamina', crit: 'Crit', critDmg: 'Crit damage',
+  guardMul: 'Guard damage', healMul: 'Healing', summonMul: 'Summons', spellCd: 'Spell cooldown', stRegen: 'Stamina regen',
+  rollSpeed: 'Roll', drain: 'Drain', regen: 'HP / s', avoid: 'Avoid', move: 'Move', haste: 'Haste', block: 'Block',
+  runePct: 'Rune', shieldPct: 'Spell shield',
+};
+function totMods(x) {
+  const m = {}; const k = 1 + 0.07 * ((x && x.up) || 0);
+  for (const [key, v] of Object.entries((x && x.mods) || {})) m[key] = (m[key] || 0) + v * k;
+  for (const g of (x && x.gems) || []) if (g && GEMS[g]) for (const [key, v] of Object.entries(GEMS[g].mods)) m[key] = (m[key] || 0) + v;
+  return m;
+}
+function lineNum(n, scale) {
+  const v = n * (scale || 1);
+  return Math.abs(v) >= 10 || scale === 1 ? String(Math.round(v)) : v.toFixed(1);
+}
+export function compareLines(S, it) {
+  if (!it || !it.slot) return [];
+  const sl = targetSlot(S, it), cur = sl && (S.gear || {})[sl], worn = cur === it;
+  const a = totMods(it), b = (!cur || worn) ? {} : totMods(cur);
+  const lines = [];
+  const push = (label, from, to, delta, up, flat) => lines.push({ label, from, to, delta, up: !!up && !flat, dn: !up && !flat && !worn, flat: !!flat || worn });
+  for (const [key, label] of [['resFire', 'Fire resist'], ['resWater', 'Water resist'], ['resLight', 'Light resist'], ['resDark', 'Dark resist']]) {
+    const av = (a[key] || 0) + (a.resAll || 0), bv = (b[key] || 0) + (b.resAll || 0);
+    if (Math.abs(av) < 0.5 && Math.abs(bv) < 0.5) continue;
+    const d = av - bv;
+    push(label, worn || !cur ? '—' : String(Math.round(bv)), String(Math.round(av)), worn ? '' : `${d > 0 ? '+' : ''}${Math.round(d)}`, d > 0, worn || Math.abs(d) < 0.5);
+  }
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+  for (const key of keys) {
+    if (key === 'resFire' || key === 'resWater' || key === 'resLight' || key === 'resDark' || key === 'resAll') continue;
+    const N = MOD_NAME[key] || [` ${key}`, 1];
+    const av = (a[key] || 0) * N[1], bv = (b[key] || 0) * N[1];
+    if (Math.abs(av) < 0.05 && Math.abs(bv) < 0.05) continue;
+    const d = av - bv, better = key === 'guardMul' ? d < 0 : d > 0;
+    const show = (n) => `${lineNum(n, 1)}${N[1] === 100 ? '%' : ''}`;
+    push(LINE_LABEL[key] || N[0].trim(), worn || !cur ? '—' : show(bv), show(av), worn ? '' : `${d > 0 ? '+' : ''}${show(d)}`, better, worn || Math.abs(d) < 0.05);
+  }
+  const ids = (x) => [...new Set(((x && x.procs) || []).map((p) => p.id))];
+  for (const id of ids(it)) if (!ids(cur).includes(id)) lines.push({ label: procName(id), from: '—', to: 'on', delta: '+', up: !worn, dn: false, flat: worn });
+  if (cur && !worn) for (const id of ids(cur)) if (!ids(it).includes(id)) lines.push({ label: procName(id), from: 'on', to: '—', delta: '−', up: false, dn: true, flat: false });
+  return lines;
+}
 export function describe(it) {
   const k = 1 + 0.07 * (it.up || 0), m = Object.fromEntries(Object.entries(it.mods).map(([key, v]) => [key, INT_MOD.has(key) ? Math.round(v * k) : v * k])), out = [];
   const ptxt = (v) => { const n = v * 100; return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1); };   // gearfx: whole percents stay whole ("+3% move"); avoid keeps a tenth
