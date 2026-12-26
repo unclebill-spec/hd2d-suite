@@ -273,7 +273,7 @@ const CG_IDS = [
   'cg_08_crown_of_ice_choice',
 ];
 const BOSS_KEYS = [
-  'eldergolem', 'thornmother', 'sylvaine', 'gorrak', 'hrimgard',
+  'eldergolem', 'thornmother', 'nettlecrown', 'sylvaine', 'gorrak', 'hrimgard',
   'vharzul', 'kael', 'aurelion', 'mordrath', 'veyra',
 ];
 const REALMS = [
@@ -362,6 +362,17 @@ test('speakers, cg beats, and boss intros resolve to files on disk', () => {
   for (const id of CG_IDS) assert.equal(existsSync(hearthUrl(`art/cgs/${id}.webp`)), true, id);
 
   assert.deepEqual(Object.keys(BOSS_INTROS), BOSS_KEYS);
+  assert.equal(BOSS_INTROS.sylvaine.name, 'Lady Sylvaine');
+  assert.equal(BOSS_INTROS.sylvaine.title, 'the Light-Drinker');
+  assert.equal(BOSS_INTROS.aurelion.name, 'Aurelion');
+  assert.equal(BOSS_INTROS.aurelion.title, 'the Light-Drinker');
+  assert.equal(BOSS_INTROS.veyra.title, 'the Rift-Warden');
+  assert.equal(BOSS_INTROS.thornmother.name, 'The Thornmother');
+  assert.equal(BOSS_INTROS.thornmother.title, '');
+  assert.equal(BOSS_INTROS.nettlecrown.id, BOSS_INTROS.thornmother.id);
+  assert.equal(BOSS_INTROS.nettlecrown.bark, 'vo_boss_02_thornmother');
+  assert.equal(BOSS_INTROS.nettlecrown.name, 'The Thornmother');
+  assert.equal(BOSS_INTROS.nettlecrown.title, '');
   for (const key of BOSS_KEYS) {
     const entry = BOSS_INTROS[key];
     assert.equal(existsSync(hearthUrl(`art/cgs/${entry.id}.webp`)), true, entry.id);
@@ -384,6 +395,20 @@ test('every bark vo is referenced or a companion clip, and every referenced vo e
   for (const id of referenced) {
     assert.equal(existsSync(hearthUrl(`audio/sfx/barks/${id}.ogg`)), true, id);
   }
+});
+
+test('finaleBlocksBoss keys off a live fight, not the URL', () => {
+  const src = readFileSync(hearthUrl('game/burst_story.js'), 'utf8');
+  const start = src.indexOf('function finaleBlocksBoss');
+  const end = src.indexOf('function bossKey');
+  assert.ok(start >= 0 && end > start);
+  const fn = src.slice(start, end);
+  assert.doesNotMatch(src, /\[\?&\]finale/);
+  assert.doesNotMatch(fn, /location\.search/);
+  assert.doesNotMatch(fn, /finale(?:[=&]|$)/);
+  assert.match(fn, /if \(!fin\) return false/);
+  assert.match(fn, /fin\.active\(\)/);
+  assert.match(fn, /fin\.holdArena\(\)/);
 });
 
 test('audio.js BEDS map the four new realm loops and keep the older realm beds', () => {

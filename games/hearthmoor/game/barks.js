@@ -305,12 +305,22 @@ export const BARKS = {
       "Muspelheim's seal is warm. People toast bread on it. Don't.",
       "Asgard's gate hums like a hall fire. Rather smug, I find.",
       "Helheim's gate breathes on the glass. Polite, but chilly.",
-      "Earn your merit, get your key. The Guild has a pamphlet."
+      "Earn your merit, get your key. The Guild has a pamphlet.",
+      "Sable's skiff is late again. She says the Rift current has opinions.",
+      "Stray Den's kettle whistles in three colours. Signe says it's normal.",
+      "Waystone's warm today. Travellers pat it for luck. I pat it twice."
     ],
     "temple_lit": [
       "Old Temple's relit! The Midgard gate is open and singing.",
       "No more Corsair skiffs to get home. My stomach thanks the Temple.",
-      "Rainbow light on the plaza stones again. Hearthmoor's next door now."
+      "Rainbow light on the plaza stones again. Hearthmoor's next door now.",
+      "Midgard's arch smells of woodsmoke now. Hearthmoor woodsmoke. Lovely.",
+      "Halvard polished Midgard's arch twice today. He denies it. Twice."
+    ],
+    "redeemed": [
+      "Niflheim's seal doesn't bite now. It glows like a lamp left on.",
+      "They say the Rift-Warden walks here at dusk. Folks just wave now.",
+      "Nine colours, and the cold one hums the softest now."
     ]
   }
 };

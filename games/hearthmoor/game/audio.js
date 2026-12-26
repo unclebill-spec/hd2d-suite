@@ -1,5 +1,6 @@
 import { BarkGate, barkUrl, dbToGain, BOSS_DUCK_DB } from './voice.js';
 import { BURST_PRESENT } from './burst_present.js';
+import { NF_FX } from './niflheim_fx.js';
 // Hearthmoor ambient audio: tiny procedural WebAudio (no files). A soft two-voice pad, music-box plucks on a
 // pentatonic scale, birds by day, crickets at night, a wind shimmer in Mossglen, and small event chimes.
 // Starts on the first user gesture; M toggles mute (saved).
@@ -94,6 +95,25 @@ const XFADE = 1.6;       // crossfade seconds
 const BATTLE_HOLD = 4;   // seconds the battle theme lingers after the last foe stops chasing
 
 const WX_LOOPS = { drizzle: 'rain_light_loop', rain: 'rain_heavy_loop', snow: 'snow_hush_loop' };   // [SOUND] weather.js kinds -> loop files
+// Cold-fire crackle (audio/sfx/coldfire_crackle_loop.ogg) on the ambient bus, not music.
+// Niflheim only: cold_flame and lantern_float from the area fx table, plus Mistmere's centre lantern post.
+const COLDFIRE_LOOP = 'coldfire_crackle_loop';
+const COLDFIRE_KINDS = new Set(['cold_flame', 'lantern_float']);
+const COLDFIRE_NEAR = 4.5;
+const COLDFIRE_FAR = 11;
+const COLDFIRE_PEAK = 0.32;
+const MISTMERE_LANTERNS = [[-7, 4], [0, 5], [7, 4]];
+function coldfireSpots(area) {
+  const rows = NF_FX[area];
+  if (!rows) return null;
+  const spots = [];
+  for (const row of rows) {
+    if (!row || !COLDFIRE_KINDS.has(row[0]) || !Array.isArray(row[1])) continue;
+    spots.push(row[1]);
+  }
+  if (area === 'niflheim') for (const p of MISTMERE_LANTERNS) spots.push(p);
+  return spots.length ? spots : null;
+}
 export class Ambient {
   constructor() { this.ctx = null; this.muted = localStorage.getItem('hearthmoor-mute') === '1'; this.area = 'plaza'; this.night = 0; this.timers = [];
     const v = parseFloat(localStorage.getItem('hearthmoor-music-vol')); this.musicVol = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.6;
@@ -344,6 +364,52 @@ export class Ambient {
       src.connect(g); g.connect(this.amb); src.start(); cur.src = src; cur.g = g;
     });
   }
+  coldfireStop() {
+    const cur = this.cfCur;
+    this.cfCur = null;
+    if (!cur || !cur.src || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    try {
+      cur.g.gain.cancelScheduledValues(t);
+      cur.g.gain.setTargetAtTime(0.0001, t, 0.25);
+      cur.src.stop(t + 1.05);
+    } catch (e) { /* already stopped */ }
+  }
+  // Distance-faded crackle while the player stands near a Niflheim cold fire or lantern post. Other realms stay silent.
+  coldfireNear(x, z) {
+    if (!this.ctx || !this.amb) return;
+    const spots = coldfireSpots(this.area);
+    let level = 0;
+    if (spots && Number.isFinite(x) && Number.isFinite(z)) {
+      let best = Infinity;
+      for (const s of spots) {
+        const d = Math.hypot(x - s[0], z - s[1]);
+        if (d < best) best = d;
+      }
+      if (best <= COLDFIRE_NEAR) level = 1;
+      else if (best < COLDFIRE_FAR) level = (COLDFIRE_FAR - best) / (COLDFIRE_FAR - COLDFIRE_NEAR);
+    }
+    if (level <= 0.02) { this.coldfireStop(); return; }
+    const target = COLDFIRE_PEAK * level;
+    const cur = this.cfCur;
+    if (cur && cur.src && cur.g) {
+      cur.g.gain.setTargetAtTime(Math.max(0.0001, target), this.ctx.currentTime, 0.18);
+      return;
+    }
+    if (cur && cur.pending) { cur.want = target; return; }
+    const next = { pending: true, want: target, src: null, g: null };
+    this.cfCur = next;
+    Promise.resolve(this.sbuf(COLDFIRE_LOOP)).then((b) => {
+      if (this.cfCur !== next || !(b instanceof AudioBuffer) || !this.ctx || !this.amb) return;
+      const c = this.ctx, src = c.createBufferSource(), g = c.createGain(), t2 = c.currentTime;
+      src.buffer = b; src.loop = true;
+      g.gain.setValueAtTime(0.0001, t2);
+      g.gain.linearRampToValueAtTime(Math.max(0.0001, next.want), t2 + 0.35);
+      src.connect(g); g.connect(this.amb);
+      src.start();
+      next.src = src; next.g = g; next.pending = false;
+    });
+  }
   wx(kind) {   // [SOUND] weather loop layer (drizzle / rain / snow), on the ambient bus beside the area bed; fade 1 s
     const name = WX_LOOPS[kind] || null; if (!this.ctx || (this.wxCur && this.wxCur.name === name)) return;
     const t = this.ctx.currentTime;
@@ -399,7 +465,7 @@ export class Ambient {
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = c.createGain(); g.gain.value = vol; n.connect(f); f.connect(g); g.connect(this.sfxBus || this.master); n.start(t);
   }
-  setArea(a) { this.area = a; this.battle = this.boss = false; this.bossId = null; this.battleT = 0; this.pickMusic(); this.bed(a); }
+  setArea(a) { this.area = a; this.battle = this.boss = false; this.bossId = null; this.battleT = 0; this.pickMusic(); this.bed(a); if (!coldfireSpots(a)) this.coldfireStop(); }
   setNight(n) { this.night = n; }
   toggle() {
     this.muted = !this.muted; localStorage.setItem('hearthmoor-mute', this.muted ? '1' : '0');

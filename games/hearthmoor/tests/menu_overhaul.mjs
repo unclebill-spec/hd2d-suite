@@ -558,7 +558,7 @@ test('sw.js shell lists menu-runeglass.css, skips burst paths, and every listed 
   assert.equal(missing.length, 0, missing.slice(0, 12).join('\n'));
 });
 
-test('gear detail has no Compare button, and ?finale stays off unless asked', () => {
+test('gear detail has no Compare button, and finale installs unless ?finale=0', () => {
   const S = { gear: { chest: { slot: 'chest', name: 'Old Coat', rar: 0, mods: { hpAdd: 4 }, gems: [], up: 0 } } };
   const it = { slot: 'chest', name: 'Rune Coat', rar: 2, mods: { hpAdd: 12 }, gems: [], up: 0 };
   const bag = gearDetailHTML(S, it, { worn: false, action: 'Equip' });
@@ -576,7 +576,12 @@ test('gear detail has no Compare button, and ?finale stays off unless asked', ()
   assert.match(menuFit, /compareLines\(S, it\)/);
 
   const gate = game.split('\n').find((line) => line.includes('finale_install'));
-  assert.match(gate, /if \(Q\.has\('finale'\)\) import\('\.\/finale_install\.js'\)/);
+  assert.match(gate, /if \(Q\.get\('finale'\) !== '0'\) import\('\.\/finale_install\.js'\)/);
+  assert.doesNotMatch(game, /Q\.has\('finale'\)/);
+  const installs = (search) => new URLSearchParams(search).get('finale') !== '0';
+  assert.equal(installs(''), true);
+  assert.equal(installs('?finale'), true);
+  assert.equal(installs('?finale=0'), false);
   assert.equal((game.match(/import\(\s*['"]\.\/finale_install\.js['"]\s*\)/g) || []).length, 1);
   assert.doesNotMatch(game, /from\s+['"]\.\/finale/);
   assert.match(game, /const Q = new URLSearchParams\(location\.search\)/);

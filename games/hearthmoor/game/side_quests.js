@@ -1,7 +1,7 @@
 // Side quests: Letters in the Ice (sq_frost_letters), The Pale Road (sq_lantern_walk),
 // Lullaby for a Hill (sq_moss_giant), Mother's Spring (sq_capwhistle),
 // Lamps for the Steps (sq_lamplit), Snow for Cinderhold (sq_ember_kids), The Humming Golem (sq_copper_song),
-// Feathers and Pride (sq_feather_court).
+// Feathers and Pride (sq_feather_court), A Lamp for the Strays (sq_den_lamp).
 // Paste-block helpers, quest steps, and talk pages are the Story text.
 // TALK.ferryman stays Corvin's raven quest in helheim.js. Sölvi the ferryman is TALK.solvi_ferry; TALK.solvi is Rimewife Solvi (jotunheim.js).
 // TALK.ulfar stays Ulfar's Walk plus the Dark Stonehollow wrap; this file only wraps that.
@@ -702,6 +702,7 @@ export function installSideQuests(G) {
   MARKER_HOOKS.push(sideMarker);
   installCopper(G);
   installHostReactions();
+  wrapLampTalks();
 }
 
 // Helheim is constructed after installSideQuests (game.js). Watch the assignment and hang the
@@ -1362,4 +1363,115 @@ function wrapHostReaction(id) {
 
 export function installHostReactions() {
   for (const id of Object.keys(SQ_HOST_QUEST)) wrapHostReaction(id);
+}
+
+// ---- 9. A Lamp for the Strays (sq_den_lamp), Bifrost Crossing. Story text, Dec 7, 2026.
+// Giver: Signe Larkspur (TALK.denkeeper). Helper: Gatewright Halvard Ness (TALK.gatewright).
+// Unlocks after bf_done and strays === 3. No new NPC, sprite, spot or item: the lamp is the flag sq_den_lamp_got.
+// Old saves that lack those flags stay unstarted. The lamp is not a quest item.
+Object.assign(QUESTS, {
+  sq_den_lamp: { title: 'A Lamp for the Strays', giver: 'Signe Larkspur', side: true, steps: {
+    1: 'Ask Gatewright Halvard for a spare gate-lamp for the Stray Den.',
+    2: 'Carry the gate-lamp back to Signe at the Stray Den.',
+    3: (S) => ((S.flags || {}).sq_den_lamp === 'paid'
+      ? 'The corner lamp glows neon blue. Signe thanked you with biscuits.'
+      : 'The corner lamp glows neon blue. The ledger calls it a gate repair.') } },
+});
+
+const _lampOpen = (S) => !!(S.flags || {}).bf_done && ((S.quests || {}).strays || 0) === 3;
+const _lampQ = (S) => (S.quests || {}).sq_den_lamp || 0;
+
+// Signe: offer (start), turn-in (stage 2), idle after.
+export function signe_lamp(S) {
+  const q = _lampQ(S), F = S.flags || {};
+  if (!q && _lampOpen(S)) return {
+    pages: ['The new strays are brave in the dark, but not in that corner. It stays cold even by the hearth.',
+            'The Guild keeps spare gate-lamps. Ask Halvard for one? Tell him it\'s for the strays. He has a soft spot. He denies it.'],
+    then: (G) => G.setQuest('sq_den_lamp', 1),
+  };
+  if (q === 2 && F.sq_den_lamp_got) return {
+    pages: ['(Signe hangs the little brass lamp in the dark corner. It wakes, neon blue, and the corner stops being cold.)',
+            F.sq_den_lamp === 'paid'
+              ? 'You paid for it? Oh, you shouldn\'t have. ...Thank you. Here, biscuits. The strays won\'t miss three.'
+              : 'A gate repair! Ha. Well, it is a gate of sorts. A little one, for little ones.'],
+    then: (G) => { G.give('denbiscuit', 3); G.setQuest('sq_den_lamp', 3); },
+  };
+  if (q === 3) return { pages: ['Look at them, all sat in the blue. Knock softer, they\'re cosy.'] };
+  return { pages: ['Halvard keeps the spare lamps. Ask nicely.'] };
+}
+
+// Halvard: hand over the spare gate-lamp (stage 1), with a ledger-reason choice.
+export function halvard_lamp(S) {
+  const q = _lampQ(S);
+  if (q === 1) {
+    const log = (G, how) => { _flags(G.S).sq_den_lamp = how; _flags(G.S).sq_den_lamp_got = 1; G.setQuest('sq_den_lamp', 2); };
+    return {
+      pages: ['A spare gate-lamp? (He runs a finger down the ledger.) One. Logged as "cracked, glow weak". It still glows. Weakly. Blue.',
+              'Guild property, though. The ledger needs a reason.'],
+      choice: { id: 'sq_den_lamp', options: [
+        { label: '"Log it as a gate repair."', pick: (G) => { log(G, 'repair');
+            return { pages: ['(He writes, slowly, "yard gate, Stray Den".) There. A gate is a gate. Take it before I reread that.'] }; } },
+        { label: '"I\'ll pay for it." (20 gold)', pick: (G) => {
+            if ((G.S.gold || 0) < 20) { log(G, 'repair');
+              return { pages: ['Your purse says otherwise. Never mind. "Yard gate, Stray Den." Go on, take it.'] }; }
+            G.S.gold -= 20; G.toast('-20 gold'); log(G, 'paid');
+            return { pages: ['(He writes "sold" and blots it carefully.) Twenty gold. The strays have excellent taste in lamps.'] }; } },
+      ] },
+    };
+  }
+  if (q === 2) return { pages: ['Signe is waiting on that lamp. Mind the bridge.'] };
+  return { pages: ['That yard gate of the Den\'s is holding up well.'] };
+}
+
+// markerFor returns the first MARKER_HOOKS answer, before Halvard's own gate and Storm Watch tags.
+// Yield when one of those would apply so this hook does not paint over them.
+function gatewrightLaterMarker(S) {
+  const q = S.quests || {};
+  const F = S.flags || {};
+  if (q.stormwatch === 2 || (q.stormwatch === 1 && ((S.storm || {}).sealed || 0) >= 3)) return 'quest_turnin';
+  if (F.storm && !q.stormwatch && F.bf_done) return 'quest_mark';
+  if (q.harbor === 2 && F.rh_road && !F.bf_done) return 'quest_turnin';
+  if (F.temple_lit && !(S.met || {}).arch) return 'quest_turnin';
+  return undefined;
+}
+
+// Outermost wraps. Add one menu option when this quest has something to say; otherwise pass through.
+// choicePick replaces the entry's own then (game.js). A host beat with then and no menu stays as it is,
+// so the Road, the arch, and Storm Watch still run their then. A host that already has a choice can take the row.
+function lampOption(label, fn) { return { label, pick: (G) => fn(G.S) }; }
+
+function addLampOption(entry, opt) {
+  if (entry && entry.then && !entry.choice) return entry;
+  if (entry && entry.choice && Array.isArray(entry.choice.options)) {
+    const options = entry.choice.options.slice();
+    options.splice(Math.max(0, options.length - 1), 0, opt);   // before the cancel row
+    return { ...entry, choice: { ...entry.choice, options } };
+  }
+  return { ...entry, choice: { id: 'sq_den_lamp_menu', options: [opt, { label: 'Never mind.', cancel: true, pick: () => ({ pages: entry && entry.pages ? entry.pages.slice(-1) : ['...'] }) }] } };
+}
+
+export function wrapLampTalks() {
+  const signePrev = TALK.denkeeper, halvardPrev = TALK.gatewright;
+  if (typeof signePrev === 'function') TALK.denkeeper = (S) => {
+    const e = signePrev(S), q = _lampQ(S);
+    if ((!q && _lampOpen(S)) || (q === 2 && (S.flags || {}).sq_den_lamp_got)) return addLampOption(e, lampOption('About a lamp for the strays.', signe_lamp));
+    return e;
+  };
+  if (typeof halvardPrev === 'function') TALK.gatewright = (S) => {
+    const e = halvardPrev(S);
+    if (_lampQ(S) === 1) return addLampOption(e, lampOption('Signe asked for a spare gate-lamp.', halvard_lamp));
+    return e;
+  };
+  MARKER_HOOKS.push((id, S) => {
+    const q = _lampQ(S);
+    if (id === 'denkeeper') {
+      if (!q && _lampOpen(S)) return 'quest_mark';
+      if (q === 2 && (S.flags || {}).sq_den_lamp_got) return 'quest_turnin';
+    }
+    if (id === 'gatewright' && q === 1) {
+      if (gatewrightLaterMarker(S)) return undefined;
+      return 'quest_turnin';
+    }
+    return undefined;
+  });
 }

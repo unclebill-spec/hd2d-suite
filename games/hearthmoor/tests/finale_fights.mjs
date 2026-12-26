@@ -934,7 +934,12 @@ test('flag-off guards: G.finale is only reached through the guards, and finale m
   assert.deepEqual(game.split('\n').filter((l) => l.includes('G.finale')).map((l) => l.trim()), [
     'if (G.finale && G.finale.tick) G.finale.tick(dt, ctx);',
   ]);
-  assert.match(game, /if \(Q\.has\('finale'\)\) import\('\.\/finale_install\.js'\)/);
+  assert.match(game, /if \(Q\.get\('finale'\) !== '0'\) import\('\.\/finale_install\.js'\)/);
+  assert.doesNotMatch(game, /Q\.has\('finale'\)/);
+  const installs = (search) => new URLSearchParams(search).get('finale') !== '0';
+  assert.equal(installs(''), true);
+  assert.equal(installs('?finale'), true);
+  assert.equal(installs('?finale=0'), false);
   assert.doesNotMatch(game, /from\s+['"]\.\/finale/);
 
   const nifl = readFileSync(join(root, 'game/niflheim.js'), 'utf8');

@@ -6,6 +6,7 @@ import { BARKS, BARK_REALM, NEAR, SHOW, GAP_MIN, GAP_MAX, pickLine, statePools, 
 
 const ANY = BARKS.bifrost.any;
 const LIT = BARKS.bifrost.temple_lit;
+const REDEEMED = BARKS.bifrost.redeemed;
 const seq = (xs) => { let i = 0; return () => xs[i++]; };
 
 const STATE_KEYS = {
@@ -18,10 +19,10 @@ const STATE_KEYS = {
   asgard: ['any', 'befriended', 'conquered', 'redeemed'],
   vanaheim: ['any', 'befriended', 'conquered', 'redeemed'],
   helheim: ['any', 'befriended', 'conquered', 'redeemed'],
-  bifrost: ['any', 'temple_lit'],
+  bifrost: ['any', 'temple_lit', 'redeemed'],
 };
 
-test('every realm pool, lines of 1 to 70 characters, bifrost lines unchanged, no codex', () => {
+test('every realm pool, lines of 1 to 70 characters, bifrost pools pinned, no codex', () => {
   assert.deepEqual(Object.keys(BARKS), Object.keys(STATE_KEYS));
   assert.equal(Object.keys(BARKS).length, 10);
   let n = 0;
@@ -35,7 +36,7 @@ test('every realm pool, lines of 1 to 70 characters, bifrost lines unchanged, no
       }
     }
   }
-  assert.equal(n, 210);
+  assert.equal(n, 218);
   assert.deepEqual(ANY, [
     'Nine gates, nine colours. My eyes have never been so busy.',
     "Gatewright Halvard says 'not yet' like it's a blessing.",
@@ -47,11 +48,21 @@ test('every realm pool, lines of 1 to 70 characters, bifrost lines unchanged, no
     "Asgard's gate hums like a hall fire. Rather smug, I find.",
     "Helheim's gate breathes on the glass. Polite, but chilly.",
     'Earn your merit, get your key. The Guild has a pamphlet.',
+    "Sable's skiff is late again. She says the Rift current has opinions.",
+    "Stray Den's kettle whistles in three colours. Signe says it's normal.",
+    "Waystone's warm today. Travellers pat it for luck. I pat it twice.",
   ]);
   assert.deepEqual(LIT, [
     "Old Temple's relit! The Midgard gate is open and singing.",
     'No more Corsair skiffs to get home. My stomach thanks the Temple.',
     "Rainbow light on the plaza stones again. Hearthmoor's next door now.",
+    "Midgard's arch smells of woodsmoke now. Hearthmoor woodsmoke. Lovely.",
+    'Halvard polished Midgard\'s arch twice today. He denies it. Twice.',
+  ]);
+  assert.deepEqual(REDEEMED, [
+    "Niflheim's seal doesn't bite now. It glows like a lamp left on.",
+    'They say the Rift-Warden walks here at dusk. Folks just wave now.',
+    'Nine colours, and the cold one hums the softest now.',
   ]);
   assert.equal('CODEX' in mod, false);
 });
@@ -60,7 +71,7 @@ test('pick: any until the temple is lit; then the state pool, any one time in th
   for (let n = 0; n < 6; n++) assert.ok(ANY.includes(pickLine({}, seq([0.2, 0.4]))));
   assert.equal(pickLine({ temple_lit: true }, seq([0, 0])), ANY[0]);
   assert.equal(pickLine({ temple_lit: true }, seq([0.5, 0])), LIT[0]);
-  assert.equal(pickLine({ temple_lit: true }, seq([1, 0.99])), LIT[2]);
+  assert.equal(pickLine({ temple_lit: true }, seq([1, 0.99])), LIT[4]);
   assert.notEqual(pickLine({}, seq([0]), ANY[0]), ANY[0]);
 });
 
@@ -138,7 +149,8 @@ test('statePools: befriend, conquer, contract, Hel, redeemed', () => {
   assert.deepEqual(statePools('midgard', { alliance: { midgard: 'befriend' } }), []);
   assert.deepEqual(statePools('midgard', { alliance: { midgard: 'befriend' }, veyra_redeemed: 1 }), ['redeemed']);
   assert.deepEqual(statePools('bifrost', { temple_lit: true }), ['temple_lit']);
-  assert.deepEqual(statePools('bifrost', { temple_lit: true, veyra_redeemed: 1 }), ['temple_lit']);
+  assert.deepEqual(statePools('bifrost', { temple_lit: true, veyra_redeemed: 1 }), ['temple_lit', 'redeemed']);
+  assert.deepEqual(statePools('bifrost', { veyra_redeemed: 1 }), ['redeemed']);
   assert.deepEqual(statePools('bifrost', {}), []);
 });
 
@@ -150,6 +162,7 @@ test('pickLine reads the realm state pools with the same rng order', () => {
   assert.equal(pickLine({ hel: 'kind' }, seq([0.5, 0]), null, 'helheim'), BARKS.helheim.befriended[0]);
   assert.equal(pickLine({ hel: 'defiant' }, seq([0.5, 0]), null, 'helheim'), BARKS.helheim.conquered[0]);
   assert.equal(pickLine({ veyra_redeemed: 1 }, seq([0.5, 0]), null, 'niflheim'), BARKS.niflheim.redeemed[0]);
+  assert.equal(pickLine({ veyra_redeemed: 1 }, seq([0.5, 0]), null, 'bifrost'), BARKS.bifrost.redeemed[0]);
   const joined = [...BARKS.niflheim.befriended, ...BARKS.niflheim.redeemed];
   assert.equal(pickLine({ alliance: { niflheim: 'befriend' }, veyra_redeemed: 1 }, seq([1, 0.99]), null, 'niflheim'), joined[joined.length - 1]);
   assert.equal(joined[joined.length - 1], BARKS.niflheim.redeemed[BARKS.niflheim.redeemed.length - 1]);
@@ -171,7 +184,8 @@ test('speaker-name guard skips a line that names the spot', () => {
   const none = freshSim(() => 0);
   none.wait = 0;
   tick(none, 0.01, { spots: [{ id: 't', d: 1, label: 'the' }], flags: { temple_lit: true }, rng: seq([0, 0.5, 0, 0]), realm: 'bifrost' });
-  assert.equal(none.line, null);
-  assert.equal(none.spot, null);
+  assert.equal(none.line, "Midgard's arch smells of woodsmoke now. Hearthmoor woodsmoke. Lovely.");
+  assert.equal(none.spot, 't');
+  assert.ok(!none.line.toLowerCase().includes('the'));
   assert.ok(none.wait > 0);
 });

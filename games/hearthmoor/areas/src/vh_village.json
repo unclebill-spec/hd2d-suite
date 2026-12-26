@@ -505,7 +505,7 @@
     },
     {
       "id": "mb_kid",
-      "role": "seer",
+      "role": "mb_sprout",
       "name": "Mossbrook sprout",
       "pos": [
         0.8,
@@ -532,6 +532,18 @@
       "say": [
         "Nettle tea? Very brave of you."
       ]
+    },
+    {
+      "id": "hollis",
+      "role": "hollis",
+      "name": "Hollis",
+      "pos": [
+        -1.2,
+        1.4
+      ],
+      "facing": "down",
+      "behavior": "idle",
+      "talkable": false
     }
   ],
   "player": {

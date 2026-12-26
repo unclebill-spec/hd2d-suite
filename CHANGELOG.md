@@ -2,6 +2,17 @@
 
 Dates are America/New_York. Newest first. Keep this current with every change you push.
 
+## 2026-12-25 (America/New_York): Hearthmoor release Step 2 bundle (branch hearthmoor-release-20261225, off origin/main b863eb9e, not live)
+
+- Finale is on by default. `?finale=0` opts out. Boss intro splashes and boss intro barks are suppressed only during a live finale fight, not for the whole session.
+- Boss splash titles: Lady Sylvaine and Aurelion now read "the Light-Drinker" (they had shown the Lens Warden and Storm Sentinel Prime).
+- Vanaheim Stage C: wired `vanaheim_stage_c_dialogue_1212.md`, Hollis v2, violet moon-cap lanterns, Liss v2, and the sprout. `mb_kid` uses role `mb_sprout` instead of `seer`. `build.py` puts the Stage C cast back after an area rebuild. The four runtime Stage C atlases are in the service-worker first-realm precache so the lanterns and spring fizz work offline.
+- Bifrost: side quest `sq_den_lamp` ("A Lamp for the Strays"). A host line that has `then` and no choice is left alone, and the lamp marker yields to Storm Watch and Halvard's later gate markers. Eight trimmed Bifrost barks (52-69 chars) were appended; the 70-character cap is unchanged.
+- Attract demo: ported `game/attract.js` from `82e71bb4` (40 s idle, DEMO badge captions, save-write guard). `music_attract.ogg` plays as a one-shot inside `attract.js`, not through looping `pickMusic()`.
+- Music: archived the previous `music_asgard.ogg` and installed Sound's staged `music_asgard.ogg`.
+- Audio polish: `vo_boss_02_thornmother.ogg` on Vanaheim's `nettlecrown` intro, `coldfire_crackle_loop.ogg` near Niflheim cold fires, `thunder_crack` on the Lantern Eve intro tear, and Nettlecrown phase changes use `boss_phase_blight.ogg`.
+- `sw.js` regenerated with `build.write_pwa()`.
+
 ## 2026-12-16 (America/New_York): Hearthmoor bundle-1216 (branch hearthmoor-bundle-1216, off live b7420b5e, not live)
 
 - Story (outside ?finale): Story's queued CODEX_NEW (4 codex entries: Rift Tears and Rares, Rift Storms, The Forge Quarter, The Glowfrog Still; CODEX 27 -> 31) and SQ_REMIND (mid-quest reminder lines for Hrefna, Ulfar, Tobble and Dagna at quest stage 1) from systems_flavor_polish_1212.md. Node pins updated to the exact new lines.

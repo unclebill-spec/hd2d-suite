@@ -25391,7 +25391,8 @@
     32
    ],
    "anims": [
-    "idle"
+    "idle",
+    "walk"
    ]
   },
   "moss_golem": {
@@ -25405,6 +25406,34 @@
     "die"
    ],
    "desc": "Moss Golem summon (1.4x): moss-green recolour of the Magma Hound rig; deep-moss cracks with neon-moss glow seams."
+  },
+  "hollis": {
+   "sheet": "hollis",
+   "row": 0,
+   "kind": "creature",
+   "enemy": false,
+   "frame": [
+    20,
+    32
+   ],
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  "mb_sprout": {
+   "sheet": "mb_sprout",
+   "row": 0,
+   "kind": "human",
+   "enemy": false,
+   "frame": [
+    20,
+    32
+   ],
+   "anims": [
+    "idle",
+    "walk"
+   ]
   }
  },
  "sheets": {
@@ -25447,6 +25476,14 @@
   "moss_golem": {
    "json": "shared/sprite/c88c9976_moss_golem_glow.json",
    "image": "shared/sprite/a4b51313_moss_golem_glow.png"
+  },
+  "hollis": {
+   "json": "hollis.json",
+   "image": "hollis.png"
+  },
+  "mb_sprout": {
+   "json": "mb_sprout.json",
+   "image": "mb_sprout.png"
   }
  }
 }

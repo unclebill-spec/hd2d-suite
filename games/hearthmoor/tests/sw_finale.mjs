@@ -115,7 +115,8 @@ test('always-loaded modules do not statically import the finale set', () => {
   }
   assert.deepEqual(bad, []);
   const game = readFileSync(join(root, 'game/game.js'), 'utf8');
-  assert.match(game, /if \(Q\.has\('finale'\)\) import\('\.\/finale_install\.js'\)/);
+  assert.match(game, /if \(Q\.get\('finale'\) !== '0'\) import\('\.\/finale_install\.js'\)/);
+  assert.doesNotMatch(game, /Q\.has\('finale'\)/);
   assert.deepEqual(game.match(/import\(\s*['"]\.\/finale[^'"]*['"]\s*\)/g), ["import('./finale_install.js')"]);
   assert.doesNotMatch(game, /from\s+['"]\.\/finale/);
   assert.doesNotMatch(game, /from\s+['"]\.\/riftbreaker\.js['"]/);

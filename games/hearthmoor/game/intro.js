@@ -162,6 +162,7 @@ export class Intro {
       l.yStart = l.f ? l.f.y : l.y0 + l.up;
       l.landY = ctx.heightAt(land[0], land[1]) + 0.42;
     });
+    G.audio.sfx('thunder_crack');
     G.audio.sfx('portal');
     G.toast('A violet-red tear flickers open over the moss gate. The lanterns stop dead in the air.', 3.0);
   }

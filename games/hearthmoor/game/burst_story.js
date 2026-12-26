@@ -44,12 +44,14 @@ const HUB_GREET = {
 export const BOSS_INTROS = {
   eldergolem: { id: 'boss_01_glenheart', bark: 'vo_boss_01_glenheart', name: 'Glenheart', title: 'the Elder Golem' },
   thornmother: { id: 'boss_02_thornmother', bark: 'vo_boss_02_thornmother', name: 'The Thornmother', title: '' },
-  sylvaine: { id: 'boss_03_sylvaine', bark: 'vo_boss_03_sylvaine', name: 'Lady Sylvaine', title: 'the Lens Warden' },
+  // Vanaheim spawns def nettlecrown (boss, not rare). The Verdant Heart thornmother stays rare and does not queue.
+  nettlecrown: { id: 'boss_02_thornmother', bark: 'vo_boss_02_thornmother', name: 'The Thornmother', title: '' },
+  sylvaine: { id: 'boss_03_sylvaine', bark: 'vo_boss_03_sylvaine', name: 'Lady Sylvaine', title: 'the Light-Drinker' },
   gorrak: { id: 'boss_04_gorrak', bark: 'vo_boss_04_gorrak', name: 'Gorrak Ironmaw', title: '' },
   hrimgard: { id: 'boss_05_hrimgard', bark: 'vo_boss_05_hrimgard', name: 'Hrimgard', title: 'the Unthawed' },
   vharzul: { id: 'boss_06_vharzul', bark: 'vo_boss_06_vharzul', name: 'Vharzul', title: 'the Ember Throne' },
   kael: { id: 'boss_07_kael', bark: 'vo_boss_07_kael', name: 'Kael Frostfang', title: 'the Glacier Colossus' },
-  aurelion: { id: 'boss_08_aurelion', bark: 'vo_boss_08_aurelion', name: 'Aurelion', title: 'Storm Sentinel Prime' },
+  aurelion: { id: 'boss_08_aurelion', bark: 'vo_boss_08_aurelion', name: 'Aurelion', title: 'the Light-Drinker' },
   mordrath: { id: 'boss_09_mordrath', bark: 'vo_boss_09_mordrath', name: 'Mordrath', title: 'the Pale Sovereign' },
   veyra: { id: 'boss_10_veyra', bark: 'vo_boss_10_veyra', name: 'Veyra Ashmantle', title: 'the Rift-Warden' },
 };
@@ -283,21 +285,15 @@ function queueCg(G) {
   return false;
 }
 
-// finale.js has no .active flag. Skip the splash for the whole ?finale session,
-// and also while G.finale reports a live fight (holdArena / active).
+// Suppress the splash only while a finale fight is live. A loaded finale module is not enough.
 function finaleBlocksBoss(G) {
   try {
-    if (typeof location !== 'undefined' && location && typeof location.search === 'string') {
-      if (/[?&]finale(?:[=&]|$)/.test(location.search)) return true;
-    }
     const fin = G && G.finale;
     if (!fin) return false;
-    if (typeof fin.active === 'function') {
-      if (fin.active()) return true;
-    } else if (fin.active) return true;
+    if (typeof fin.active === 'function' && fin.active()) return true;
     if (typeof fin.holdArena === 'function' && fin.holdArena()) return true;
   } catch (e) {
-    return true;
+    return false;
   }
   return false;
 }

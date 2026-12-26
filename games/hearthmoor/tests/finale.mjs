@@ -240,13 +240,23 @@ test('an old save with none of the new fields runs through the pure finale funct
   assert.equal(bare.unlock.riftborn, 1);
 });
 
-test('game.js loads the finale only through the ?finale flag', () => {
+test('game.js installs the finale unless ?finale=0', () => {
   const src = readFileSync(new URL('../game/game.js', import.meta.url), 'utf8');
   const lines = src.split('\n').filter((l) => /finale|riftbreaker/.test(l));
   assert.deepEqual(lines, [
-    "if (Q.has('finale')) import('./finale_install.js').then((m) => m.installFinale(G)).catch((e) => console.error(e));",
+    "if (Q.get('finale') !== '0') import('./finale_install.js').then((m) => m.installFinale(G)).catch((e) => console.error(e));",
     "  if (G.finale && G.finale.tick) G.finale.tick(dt, ctx);",
   ]);
+  assert.match(src, /if \(Q\.get\('finale'\) !== '0'\) import\('\.\/finale_install\.js'\)/);
+  assert.doesNotMatch(src, /Q\.has\('finale'\)/);
   assert.doesNotMatch(src, /from\s+['"]\.\/finale/);
   assert.doesNotMatch(src, /from\s+['"]\.\/riftbreaker/);
+  const installs = (search) => new URLSearchParams(search).get('finale') !== '0';
+  assert.equal(installs(''), true);
+  assert.equal(installs('?finale'), true);
+  assert.equal(installs('?qa&finale'), true);
+  assert.equal(installs('?finale=1'), true);
+  assert.equal(installs('?finale=0'), false);
+  assert.equal(installs('?qa&finale=0'), false);
+  assert.equal(installs('?finale=0&area=plaza'), false);
 });

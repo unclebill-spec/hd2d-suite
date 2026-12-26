@@ -1,7 +1,6 @@
 {
- "tool": "Hearthmoor Art bloomtide (tools/make.py, PIL CPU)",
- "biome": "cozy-village",
- "image": "liss_vh_idle.png",
+ "tool": "hd2d sprite (Hearthmoor Art vanaheim stage C, procedural)",
+ "biome": "vanaheim-gloom",
  "frame": [
   20,
   32
@@ -17,7 +16,6 @@
   "left",
   "right"
  ],
- "source": "masters/hearthmoor/characters/hero-party/actors.png role 'seer' rows 20-23 (MB branch areas/vanaheim actors.png rows 16-19, pixel-identical); Liss = vh_village.json npc nymph_vh role 'seer', facing down. Recoloured as her own variant 'liss_vh' (GD 2026-10-31): see README hex map",
  "anims": {
   "idle": {
    "start": 0,
@@ -29,18 +27,52 @@
     2,
     1
    ],
-   "note": "unchanged copy of seer idle"
+   "blink": 3
   },
   "walk": {
-   "start": 0,
-   "count": 0,
-   "note": "NPC idles only"
+   "start": 4,
+   "count": 4,
+   "fps": 8
   }
+ },
+ "cols": 8,
+ "image": "lissvh.png",
+ "size": [
+  160,
+  128
+ ],
+ "palette": {
+  "ink": "#0a0c1c",
+  "indigo": "#141a3a",
+  "slate": "#26305e",
+  "slate_hi": "#3c4a86",
+  "slate_lo": "#1c2248",
+  "moss": "#127a6e",
+  "moss_hi": "#2aa894",
+  "moss_lo": "#0c4a48",
+  "bark": "#1a1430",
+  "bark_rim": "#3a2a5e",
+  "rim": "#6a4aa8",
+  "shawl": "#5a3c96",
+  "mist": "#8a9ad0",
+  "pale": "#c8d4f0",
+  "white": "#f0f6ff",
+  "mag": "#ff3fb4",
+  "mag_hi": "#ffa8de",
+  "mag_lo": "#b02a80",
+  "cyan": "#3ff0ff",
+  "cyan_hi": "#c0fcff",
+  "lime": "#b6ff4a",
+  "vio": "#a45cf0",
+  "vio_hi": "#d4a8ff",
+  "frost": "#7fd8ff",
+  "frost_hi": "#e0f6ff"
  },
  "roles": {
   "liss_vh": {
    "row": 0,
    "kind": "human",
+   "desc": "Liss of the Fizzing Steps: a barefoot spring nymph with long teal hair, three glowing blooms, moon-pale skin, a violet cheek, an indigo bodice, cyan sash and wrist bangles, and a flared skirt of rippling cyan spring-silk. No hood. Idle sways, ripples the skirt and blinks. Walk is a light glide.",
    "size_bounds": [
     [
      14,
@@ -51,13 +83,14 @@
      40
     ]
    ],
-   "caster": true,
+   "caster": false,
    "anims": [
-    "idle"
+    "idle",
+    "walk"
    ],
    "frames": [
     {
-     "name": "liss_down_idle0",
+     "name": "liss_vh_v2_down_idle0",
      "facing": "down",
      "anim": "idle",
      "i": 0,
@@ -71,7 +104,7 @@
      ]
     },
     {
-     "name": "liss_down_idle1",
+     "name": "liss_vh_v2_down_idle1",
      "facing": "down",
      "anim": "idle",
      "i": 1,
@@ -85,7 +118,7 @@
      ]
     },
     {
-     "name": "liss_down_idle2",
+     "name": "liss_vh_v2_down_idle2",
      "facing": "down",
      "anim": "idle",
      "i": 2,
@@ -99,7 +132,7 @@
      ]
     },
     {
-     "name": "liss_down_idle3",
+     "name": "liss_vh_v2_down_idle3",
      "facing": "down",
      "anim": "idle",
      "i": 3,
@@ -113,7 +146,63 @@
      ]
     },
     {
-     "name": "liss_up_idle0",
+     "name": "liss_vh_v2_down_walk0",
+     "facing": "down",
+     "anim": "walk",
+     "i": 0,
+     "x": 80,
+     "y": 0,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      90,
+      32
+     ]
+    },
+    {
+     "name": "liss_vh_v2_down_walk1",
+     "facing": "down",
+     "anim": "walk",
+     "i": 1,
+     "x": 100,
+     "y": 0,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      110,
+      32
+     ]
+    },
+    {
+     "name": "liss_vh_v2_down_walk2",
+     "facing": "down",
+     "anim": "walk",
+     "i": 2,
+     "x": 120,
+     "y": 0,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      130,
+      32
+     ]
+    },
+    {
+     "name": "liss_vh_v2_down_walk3",
+     "facing": "down",
+     "anim": "walk",
+     "i": 3,
+     "x": 140,
+     "y": 0,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      150,
+      32
+     ]
+    },
+    {
+     "name": "liss_vh_v2_up_idle0",
      "facing": "up",
      "anim": "idle",
      "i": 0,
@@ -127,7 +216,7 @@
      ]
     },
     {
-     "name": "liss_up_idle1",
+     "name": "liss_vh_v2_up_idle1",
      "facing": "up",
      "anim": "idle",
      "i": 1,
@@ -141,7 +230,7 @@
      ]
     },
     {
-     "name": "liss_up_idle2",
+     "name": "liss_vh_v2_up_idle2",
      "facing": "up",
      "anim": "idle",
      "i": 2,
@@ -155,7 +244,7 @@
      ]
     },
     {
-     "name": "liss_up_idle3",
+     "name": "liss_vh_v2_up_idle3",
      "facing": "up",
      "anim": "idle",
      "i": 3,
@@ -169,7 +258,63 @@
      ]
     },
     {
-     "name": "liss_left_idle0",
+     "name": "liss_vh_v2_up_walk0",
+     "facing": "up",
+     "anim": "walk",
+     "i": 0,
+     "x": 80,
+     "y": 32,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      90,
+      64
+     ]
+    },
+    {
+     "name": "liss_vh_v2_up_walk1",
+     "facing": "up",
+     "anim": "walk",
+     "i": 1,
+     "x": 100,
+     "y": 32,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      110,
+      64
+     ]
+    },
+    {
+     "name": "liss_vh_v2_up_walk2",
+     "facing": "up",
+     "anim": "walk",
+     "i": 2,
+     "x": 120,
+     "y": 32,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      130,
+      64
+     ]
+    },
+    {
+     "name": "liss_vh_v2_up_walk3",
+     "facing": "up",
+     "anim": "walk",
+     "i": 3,
+     "x": 140,
+     "y": 32,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      150,
+      64
+     ]
+    },
+    {
+     "name": "liss_vh_v2_left_idle0",
      "facing": "left",
      "anim": "idle",
      "i": 0,
@@ -183,7 +328,7 @@
      ]
     },
     {
-     "name": "liss_left_idle1",
+     "name": "liss_vh_v2_left_idle1",
      "facing": "left",
      "anim": "idle",
      "i": 1,
@@ -197,7 +342,7 @@
      ]
     },
     {
-     "name": "liss_left_idle2",
+     "name": "liss_vh_v2_left_idle2",
      "facing": "left",
      "anim": "idle",
      "i": 2,
@@ -211,7 +356,7 @@
      ]
     },
     {
-     "name": "liss_left_idle3",
+     "name": "liss_vh_v2_left_idle3",
      "facing": "left",
      "anim": "idle",
      "i": 3,
@@ -225,7 +370,63 @@
      ]
     },
     {
-     "name": "liss_right_idle0",
+     "name": "liss_vh_v2_left_walk0",
+     "facing": "left",
+     "anim": "walk",
+     "i": 0,
+     "x": 80,
+     "y": 64,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      90,
+      96
+     ]
+    },
+    {
+     "name": "liss_vh_v2_left_walk1",
+     "facing": "left",
+     "anim": "walk",
+     "i": 1,
+     "x": 100,
+     "y": 64,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      110,
+      96
+     ]
+    },
+    {
+     "name": "liss_vh_v2_left_walk2",
+     "facing": "left",
+     "anim": "walk",
+     "i": 2,
+     "x": 120,
+     "y": 64,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      130,
+      96
+     ]
+    },
+    {
+     "name": "liss_vh_v2_left_walk3",
+     "facing": "left",
+     "anim": "walk",
+     "i": 3,
+     "x": 140,
+     "y": 64,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      150,
+      96
+     ]
+    },
+    {
+     "name": "liss_vh_v2_right_idle0",
      "facing": "right",
      "anim": "idle",
      "i": 0,
@@ -239,7 +440,7 @@
      ]
     },
     {
-     "name": "liss_right_idle1",
+     "name": "liss_vh_v2_right_idle1",
      "facing": "right",
      "anim": "idle",
      "i": 1,
@@ -253,7 +454,7 @@
      ]
     },
     {
-     "name": "liss_right_idle2",
+     "name": "liss_vh_v2_right_idle2",
      "facing": "right",
      "anim": "idle",
      "i": 2,
@@ -267,7 +468,7 @@
      ]
     },
     {
-     "name": "liss_right_idle3",
+     "name": "liss_vh_v2_right_idle3",
      "facing": "right",
      "anim": "idle",
      "i": 3,
@@ -277,6 +478,62 @@
      "h": 32,
      "pivot": [
       70,
+      128
+     ]
+    },
+    {
+     "name": "liss_vh_v2_right_walk0",
+     "facing": "right",
+     "anim": "walk",
+     "i": 0,
+     "x": 80,
+     "y": 96,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      90,
+      128
+     ]
+    },
+    {
+     "name": "liss_vh_v2_right_walk1",
+     "facing": "right",
+     "anim": "walk",
+     "i": 1,
+     "x": 100,
+     "y": 96,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      110,
+      128
+     ]
+    },
+    {
+     "name": "liss_vh_v2_right_walk2",
+     "facing": "right",
+     "anim": "walk",
+     "i": 2,
+     "x": 120,
+     "y": 96,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      130,
+      128
+     ]
+    },
+    {
+     "name": "liss_vh_v2_right_walk3",
+     "facing": "right",
+     "anim": "walk",
+     "i": 3,
+     "x": 140,
+     "y": 96,
+     "w": 20,
+     "h": 32,
+     "pivot": [
+      150,
       128
      ]
     }

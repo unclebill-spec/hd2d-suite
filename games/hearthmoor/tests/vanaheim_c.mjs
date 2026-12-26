@@ -83,7 +83,10 @@ test('Hollis sets vh_hollis on an answer and not on Leave, night only', () => {
   assert.equal(G.secrets, 1);
   assert.match(next.pages[0], /no curse/);
   const again = TALK.hollis(S);
-  assert.equal(again.choice, undefined);
+  assert.deepEqual(again.choice.options.map((o) => o.label), ['Tell me about the crown.', 'Leave']);
+  assert.equal(again.choice.id, 'vh_hollis');
+  assert.equal(again.choice.options.find((o) => o.label === 'Leave').cancel, true);
+  assert.match(again.choice.options[0].pick(mock(S)).pages[0], /you asked/);
   assert.match(again.pages[0], /Still not cursed/);
 });
 

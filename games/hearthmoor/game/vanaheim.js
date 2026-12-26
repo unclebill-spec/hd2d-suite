@@ -424,8 +424,8 @@ export class Vanaheim {
     const D = e.D, floor = Math.ceil(D.hp * D.yieldAt);
     if (e.yieldedVh) return 0;
     const after = e.hp - dmg, f = after / D.hp;
-    if (e.phaseN === 1 && f < D.phases[0]) { e.phaseN = 2; sfx(this.G, 'rumble'); shake(this.G, 4, 320); flash(this.G, e.a); this.G.toast && this.G.toast('Nettlecrown tears up her own hedges. The thorns close in.', 2.2); }
-    if (e.phaseN === 2 && f < D.phases[1]) { e.phaseN = 3; sfx(this.G, 'summon'); shake(this.G, 3, 260); flash(this.G, e.a); this.spawnAdds(NETTLE.adds[3], 'P3'); this.G.toast && this.G.toast('"Children! Mother needs you!"', 2.2); }
+    if (e.phaseN === 1 && f < D.phases[0]) { e.phaseN = 2; sfx(this.G, 'boss_phase_blight'); shake(this.G, 4, 320); flash(this.G, e.a); this.G.toast && this.G.toast('Nettlecrown tears up her own hedges. The thorns close in.', 2.2); }
+    if (e.phaseN === 2 && f < D.phases[1]) { e.phaseN = 3; sfx(this.G, 'boss_phase_blight'); shake(this.G, 3, 260); flash(this.G, e.a); this.spawnAdds(NETTLE.adds[3], 'P3'); this.G.toast && this.G.toast('"Children! Mother needs you!"', 2.2); }
     if (!e.grabbed && f < D.grabAt) { e.grabbed = 1; this.grab(e); }
     if (after <= floor) { this.yieldNow(e); return Math.max(0, e.hp - floor); }
     return dmg;

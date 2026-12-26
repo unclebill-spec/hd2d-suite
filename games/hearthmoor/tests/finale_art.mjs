@@ -557,13 +557,18 @@ function walkJs(dir, out = []) {
   return out;
 }
 
-test('the finale flag still gates every new module', () => {
+test('the finale installs unless ?finale=0, and still gates every new module', () => {
   const game = readFileSync(join(root, 'game/game.js'), 'utf8');
   const lines = game.split('\n').filter((l) => /finale|riftbreaker/.test(l));
   assert.deepEqual(lines, [
-    "if (Q.has('finale')) import('./finale_install.js').then((m) => m.installFinale(G)).catch((e) => console.error(e));",
+    "if (Q.get('finale') !== '0') import('./finale_install.js').then((m) => m.installFinale(G)).catch((e) => console.error(e));",
     "  if (G.finale && G.finale.tick) G.finale.tick(dt, ctx);",
   ]);
+  assert.doesNotMatch(game, /Q\.has\('finale'\)/);
+  const installs = (search) => new URLSearchParams(search).get('finale') !== '0';
+  assert.equal(installs(''), true);
+  assert.equal(installs('?finale'), true);
+  assert.equal(installs('?finale=0'), false);
   assert.equal(game.includes('finale_art'), false);
   const allow = new Set([join(root, 'game/finale_art.js'), join(root, 'game/finale_install.js'), join(root, 'game/finale_fights.js')]);
   const mentions = [];

@@ -255,16 +255,59 @@ def install_inkling_pet(areas=AREAS):
     print(f"inkling pet: role pet_inkling added in {n} of {len(areas)} areas")
 
 
-LISS = GAME / "art" / "minigames" / "bloomtide"   # [VANAHEIM C] Liss's own all-blue idle sheet (Hearthmoor Art, GD 2026-10-31)
+# Bloomtide keeps art/minigames/bloomtide/liss_vh_idle.png for the minigame. Village Liss is Stage C v2.
+STAGE_C = GAME / "art" / "vanaheim" / "stage_c"
+# copy_areas() deletes the area tree. Hollis and the sprout sheets are not in the tracked restore, so this
+# pass (after restore) puts them back. mb_kid stays role mb_sprout if a generator wrote the old seer role.
+STAGE_C_CAST = (
+    ("lissvh", "liss_vh_v2.png", "liss_vh_v2.json", "liss_vh", "human"),
+    ("hollis", "hollis.png", "hollis.json", "hollis", "creature"),
+    ("mb_sprout", "mb_sprout.png", "mb_sprout.json", "mb_sprout", "human"),
+)
+HOLLIS_ACTOR = {"id": "hollis", "role": "hollis", "name": "Hollis", "pos": [-1.2, 1.4], "facing": "down", "behavior": "idle", "talkable": False}
+MB_KID_ACTOR = {"id": "mb_kid", "role": "mb_sprout", "name": "Mossbrook sprout", "pos": [0.8, 4.2], "facing": "left", "behavior": "wander", "talkable": True, "say": ["I tied a hex-knot! Don't tell."]}
+
+
+def _stage_c_meta(src_json, image_name, role_name):
+    meta = json.loads(Path(src_json).read_text())
+    meta["image"] = image_name
+    roles = meta.setdefault("roles", {})
+    if role_name not in roles and len(roles) == 1:
+        roles[role_name] = roles.pop(next(iter(roles)))
+    return meta
+
+
+def _stage_c_role(sheet, meta, role_name, kind):
+    rd = meta["roles"][role_name]
+    anims = [a for a in rd.get("anims", []) if a in ("idle", "walk")] or ["idle"]
+    return {"sheet": sheet, "row": rd["row"], "kind": kind, "enemy": False, "frame": meta["frame"], "anims": anims}
+
+
+def _keep_stage_c_cast(scene):
+    """mb_kid role mb_sprout, and the night frog, if a rebuild dropped either."""
+    changed = False
+    actors = scene.setdefault("actors", [])
+    kid = next((ac for ac in actors if ac.get("id") == "mb_kid"), None)
+    if kid is None:
+        actors.append(json.loads(json.dumps(MB_KID_ACTOR))); changed = True
+    elif kid.get("role") != "mb_sprout":
+        kid["role"] = "mb_sprout"; changed = True
+    frog = next((ac for ac in actors if ac.get("id") == "hollis"), None)
+    if frog is None:
+        actors.append(json.loads(json.dumps(HOLLIS_ACTOR))); changed = True
+    else:
+        if frog.get("role") != "hollis":
+            frog["role"] = "hollis"; changed = True
+        if frog.get("talkable") is not False:
+            frog["talkable"] = False; changed = True
+    return changed
 
 
 def install_liss_vh(areas=AREAS):
-    """[VANAHEIM C] README option (b): nymph_vh (Liss) uses her own sheet 'lissvh' (liss_vh_idle.png/.json) as role
-    liss_vh instead of the shared Seer rows (left untouched). Additive and idempotent, like install_inkling_pet."""
-    if not (LISS / "liss_vh_idle.json").is_file():
-        return
-    im = json.loads((LISS / "liss_vh_idle.json").read_text())
-    role = {"sheet": "lissvh", "row": im["roles"]["liss_vh"]["row"], "kind": "human", "enemy": False, "frame": im["frame"], "anims": ["idle"]}
+    """[VANAHEIM C] nymph_vh keeps sheet lissvh from art/vanaheim/stage_c/liss_vh_v2.png (not the Bloomtide idle).
+    The same pass puts hollis and mb_sprout back when copy_areas wiped those sheets, and keeps mb_kid on mb_sprout."""
+    if not STAGE_C.is_dir():
+        print("liss_vh: no stage_c art pack"); return
     n = 0
     for a in areas:
         root = GAME / "areas" / a
@@ -273,16 +316,26 @@ def install_liss_vh(areas=AREAS):
         scene = json.loads((root / "scene.json").read_text())
         sp = root / scene["atlas"]["json"]
         am = json.loads(sp.read_text())
-        png, js = sp.parent / "lissvh.png", sp.parent / "lissvh.json"
-        if not png.is_file() or png.read_bytes() != (LISS / "liss_vh_idle.png").read_bytes():
-            shutil.copy2(LISS / "liss_vh_idle.png", png)
-        if not js.is_file() or json.loads(js.read_text()) != im:
-            js.write_text(json.dumps(im, indent=1))
-        if am.get("roles", {}).get("liss_vh") != role or not am.get("sheets", {}).get("lissvh"):
-            am.setdefault("sheets", {})["lissvh"] = {"json": "lissvh.json", "image": "lissvh.png"}
-            am.setdefault("roles", {})["liss_vh"] = role
+        atlas_changed = False
+        for sheet, png_name, json_name, role_name, kind in STAGE_C_CAST:
+            src_png, src_json = STAGE_C / png_name, STAGE_C / json_name
+            if not src_json.is_file():
+                continue
+            meta = _stage_c_meta(src_json, f"{sheet}.png", role_name)
+            role = _stage_c_role(sheet, meta, role_name, kind)
+            png, js = sp.parent / f"{sheet}.png", sp.parent / f"{sheet}.json"
+            if src_png.is_file() and (not png.is_file() or png.read_bytes() != src_png.read_bytes()):
+                shutil.copy2(src_png, png); n += 1
+            if not js.is_file() or json.loads(js.read_text()) != meta:
+                js.write_text(json.dumps(meta, indent=1)); n += 1
+            ref = {"json": f"{sheet}.json", "image": f"{sheet}.png"}
+            if am.get("sheets", {}).get(sheet) != ref or am.get("roles", {}).get(role_name) != role:
+                am.setdefault("sheets", {})[sheet] = ref
+                am.setdefault("roles", {})[role_name] = role
+                atlas_changed = True
+        if atlas_changed:
             sp.write_text(json.dumps(am, indent=1)); n += 1
-        changed = False
+        changed = _keep_stage_c_cast(scene)
         for ac in scene.get("actors", []):
             if ac.get("id") == "nymph_vh" and ac.get("role") != "liss_vh":
                 ac["role"] = "liss_vh"; changed = True
@@ -651,6 +704,11 @@ RUNTIME_ART_EXACT = {
     "art/buttons.png",
     "art/alfheim/lumi/lumi.png",
     "art/alfheim/lumi/lumi_portrait.png",
+    # Vanaheim Stage C runtime atlases (vanaheim_c.js loadStageCArt). Source sheets and strips stay out.
+    "art/vanaheim/stage_c/vh_c_fx.json",
+    "art/vanaheim/stage_c/vh_c_fx.png",
+    "art/vanaheim/stage_c/vh_c_props.json",
+    "art/vanaheim/stage_c/vh_c_props.png",
 }
 RUNTIME_ART_PREFIX = ("art/fx/", "art/burn/", "art/minigames/", "art/vanaheim/icons/")
 
