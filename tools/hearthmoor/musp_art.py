@@ -145,6 +145,37 @@ def kit(area):
         shutil.copy2(g, d / g.name)
 
 
+
+def _plaza_gamefx():
+    """Plaza quest-marker atlas. Dec 18 compression stores it as lossless WebP when the PNG is gone."""
+    d = GAME / "areas/plaza/public/art/gamefx"
+    png = d / "gamefx.png"
+    return png if png.exists() else d / "gamefx.webp"
+
+
+def _atlas_paths(area, sc):
+    """Atlas that stonefrost / the Caldera school should edit.
+
+    After the Dec 18 dedupe, scene.json can point at shared/gamefx/*.webp, which is
+    not under the area directory. gamefx() rebuilds the local gamefx.png + gamefx.json,
+    so use that local atlas when the scene points at shared/. Otherwise resolve shared/
+    from the game root, and fall back from a missing PNG to the WebP beside it.
+    """
+    g = sc["gamefx"]
+    d = GAME / "areas" / area / "public" / "art" / "gamefx"
+    if str(g.get("image", "")).startswith("shared/") and (d / "gamefx.json").is_file() and (d / "gamefx.png").is_file():
+        return d / "gamefx.json", d / "gamefx.png"
+
+    def resolve(ref):
+        if isinstance(ref, str) and ref.startswith("shared/"):
+            return GAME / ref
+        return GAME / "areas" / area / ref
+
+    jp, ip = resolve(g["json"]), resolve(g["image"])
+    if not ip.exists() and ip.suffix == ".png" and ip.with_suffix(".webp").exists():
+        ip = ip.with_suffix(".webp")
+    return jp, ip
+
 def gamefx(area):
     if not have(ST / "gamefx" / "mp_fx.json"): return False
     d = GAME / "areas" / area / "public" / "art" / "gamefx"
@@ -165,7 +196,7 @@ def gamefx(area):
     bi, si = Image.open(bp).convert("RGBA"), Image.open(ST / "gamefx" / sj["image"]).convert("RGBA")
     # the ! / ? quest-marker glyphs (quest_mark, quest_turnin) copied from the plaza atlas (same 48 px cell): the realm areas' atlases had none,
     # so the Muspelheim NPC markers (Aska, Torka, Svala...) spawned nothing
-    pm = json.loads((GAME / "areas/plaza/public/art/gamefx/gamefx.json").read_text()); pim = Image.open(GAME / "areas/plaza/public/art/gamefx/gamefx.png").convert("RGBA")
+    pm = json.loads((GAME / "areas/plaza/public/art/gamefx/gamefx.json").read_text()); pim = Image.open(_plaza_gamefx()).convert("RGBA")
     c = base["cell"]; assert pm["cell"] == c
     mk = [("quest_mark", pm["effects"]["quest_mark"]), ("quest_turnin", pm["effects"]["quest_turnin"])]
     strip = Image.new("RGBA", (pim.width, c * len(mk)), (0, 0, 0, 0))
@@ -403,7 +434,7 @@ def school(area):
     if not have(src): return False
     sc = json.loads((GAME / "areas" / area / "scene.json").read_text())
     if not sc.get("gamefx"): return False
-    jp, ip = GAME / "areas" / area / sc["gamefx"]["json"], GAME / "areas" / area / sc["gamefx"]["image"]
+    jp, ip = _atlas_paths(area, sc)
     meta, sj = json.loads(jp.read_text()), json.loads(src.read_text())
     c = meta["cell"]; assert c == sj["cell"], "cell size mismatch"
     base = Image.open(ip).convert("RGBA"); h0 = meta.get("caldera_from", base.height)

@@ -777,6 +777,13 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                        and S["quests"] == {"bread": 0, "tea": 0, "cat": 0} and "Quest log" in T.ev("document.querySelector('#log .head b').textContent")
                        and not T.ev("!!window.__hm.ctx.npc('eve_bram')"))
                 # skip paths (replayed for the test): Esc on the keyboard, B on the controller
+                # Dec 22 story CG cg_01_lantern_eve_rift_crack opens once the opening is done and eats the next key.
+                try:
+                    pg.wait_for_selector(".hm-burst", timeout=8000)
+                except Exception:  # noqa: BLE001
+                    pass
+                if T.ev("!!document.querySelector('.hm-burst')"):
+                    pg.keyboard.press("Escape"); T.until("!document.querySelector('.hm-burst')", 5)
                 T.ev("window.__hm.intro.start(true)"); T.wait("window.__hm.intro.state().lanterns === 7", 20); pg.wait_for_timeout(300)
                 pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
                 T.step("Esc skips the opening: lanterns, Bram and the tear cleaned up, flag 'skipped'", not T.ev("window.__hm.intro.active") and T.ev("window.__hm.S.flags.intro") == "skipped"
@@ -829,16 +836,18 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                        and T.ev("window.__hm.S.inv.glowseed") == seeds0 + 2 and "glow seeds" in reply, choice=ch, reply=reply[:60])
                 pages, first = T.talk("innkeeper")
                 T.step("the answer changes Bram's reply afterwards, and he does not ask again", "drift east" in first and pages == 2, line=first[:60])
-                # Wren: dialogue box + quest log together for the report shot
+                # Wren: Dec 23 Moonlit hub closes the journal when dialogue starts and will not open it while G.dlg is set.
                 T.talk("herbalist", keep_open=True)
                 pg.wait_for_timeout(1200)
+                pg.keyboard.press("j"); pg.wait_for_timeout(250)
+                T.step("J does not open the quest log over Wren's dialogue (hub stays closed while dialogue is open)", T.ev("document.getElementById('log').hidden && !document.getElementById('dlg').hidden"))
+                T.read_all()
                 pg.keyboard.press("j")
-                T.until("!document.getElementById('log').hidden && !document.getElementById('dlg').hidden", 5)
-                T.step("quest log opens over the dialogue", T.ev("!document.getElementById('log').hidden && !document.getElementById('dlg').hidden"))
+                T.until("!document.getElementById('log').hidden", 5)
+                T.step("J opens the quest log once Wren's dialogue is closed", T.ev("!document.getElementById('log').hidden && document.getElementById('dlg').hidden"))
                 rep["shots"]["dialogue_questlog"] = T.shot("dialogue_questlog")
                 pg.keyboard.press("j")
-                pg.wait_for_timeout(200)
-                T.read_all()
+                T.until("document.getElementById('log').hidden", 5)
                 T.step("Wren gives the moonpetal errand", T.S()["quests"]["tea"] == 1)
                 # cast: Q to the new charm, F to cast
                 pg.keyboard.press("q"); pg.wait_for_timeout(200)
@@ -1667,8 +1676,12 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 T.step("keyboard: H closes and opens the Factions tab", shut and T.ev("window.__hm.heroUI && window.__hm.hui.tab === 4"))
                 pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
                 T.ev("window.__hm.hui.tab = 0"); pg.keyboard.press("i"); pg.wait_for_timeout(250)
-                pg.click("#heroTabs button:nth-child(5)"); pg.wait_for_timeout(250)
-                T.step("touch: the hero screen's Factions tab button opens the panel", T.ev("window.__hm.hui.tab === 4") and T.ev("document.querySelector('#heroTabs button:nth-child(5)').classList.contains('on')"))
+                pg.click('#hubRail [data-hub="almanac"]'); pg.wait_for_timeout(250)
+                pg.click('#almanacTabs [data-al="factions"]'); pg.wait_for_timeout(250)
+                fac_vis = T.ev("Array.from(document.querySelectorAll('#heroBody .row.fac')).filter((r) => { const b = r.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(r).visibility !== 'hidden'; }).map((r) => r.dataset.fac)")
+                T.step("touch: Almanac -> Factions opens the panel, all 5 faction rows visible", T.ev("window.__hm.hub") == "almanac" and T.ev("document.getElementById('heroui').dataset.almanac") == "factions" and T.ev("window.__hm.hui.tab === 4")
+                       and T.ev("document.querySelector('#hubRail [data-hub=almanac]').classList.contains('on')") and T.ev("document.querySelector('#almanacTabs [data-al=factions]').classList.contains('on')")
+                       and fac_vis == ["hearth", "gate", "gnome", "corsair", "embassy"] and not errors, rows=fac_vis, errors=errors[:3])
                 T.ev("window.__hm.hui.tab = 0; window.__hm.drawHero && window.__hm.drawHero()"); pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
                 T.step("the Guild reached Friend in the rift fights (abyssal seal)", T.ev("window.__hm.S.ranks.gate") >= 1 and T.ev("window.__hm.S.merit.gate") >= 210, merit=T.ev("window.__hm.S.merit.gate"))
                 fa1 = T.ev("window.__hm.factions.qa()")
@@ -1787,6 +1800,9 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 T.wait("window.__hm.dlgChoice && window.__hm.dlgChoice()", 90)
                 ch = T.ev("window.__hm.dlgChoice()")
                 rep["shots"]["rift_gate_choice"] = T.shot("rift_gate_choice")
+                # A shard that starts from the committed cp2 fixture has no burst_seen, so cg_01 can cover this choice and eat ArrowDown.
+                if T.ev("!!document.querySelector('.hm-burst')"):
+                    pg.keyboard.press("Escape"); T.until("!document.querySelector('.hm-burst')", 5)
                 pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(150); pg.keyboard.press("e")
                 T.wait("window.__hm.area === 'rift' || window.__hm.busy", 60); T.idle(); pg.wait_for_timeout(600)
                 T.step("the moss gate (3 errands done) asks Mossglen or the Rift Shrine; arrow down + E steps through to the Rift Shrine",
@@ -2232,7 +2248,10 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 T.until("getComputedStyle(document.getElementById('pad')).display === 'none'", 30)   # the next poll hides it; slow frames on a busy box need longer than a fixed pause
                 T.ev("__padAxes(0, 0)"); q.wait_for_timeout(300)
                 hid = T.ev("getComputedStyle(document.getElementById('pad')).display === 'none'")
-                tap(195, 150); q.wait_for_timeout(300)
+                # (195, 150) sits 9 px under the vitals chip (bottom edge y=141); on a touch screen Chromium's touch adjustment
+                # hands that tap to #vitals, whose click opens the hero hub, and the hub then swallows the Options taps below.
+                # Tap open ground lower down instead; the pad-returns-on-touch assertion is unchanged.
+                tap(195, 420); q.wait_for_timeout(300)
                 back = T.ev("!document.body.classList.contains('ctrl') && getComputedStyle(document.getElementById('pad')).display !== 'none'")
                 T.step("phone: on-screen pad hides while a controller is used and comes back on touch", hid and back, hidden=hid, back=back)
                 T.ev("__padPlug(false)")
@@ -2313,6 +2332,14 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 # Phone portrait's HFOV can't see x=11 from the waystone spawn; walk into camera range first (same idea as Ravenhold spawning next to its waystone).
                 T.ev("window.__hm.go('bifrost', 'from_waystone')"); T.wait("window.__hm.area === 'bifrost' && !window.__hm.busy", 90); T.idle(); q.wait_for_timeout(600)
                 T.walk(8.5, -2.5); q.wait_for_timeout(300)
+                # Segment D alone starts from the committed cp3 fixture, which has no burst_seen, so the Dec 22 story CG
+                # cg_02_bifrost_crossing covers the Crossing and swallows the first gate tap. Dismiss it first (no-op once seen).
+                try:
+                    q.wait_for_selector('.hm-burst', timeout=8000)
+                except Exception:  # noqa: BLE001
+                    pass
+                if T.ev("!!document.querySelector('.hm-burst')"):
+                    q.keyboard.press('Escape'); T.until("!document.querySelector('.hm-burst')", 5)
                 el2 = tap_world(11.0, -4.2); T.wait("!window.__hm.ctx.walking()", 60); q.wait_for_timeout(300)
                 pz = T.ev("[window.__hm.ctx.player.x, window.__hm.ctx.player.z]")
                 tap_world(11.0, -4.2); q.wait_for_timeout(300)
@@ -2323,6 +2350,13 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 T.ev("window.__hm.go('plaza', 'from_lane')"); T.wait("window.__hm.area === 'plaza' && !window.__hm.busy", 90); T.idle(); q.wait_for_timeout(400)
                 T.walk(-1.4, -5.6)
                 # phone landscape: the full action layout (report shot), nothing overlapping
+                # Tapping 'skip' on the Lantern Eve opening ends it, and the click that follows the touch lands on the Dec 23 HUD
+                # Fullscreen chip (#btnFullHud, portrait phone: x 190-234, y 10-54) under the skip chip, so the phone is in fullscreen
+                # from here on. Chromium refuses Browser.setWindowBounds while the window is fullscreen, so leave fullscreen the way
+                # the chip does (document.exitFullscreen) before turning the phone to landscape. The landscape layout check is unchanged.
+                if T.ev("!!(document.fullscreenElement || document.webkitFullscreenElement)"):
+                    q.evaluate("() => { const d = document; const x = d.exitFullscreen || d.webkitExitFullscreen; return x ? x.call(d) : null; }")
+                    T.until("!(document.fullscreenElement || document.webkitFullscreenElement)", 5); q.wait_for_timeout(300)
                 q.set_viewport_size({"width": 844, "height": 390}); q.wait_for_timeout(1200)
                 lay = T.ev("""(() => { const els = [...document.querySelectorAll('#hud .chip, #hud button, #pad .pb, [data-hud]')].filter((e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden');
                   const R = els.map((e) => [e.id || e.className, e.getBoundingClientRect()]); const bad = [];
@@ -2625,7 +2659,7 @@ def run(out, simscale=4, size=(960, 540), segs=SEGS):
                 sw = T.to_choice(); f.keyboard.press("1"); f.wait_for_timeout(300); T.read_all(); T.frames(6)
                 B = T.S()
                 T.step("the Den hub (swap / biscuits / adopt / auras / visiting): adopting needs Hearth Friend, then a 40-gold donation brings the wisp kit home (named, active, spellCd +0.06); 'Swap my pet' brings the fox back",
-                       bool(hub) and len(hub["options"]) == 5 and "Swap" in hub["options"][0] and "Hearth" in lock and "Friend" in lock and bool(ac) and "wisp kit" in ac["options"][0] and len(ac["options"]) == 3
+                       bool(hub) and len(hub["options"]) == 6 and "Swap" in hub["options"][0] and hub["options"][4] == "About a lamp for the strays." and hub["options"][5] == "Just visiting." and "Hearth" in lock and "Friend" in lock and bool(ac) and "wisp kit" in ac["options"][0] and len(ac["options"]) == 3
                        and A["pet"]["id"] == "wispkit" and A["pets"]["wispkit"]["name"] == an["options"][1] and A["gold"] == gd1 - 40 and Mw >= 0.06
                        and bool(sw) and B["pet"]["id"] == "lanternfox" and B["pet"]["name"] == nm and T.ev("window.__hm.pets.state().role") == "pet_fox", hub=hub, adopt=ac, swap=sw)
                 # save + reload: the pet comes back at your side

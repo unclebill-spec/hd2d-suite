@@ -49,7 +49,7 @@ def run_musp_art():
         if fx.is_dir():
             dst = g / "areas" / "plaza" / "public" / "art" / "gamefx"
             dst.mkdir(parents=True, exist_ok=True)
-            for name in ("gamefx.png", "gamefx.json"):
+            for name in ("gamefx.png", "gamefx.webp", "gamefx.json"):
                 if (fx / name).is_file():
                     shutil.copy2(fx / name, dst / name)
         jot = GAME / "art" / "jotunheim"

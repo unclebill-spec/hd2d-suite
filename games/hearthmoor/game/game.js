@@ -409,7 +409,7 @@ function drawPortrait(npc) {
     if (im.complete && im.naturalWidth) draw(); else im.addEventListener('load', draw, { once: true }); return; }
   const r = npc.rect; if (!r || !portraitImg) return;
   // a role on its own sheet (pets, the Old Temple pair, bosses) is cropped from that sheet, not the area's main atlas
-  const img = r.atlas ? sheetImage(AREAS[G.area] + r.atlas, () => { if (G.dlg && G.dlg.npc === npc) drawPortrait(npc); }) : portraitImg;
+  const img = r.atlas ? sheetImage(/^(https?:|data:|blob:|\/|shared\/)/.test(r.atlas) ? r.atlas : AREAS[G.area] + r.atlas, () => { if (G.dlg && G.dlg.npc === npc) drawPortrait(npc); }) : portraitImg;
   if (!img.complete) return;
   const fw = r.w / r.k, fh = r.h / r.k;
   // the idle-down frame of this role row (column 0), cropped to the head and shoulders

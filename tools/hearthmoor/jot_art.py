@@ -297,7 +297,9 @@ def stonefrost(area):
     if not have(src): return False
     sc = json.loads((GAME / "areas" / area / "scene.json").read_text())
     if not sc.get("gamefx"): return False
-    jp, ip = GAME / "areas" / area / sc["gamefx"]["json"], GAME / "areas" / area / sc["gamefx"]["image"]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import musp_art
+    jp, ip = musp_art._atlas_paths(area, sc)
     meta, sj = json.loads(jp.read_text()), json.loads(src.read_text())
     assert meta["cell"] == sj["cell"], "cell size mismatch"
     base = Image.open(ip).convert("RGBA"); h0 = meta.get("stonefrost_from", base.height)

@@ -782,8 +782,8 @@ html[data-input="touch"] [data-glyphs] .gl-touch { display: inline; }
 @media (max-height: 460px) {
   #hud #btnFullHud {
     right: auto;
-    left: calc(max(10px, env(safe-area-inset-left)) + 226px);
-    top: 84px;
+    left: calc(max(10px, env(safe-area-inset-left)) + 318px);
+    top: 92px;
   }
 }
 
